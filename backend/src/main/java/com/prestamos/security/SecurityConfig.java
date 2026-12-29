@@ -8,9 +8,12 @@ import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
 
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
 import java.util.Objects;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.servlet.JwkSetUriJwtDecoderBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -25,12 +28,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /** Define los roles por endpoint según el contrato OpenAPI y deniega todo lo que no está aquí */
 @Configuration
-@Import({SecurityProblemWriter.class, SessionIntrospection.class})
+@Import({SecurityProblemWriter.class, IdentityClient.class, SessionIntrospection.class, SigningKeys.class})
 public class SecurityConfig {
 
     private static final String API = "/api/v1";
@@ -38,8 +40,6 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain api(HttpSecurity http, SecurityProblemWriter problems, JwtDecoder decoder,
             SessionIntrospection sessions) throws Exception {
-        JwtAuthenticationConverter authentication = new JwtAuthenticationConverter();
-        authentication.setJwtGrantedAuthoritiesConverter(new ClientRolesConverter());
         return http
                 // El token va en la cabecera Authorization, no en una cookie.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -49,7 +49,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(SecurityConfig::authorize)
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.authenticationManager(
-                                new ActiveSessionAuthentication(decoder, authentication, sessions)))
+                                new ActiveSessionAuthentication(decoder, sessions)))
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems))
                 .exceptionHandling(errors -> errors
@@ -64,6 +64,12 @@ public class SecurityConfig {
         return new DelegatingOAuth2TokenValidator<>(
                 new JwtClaimValidator<>(JwtClaimNames.EXP, Objects::nonNull),
                 new JwtClaimValidator<>(JwtClaimNames.SUB, Objects::nonNull));
+    }
+
+    @Bean
+    JwkSetUriJwtDecoderBuilderCustomizer useSigningKeys(SigningKeys keys) {
+        return decoder -> decoder.jwtProcessorCustomizer(processor -> processor.setJWSKeySelector(
+                new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, keys)));
     }
 
     private static void authorize(
