@@ -33,6 +33,8 @@ const BY_CODE: Record<string, string> = {
   APPLICATION_ALREADY_DECIDED: 'Esta solicitud ya fue aprobada o rechazada por otra persona.',
   IDEMPOTENCY_KEY_REUSED: 'Este intento de pago no coincide con uno anterior. Vuelva a previsualizar el pago.',
   OUT_OF_PRODUCT_LIMITS: 'El monto o el plazo están fuera de los límites permitidos.',
+  TOO_MANY_OPEN_APPLICATIONS:
+    'El cliente ya tiene el máximo de solicitudes en proceso. Primero hay que aprobar o rechazar alguna de las pendientes.',
   PAYMENT_EXCEEDS_MAXIMUM: 'El monto supera el máximo aceptado para este préstamo.',
   LOAN_NOT_ACTIVE: 'El préstamo ya no está activo y no admite pagos.',
 };
