@@ -9,6 +9,7 @@ import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RetryOnDeadlock
 @Transactional(readOnly = true)
 public class LoanQueries {
+
+    private static final Comparator<Loan> NEWEST_FIRST =
+            Comparator.comparing(Loan::disbursementDate).thenComparing(Loan::id).reversed();
 
     private final LoanRepository loans;
     private final ClientApplications applications;
@@ -36,7 +40,9 @@ public class LoanQueries {
 
     public List<LoanSummary> findByClient(long clientId) {
         clients.require(clientId);
-        return loans.findAllWithInstallments(applications.findApplicationIds(clientId)).stream()
+        return IdBatches.of(applications.findApplicationIds(clientId))
+                .flatMap(batch -> loans.findAllWithInstallments(batch).stream())
+                .sorted(NEWEST_FIRST)
                 .map(loan -> summary(loan, clientId))
                 .toList();
     }
