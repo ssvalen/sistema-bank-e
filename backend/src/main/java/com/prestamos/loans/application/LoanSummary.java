@@ -1,6 +1,5 @@
 package com.prestamos.loans.application;
 
-import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.loans.domain.LoanBalances;
 import com.prestamos.loans.persistence.Loan;
 import com.prestamos.loans.persistence.LoanStatus;
@@ -15,9 +14,8 @@ public record LoanSummary(long id, long clientId, BigDecimal principal, BigDecim
                           InstallmentView nextInstallment) {
 
     static LoanSummary of(Loan loan, long clientId, LoanBalances balances) {
-        InstallmentState first = loan.installments().get(0).state();
         return new LoanSummary(loan.id(), clientId, loan.principal(), loan.annualRate(), loan.termMonths(),
-                first.principalDue().add(first.interestDue()), loan.disbursementDate(), loan.status(),
+                loan.installments().get(0).totalDue(), loan.disbursementDate(), loan.status(),
                 condition(loan, balances), balances.principalBalance(), balances.overdueAmount(),
                 balances.dueToday(), balances.totalScheduledPending(), balances.maxPayable(),
                 loan.installments().stream()

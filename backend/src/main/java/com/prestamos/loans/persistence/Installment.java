@@ -61,7 +61,7 @@ public class Installment {
         BigDecimal paid = principalPaid.add(interestPaid);
         if (paid.signum() == 0) {
             status = InstallmentStatus.PENDING;
-        } else if (paid.compareTo(principalDue.add(interestDue)) == 0) {
+        } else if (paid.compareTo(totalDue()) == 0) {
             status = InstallmentStatus.PAID;
         } else {
             status = InstallmentStatus.PARTIAL;
@@ -74,6 +74,10 @@ public class Installment {
 
     public int number() {
         return number;
+    }
+
+    public BigDecimal totalDue() {
+        return principalDue.add(interestDue);
     }
 
     public InstallmentStatus status() {

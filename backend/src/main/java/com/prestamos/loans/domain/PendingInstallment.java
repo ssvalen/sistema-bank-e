@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 public record PendingInstallment(int number, LocalDate dueDate, BigDecimal principal, BigDecimal interest) {
 
-    static PendingInstallment from(InstallmentState state) {
+    public static PendingInstallment from(InstallmentState state) {
         return new PendingInstallment(state.number(), state.dueDate(),
                 pending(state.principalDue(), state.principalPaid()),
                 pending(state.interestDue(), state.interestPaid()));
