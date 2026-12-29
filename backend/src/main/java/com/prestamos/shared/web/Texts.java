@@ -1,4 +1,4 @@
-package com.prestamos.clients;
+package com.prestamos.shared.web;
 
 public final class Texts {
 

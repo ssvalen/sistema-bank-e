@@ -32,6 +32,9 @@ spring:
       accept-float-as-int: false
     mapper:
       allow-coercion-of-scalars: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   web:
     locale: es_GT
     locale-resolver: fixed
