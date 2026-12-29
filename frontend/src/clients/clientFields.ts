@@ -84,6 +84,7 @@ export const birthDateRules = rules(
 export const emailRules = rules(
   required,
   maxLength(254),
+  (value) => !/[\u0080-\uffff]/.test(value.trim()) || 'El correo no admite tildes, ñ ni otros caracteres especiales',
   (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || 'Escriba un correo como nombre@ejemplo.com',
 );
 
