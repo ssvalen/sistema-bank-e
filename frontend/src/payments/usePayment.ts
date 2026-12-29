@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { api } from '../api/endpoints';
-import { ApiError, isOutcomeUnknown } from '../api/errors';
+import { ApiError, hasCode, isOutcomeUnknown } from '../api/errors';
 import { queries } from '../api/queries';
 import type { Payment } from '../api/types';
 import { usePaymentAttempts } from './attempts';
@@ -11,11 +11,15 @@ interface LoanRef {
   clientId: number;
 }
 
-// El servidor responde estos códigos después de buscar la clave: el pago no existe.
-const DEFINITIVE_REJECTIONS = [400, 404, 409, 422];
+// El servidor responde así después de buscar la clave: el pago no existe.
+const DEFINITIVE_REJECTIONS = [400, 404, 422];
 
 export function isDefinitiveRejection(error: unknown): boolean {
-  return error instanceof ApiError && DEFINITIVE_REJECTIONS.includes(error.status);
+  // VERSION_CONFLICT es un bloqueo entre operaciones: no aclara si un envío anterior quedó registrado.
+  return (
+    hasCode(error, 'IDEMPOTENCY_KEY_REUSED') ||
+    (error instanceof ApiError && DEFINITIVE_REJECTIONS.includes(error.status))
+  );
 }
 
 export function usePayment(loan: LoanRef) {

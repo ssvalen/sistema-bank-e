@@ -72,7 +72,11 @@ export function PaymentDialog({ loan, clientName, onClose }: PaymentDialogProps)
         setStep('amount');
         showAmountError(error);
       } else {
-        setMessage(errorMessage(error));
+        setMessage(
+          hasCode(error, 'VERSION_CONFLICT')
+            ? 'El préstamo estaba en uso por otra operación. Reintente el pago en unos segundos.'
+            : errorMessage(error),
+        );
       }
     }
   }
