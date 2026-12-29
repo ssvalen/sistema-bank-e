@@ -2,6 +2,7 @@ package com.prestamos.shared.error;
 
 import java.util.List;
 
+/** Error previsto de la API, con el código y el mensaje que recibe quien hizo la petición */
 public class ApiException extends RuntimeException {
 
     private final ErrorCode code;

@@ -6,6 +6,7 @@ import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Carga los datos de demostración después del esquema, solo si la configuración los activa */
 @Configuration
 @ConditionalOnBooleanProperty("app.demo-data")
 class DemoDataConfig {
