@@ -19,6 +19,7 @@ public enum ErrorCode {
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "La clave de idempotencia ya se usó en otro pago"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de contenido no admitido"),
     OUT_OF_PRODUCT_LIMITS(HttpStatus.UNPROCESSABLE_CONTENT, "Fuera de los límites del producto"),
+    TOO_MANY_OPEN_APPLICATIONS(HttpStatus.UNPROCESSABLE_CONTENT, "El cliente tiene demasiadas solicitudes en proceso"),
     PAYMENT_EXCEEDS_MAXIMUM(HttpStatus.UNPROCESSABLE_CONTENT, "El pago supera el máximo aceptado"),
     LOAN_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no está activo"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
