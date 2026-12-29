@@ -1,5 +1,13 @@
-import Keycloak from 'keycloak-js';
+import Keycloak, { type KeycloakLoginOptions } from 'keycloak-js';
 import { SessionError } from '../api/errors';
+import {
+  claimRestart,
+  clearAbandonedLogins,
+  clearOwnLogins,
+  hasLoginState,
+  loginCompleted,
+  rememberOwnLogin,
+} from './loginState';
 import { forgetPath, rememberPath, takePath } from './returnPath';
 
 const KEYCLOAK_URL = 'http://localhost:8081';
@@ -19,6 +27,7 @@ type KeycloakClient = Pick<
   | 'updateToken'
   | 'clearToken'
   | 'token'
+  | 'subject'
   | 'refreshToken'
   | 'refreshTokenParsed'
   | 'timeSkew'
@@ -29,6 +38,7 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
   const redirectUri = `${window.location.origin}/`;
   let started: Promise<void> | undefined;
   let ended = false;
+  let subject = '';
   let stopWatching = () => {};
   const listeners = new Set<() => void>();
 
@@ -60,7 +70,12 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
   }
 
   async function open(): Promise<void> {
-    if (!isLoginCallback()) {
+    const state = callbackState();
+    clearAbandonedLogins(state);
+    // Sin el estado guardado, keycloak-js descarta la respuesta y vuelve a pedir el inicio de sesión.
+    const returning = state !== null && hasLoginState(state);
+    if (state !== null && !returning && !claimRestart()) throw new Error('Inicio de sesión sin estado');
+    if (!returning) {
       rememberPath(window.location.pathname);
       if (!(await isReachable())) throw new IdentityUnavailableError();
     }
@@ -73,6 +88,8 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
     if (!authenticated) throw new Error('Sesión no iniciada');
     // Con este valor en true, keycloak-js redirige por su cuenta al rechazarse una renovación.
     keycloak.loginRequired = false;
+    subject = keycloak.subject ?? '';
+    loginCompleted();
     window.history.replaceState(null, '', takePath());
     watch();
   }
@@ -107,6 +124,12 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
 
     hasEnded: () => ended,
 
+    /** Identificador del usuario que inició sesión, también después de que venza. */
+    subject: () => subject,
+
+    /** Hora del servidor en milisegundos, aunque el reloj del equipo esté desajustado. */
+    serverNow: () => Date.now() - (keycloak.timeSkew ?? 0) * 1000,
+
     onEnd(listener: () => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -122,6 +145,7 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
 
     logout(): Promise<void> {
       forgetPath();
+      clearOwnLogins();
       return keycloak.logout({ redirectUri });
     },
   };
@@ -132,9 +156,9 @@ function isRejection(error: unknown): boolean {
   return (error as { response?: Response } | null)?.response?.status === 400;
 }
 
-function isLoginCallback(): boolean {
+function callbackState(): string | null {
   const params = new URLSearchParams(window.location.hash.slice(1));
-  return params.has('state') && (params.has('code') || params.has('error'));
+  return params.has('code') || params.has('error') ? params.get('state') : null;
 }
 
 // La respuesta opaca basta para saber que el servidor contesta y no depende de CORS.
@@ -150,7 +174,15 @@ async function keycloakResponds(): Promise<boolean> {
   }
 }
 
+class TrackedKeycloak extends Keycloak {
+  override async createLoginUrl(options?: KeycloakLoginOptions): Promise<string> {
+    const url = await super.createLoginUrl(options);
+    rememberOwnLogin(url);
+    return url;
+  }
+}
+
 export const session = createSession(
-  new Keycloak({ url: KEYCLOAK_URL, realm: REALM, clientId: CLIENT_ID }),
+  new TrackedKeycloak({ url: KEYCLOAK_URL, realm: REALM, clientId: CLIENT_ID }),
   keycloakResponds,
 );
