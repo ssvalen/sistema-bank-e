@@ -8,21 +8,24 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
   const columns: Column<Installment>[] = [
     { header: 'Cuota', render: ({ number }) => number },
     { header: 'Vencimiento', render: ({ dueDate }) => formatDate(dueDate) },
-    { header: 'Capital', numeric: true, render: ({ principalDue }) => formatMoney(principalDue) },
-    { header: 'Interés', numeric: true, render: ({ interestDue }) => formatMoney(interestDue) },
-    { header: 'Capital pagado', numeric: true, render: ({ principalPaid }) => formatMoney(principalPaid) },
-    { header: 'Interés pagado', numeric: true, render: ({ interestPaid }) => formatMoney(interestPaid) },
     {
       header: 'Estado',
       render: (installment) =>
         INSTALLMENT_STATUS_LABEL[installment.status] + (isOverdue(installment, loan) ? ', en atraso' : ''),
     },
+    { header: 'Capital', numeric: true, render: ({ principalDue }) => formatMoney(principalDue) },
+    { header: 'Interés', numeric: true, render: ({ interestDue }) => formatMoney(interestDue) },
+    { header: 'Total', numeric: true, render: ({ totalDue }) => formatMoney(totalDue) },
+    { header: 'Capital pagado', numeric: true, render: ({ principalPaid }) => formatMoney(principalPaid) },
+    { header: 'Interés pagado', numeric: true, render: ({ interestPaid }) => formatMoney(interestPaid) },
+    { header: 'Por pagar', numeric: true, render: ({ pendingAmount }) => formatMoney(pendingAmount) },
   ];
   return (
     <ResponsiveTable
       label="Cronograma de cuotas"
       columns={columns}
       rows={loan.schedule}
+      compact
       rowKey={({ number }) => number}
       highlighted={(installment) => isOverdue(installment, loan)}
     />

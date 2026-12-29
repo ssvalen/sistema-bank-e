@@ -99,6 +99,8 @@ export interface Installment {
   interestDue: number;
   principalPaid: number;
   interestPaid: number;
+  totalDue: number;
+  pendingAmount: number;
   status: InstallmentStatus;
 }
 
