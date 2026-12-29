@@ -16,8 +16,8 @@ import java.time.LocalDate;
 record ClientInput(
         @NotNull DocumentType documentType,
         @NotBlank String documentNumber,
-        @NotBlank @Size(max = 100) @SafeText String firstName,
-        @NotBlank @Size(max = 100) @SafeText String lastName,
+        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String firstName,
+        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String lastName,
         @NotNull @ValidBirthDate LocalDate birthDate,
         @NotBlank @Size(max = 250) @SafeText(multiline = true) String address,
         @NotBlank @Email @Size(max = 254) @SafeText String email,
