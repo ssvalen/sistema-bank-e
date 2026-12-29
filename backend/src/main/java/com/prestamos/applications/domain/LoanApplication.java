@@ -1,0 +1,147 @@
+package com.prestamos.applications.domain;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.math.BigDecimal;
+import java.time.Instant;
+
+@Entity
+@Table(name = "loan_application")
+public class LoanApplication {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private long clientId;
+
+    private long productId;
+
+    private BigDecimal requestedAmount;
+
+    private int requestedTerm;
+
+    private String purpose;
+
+    private BigDecimal monthlyIncome;
+
+    private String occupation;
+
+    private String notes;
+
+    @Enumerated(EnumType.STRING)
+    private ApplicationStatus status;
+
+    private String decisionNote;
+
+    private Long decidedBy;
+
+    private Instant decidedAt;
+
+    private Instant createdAt;
+
+    private long createdBy;
+
+    @Version
+    private int version;
+
+    protected LoanApplication() {}
+
+    public LoanApplication(NewApplication data, long createdBy, Instant createdAt) {
+        clientId = data.clientId();
+        productId = data.productId();
+        requestedAmount = data.requestedAmount();
+        requestedTerm = data.requestedTerm();
+        purpose = data.purpose();
+        monthlyIncome = data.monthlyIncome();
+        occupation = data.occupation();
+        notes = data.notes();
+        status = ApplicationStatus.IN_PROCESS;
+        this.createdBy = createdBy;
+        this.createdAt = createdAt;
+    }
+
+    public void approve(String comment, long userId, Instant at) {
+        decide(ApplicationStatus.APPROVED, comment, userId, at);
+    }
+
+    public void reject(String reason, long userId, Instant at) {
+        decide(ApplicationStatus.REJECTED, reason, userId, at);
+    }
+
+    private void decide(ApplicationStatus decision, String note, long userId, Instant at) {
+        if (status != ApplicationStatus.IN_PROCESS) {
+            throw new IllegalStateException("La solicitud ya fue decidida");
+        }
+        status = decision;
+        decisionNote = note;
+        decidedBy = userId;
+        decidedAt = at;
+    }
+
+    public long id() {
+        return id;
+    }
+
+    public long clientId() {
+        return clientId;
+    }
+
+    public long productId() {
+        return productId;
+    }
+
+    public BigDecimal requestedAmount() {
+        return requestedAmount;
+    }
+
+    public int requestedTerm() {
+        return requestedTerm;
+    }
+
+    public String purpose() {
+        return purpose;
+    }
+
+    public BigDecimal monthlyIncome() {
+        return monthlyIncome;
+    }
+
+    public String occupation() {
+        return occupation;
+    }
+
+    public String notes() {
+        return notes;
+    }
+
+    public ApplicationStatus status() {
+        return status;
+    }
+
+    public String decisionNote() {
+        return decisionNote;
+    }
+
+    public Long decidedBy() {
+        return decidedBy;
+    }
+
+    public Instant decidedAt() {
+        return decidedAt;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public int version() {
+        return version;
+    }
+}

@@ -1,0 +1,14 @@
+package com.prestamos.applications.api;
+
+import com.prestamos.clients.Texts;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+record Rejection(@NotBlank @Size(max = 500) String reason, @NotNull @Min(0) Integer version) {
+
+    Rejection {
+        reason = Texts.strip(reason);
+    }
+}
