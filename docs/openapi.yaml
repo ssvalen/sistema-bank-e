@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info: {title: Gestión de préstamos, version: "1.0"}
+servers: [{url: /api/v1}]
+security: [{bearer: []}]
+paths:
+  /me:
+    get:
+      summary: Usuario actual (todos los roles)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /products:
+    get:
+      summary: Productos (OFFICER, SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Product"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /clients:
+    get:
+      summary: Listar clientes (todos)
+      parameters:
+        - {name: search, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/ClientPage"}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Crear cliente (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ClientInput"}}}}
+      responses:
+        "201": {description: Creado, content: {application/json: {schema: {$ref: "#/components/schemas/Client"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /clients/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Ver cliente (todos)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Client"}}}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      summary: Editar cliente (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ClientUpdate"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Client"}}}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      summary: Eliminar cliente (SUPERVISOR)
+      responses:
+        "204": {description: Eliminado}
+        default: {$ref: "#/components/responses/Error"}
+  /clients/{id}/deletion-preview:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Efecto de eliminar (SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/DeletionPreview"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /clients/{id}/applications:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Solicitudes del cliente (OFFICER, SUPERVISOR)
+      parameters:
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/ApplicationStatus"}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Application"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Crear solicitud (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ApplicationInput"}}}}
+      responses:
+        "201": {description: Creada, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/approve:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Aprobar (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Approval"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/reject:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Rechazar (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Rejection"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /clients/{id}/loans:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Préstamos del cliente (todos)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/LoanSummary"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Préstamo y cronograma (todos)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/LoanDetail"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/payments:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Historial de pagos (todos)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Payment"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Registrar pago (CASHIER)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "201": {description: Registrado, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/payments/preview:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Previsualizar pago (CASHIER)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentPreview"}}}}
+        default: {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+  responses:
+    Error: {description: Error, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+  schemas:
+    Money: {type: number, description: Importe con dos decimales}
+    Role: {type: string, enum: [OFFICER, CASHIER, SUPERVISOR]}
+    ApplicationStatus: {type: string, enum: [IN_PROCESS, APPROVED, REJECTED]}
+    Problem:
+      type: object
+      required: [status, code]
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        code: {type: string}
+        errors: {type: array, items: {type: object, properties: {field: {type: string}, message: {type: string}}}}
+    Me:
+      type: object
+      required: [displayName, roles]
+      properties:
+        displayName: {type: string}
+        roles: {type: array, items: {$ref: "#/components/schemas/Role"}}
+    Product:
+      type: object
+      required: [id, name, annualRate, minAmount, maxAmount, minTerm, maxTerm]
+      properties:
+        id: {type: integer, format: int64}
+        name: {type: string}
+        annualRate: {type: number}
+        minAmount: {$ref: "#/components/schemas/Money"}
+        maxAmount: {$ref: "#/components/schemas/Money"}
+        minTerm: {type: integer}
+        maxTerm: {type: integer}
+    ClientInput:
+      type: object
+      required: [documentType, documentNumber, firstName, lastName, birthDate, address, email, phone]
+      properties:
+        documentType: {type: string, enum: [DPI, PASSPORT]}
+        documentNumber: {type: string, maxLength: 20}
+        firstName: {type: string, maxLength: 100}
+        lastName: {type: string, maxLength: 100}
+        birthDate: {type: string, format: date}
+        address: {type: string, maxLength: 250}
+        email: {type: string, format: email, maxLength: 254}
+        phone: {type: string, pattern: '^\+?[0-9]{8,15}$'}
+        nit: {type: string, maxLength: 15}
+    ClientUpdate:
+      allOf:
+        - {$ref: "#/components/schemas/ClientInput"}
+        - {type: object, required: [version], properties: {version: {type: integer}}}
+    Client:
+      allOf:
+        - {$ref: "#/components/schemas/ClientUpdate"}
+        - {type: object, required: [id], properties: {id: {type: integer, format: int64}}}
+    ClientPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/Client"}}
+        page: {type: integer}
+        size: {type: integer}
+        total: {type: integer, format: int64}
+    DeletionPreview:
+      type: object
+      required: [applicationCount, loanCount, outcome]
+      properties:
+        applicationCount: {type: integer}
+        loanCount: {type: integer}
+        outcome: {type: string, enum: [PHYSICAL, LOGICAL, BLOCKED]}
+    ApplicationInput:
+      type: object
+      required: [productId, requestedAmount, requestedTerm, purpose, monthlyIncome, occupation]
+      properties:
+        productId: {type: integer, format: int64}
+        requestedAmount: {$ref: "#/components/schemas/Money"}
+        requestedTerm: {type: integer}
+        purpose: {type: string, maxLength: 250}
+        monthlyIncome: {$ref: "#/components/schemas/Money"}
+        occupation: {type: string, maxLength: 100}
+        notes: {type: string, maxLength: 500}
+    Application:
+      allOf:
+        - {$ref: "#/components/schemas/ApplicationInput"}
+        - type: object
+          required: [id, clientId, status, version, createdAt]
+          properties:
+            id: {type: integer, format: int64}
+            clientId: {type: integer, format: int64}
+            status: {$ref: "#/components/schemas/ApplicationStatus"}
+            version: {type: integer}
+            createdAt: {type: string, format: date-time}
+            decisionNote: {type: string}
+            decidedBy: {type: string}
+            decidedAt: {type: string, format: date-time}
+            loanId: {type: integer, format: int64}
+    Approval:
+      type: object
+      required: [approvedAmount, approvedTerm, version]
+      properties:
+        approvedAmount: {$ref: "#/components/schemas/Money"}
+        approvedTerm: {type: integer}
+        comment: {type: string, maxLength: 500}
+        version: {type: integer}
+    Rejection:
+      type: object
+      required: [reason, version]
+      properties:
+        reason: {type: string, minLength: 1, maxLength: 500}
+        version: {type: integer}
+    Installment:
+      type: object
+      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, status]
+      properties:
+        number: {type: integer}
+        dueDate: {type: string, format: date}
+        principalDue: {$ref: "#/components/schemas/Money"}
+        interestDue: {$ref: "#/components/schemas/Money"}
+        principalPaid: {$ref: "#/components/schemas/Money"}
+        interestPaid: {$ref: "#/components/schemas/Money"}
+        status: {type: string, enum: [PENDING, PARTIAL, PAID]}
+    LoanSummary:
+      type: object
+      required: [id, clientId, principal, annualRate, termMonths, installmentAmount, disbursementDate, status, principalBalance, overdueAmount, dueToday, totalScheduledPending, maxPayable]
+      properties:
+        id: {type: integer, format: int64}
+        clientId: {type: integer, format: int64}
+        principal: {$ref: "#/components/schemas/Money"}
+        annualRate: {type: number}
+        termMonths: {type: integer}
+        installmentAmount: {$ref: "#/components/schemas/Money"}
+        disbursementDate: {type: string, format: date}
+        status: {type: string, enum: [ACTIVE, PAID_OFF]}
+        paymentCondition: {type: string, enum: [CURRENT, OVERDUE], description: Ausente si PAID_OFF}
+        principalBalance: {$ref: "#/components/schemas/Money"}
+        overdueAmount: {$ref: "#/components/schemas/Money"}
+        dueToday: {$ref: "#/components/schemas/Money"}
+        totalScheduledPending: {$ref: "#/components/schemas/Money"}
+        maxPayable: {$ref: "#/components/schemas/Money"}
+        nextInstallment: {$ref: "#/components/schemas/Installment"}
+    LoanDetail:
+      allOf:
+        - {$ref: "#/components/schemas/LoanSummary"}
+        - {type: object, required: [schedule], properties: {schedule: {type: array, items: {$ref: "#/components/schemas/Installment"}}}}
+    PaymentInput:
+      type: object
+      required: [amount]
+      properties:
+        amount: {type: number, minimum: 0.01, description: Máximo dos decimales}
+    Allocation:
+      type: object
+      required: [installmentNumber, interest, principal]
+      properties:
+        installmentNumber: {type: integer}
+        interest: {$ref: "#/components/schemas/Money"}
+        principal: {$ref: "#/components/schemas/Money"}
+    PaymentPreview:
+      type: object
+      required: [amount, maxPayable, allocations, principalBalanceAfter]
+      properties:
+        amount: {$ref: "#/components/schemas/Money"}
+        maxPayable: {$ref: "#/components/schemas/Money"}
+        allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        principalBalanceAfter: {$ref: "#/components/schemas/Money"}
+    Payment:
+      type: object
+      required: [id, loanId, amount, paidAt, receivedBy, allocations, principalBalanceAfter]
+      properties:
+        id: {type: integer, format: int64, description: Es también el número de recibo}
+        loanId: {type: integer, format: int64}
+        amount: {$ref: "#/components/schemas/Money"}
+        paidAt: {type: string, format: date-time}
+        receivedBy: {type: string}
+        allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        principalBalanceAfter: {$ref: "#/components/schemas/Money"}
