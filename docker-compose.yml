@@ -2,7 +2,7 @@ name: prestamos
 
 services:
   db:
-    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
@@ -25,7 +25,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   db-init:
-    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
     # SQL Server puede aceptar conexiones cuando sus bases aún no están disponibles.
     command:
       - bash
@@ -51,7 +51,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   keycloak-db:
-    image: docker.io/library/postgres:17.12-alpine3.25
+    image: docker.io/library/postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     user: postgres
     environment:
       POSTGRES_DB: keycloak
@@ -70,7 +70,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   keycloak:
-    image: docker.io/keycloak/keycloak:26.8.4
+    image: docker.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     command: ["start-dev", "--import-realm"]
     environment:
       KC_DB: postgres
@@ -88,7 +88,9 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
+      - ./infra/keycloak/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
       - ./infra/keycloak/loans-realm.json:/opt/keycloak/data/import/loans-realm.json:ro
+      - ./infra/keycloak/password-blacklists/common-passwords.txt:/opt/keycloak/data/password-blacklists/common-passwords.txt:ro
     depends_on:
       keycloak-db:
         condition: service_healthy
@@ -115,8 +117,6 @@ services:
       JWT_AUDIENCE: loans-api
       KC_API_CLIENT_SECRET: ${KC_API_CLIENT_SECRET:?Falta en .env}
       DEMO_DATA: "true"
-    ports:
-      - "127.0.0.1:8080:8080"
     depends_on:
       db-init:
         condition: service_completed_successfully
