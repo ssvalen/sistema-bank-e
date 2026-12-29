@@ -17,7 +17,7 @@ record ApplicationInput(
         @NotNull @Positive Integer requestedTerm,
         @NotBlank @Size(max = 250) @SafeText String purpose,
         @NotNull @PositiveOrZero @Money BigDecimal monthlyIncome,
-        @NotBlank @Size(max = 100) @SafeText String occupation,
+        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String occupation,
         @Size(max = 500) @SafeText(multiline = true) String notes) {
 
     ApplicationInput {
