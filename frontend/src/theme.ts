@@ -1,6 +1,5 @@
 import { createTheme } from '@mui/material/styles';
 import { esES } from '@mui/material/locale';
-import { esES as datePickersEsES } from '@mui/x-date-pickers/locales';
 
 declare module '@mui/material/styles' {
   interface Palette {
@@ -42,5 +41,4 @@ export const theme = createTheme(
     },
   },
   esES,
-  datePickersEsES,
 );
