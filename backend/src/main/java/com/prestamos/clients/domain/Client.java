@@ -11,6 +11,7 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
 
+/** Cliente del banco, que conserva su historial financiero cuando recibe la baja lógica */
 @Entity
 @Table(name = "client")
 public class Client {

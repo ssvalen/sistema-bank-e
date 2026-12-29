@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
+/** Datos validados y sin espacios sobrantes para dar de alta a un cliente */
 @ValidDocument
 record ClientInput(
         @NotNull DocumentType documentType,

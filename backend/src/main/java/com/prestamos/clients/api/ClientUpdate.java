@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
+/** Datos validados para editar un cliente, con la versión que detecta cambios de otro usuario */
 @ValidDocument
 record ClientUpdate(
         @NotNull DocumentType documentType,

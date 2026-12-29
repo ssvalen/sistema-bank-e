@@ -1,5 +1,6 @@
 package com.prestamos.clients;
 
+/** Permite a otros módulos comprobar que un cliente sigue activo y bloquearlo mientras operan con él */
 public interface ClientDirectory {
 
     boolean isActive(long clientId);

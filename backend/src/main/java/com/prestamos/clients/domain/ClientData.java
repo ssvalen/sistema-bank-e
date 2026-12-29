@@ -2,7 +2,7 @@ package com.prestamos.clients.domain;
 
 import java.time.LocalDate;
 
-/** Datos editables de un cliente. */
+/** Datos editables de un cliente, comunes al alta y a la edición */
 public interface ClientData {
 
     DocumentType documentType();

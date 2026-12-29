@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+/** Consulta, busca y bloquea clientes sin contar los que tienen baja lógica */
 public interface ClientRepository extends JpaRepository<Client, Long> {
 
     boolean existsByIdAndDeletedAtIsNull(long id);
