@@ -11,7 +11,7 @@ umask 077
 while IFS= read -r line; do
   case $line in
     KC_ADMIN_USERNAME=) echo "${line}admin" ;;
-    *_PASSWORD=)
+    *_PASSWORD=|*_SECRET=)
       password="Aa1.$(openssl rand -hex 16)"
       if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::add-mask::$password" >&2; fi
       echo "$line$password"

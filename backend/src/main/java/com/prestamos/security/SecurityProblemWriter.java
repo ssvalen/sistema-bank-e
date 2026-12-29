@@ -21,7 +21,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Responde y registra los 401 y 403 con el formato de error común a la API */
+/** Responde y registra los 401, los 403 y los 503 por no poder comprobar la sesión */
 @Component
 class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDeniedHandler {
 
@@ -36,6 +36,10 @@ class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDeniedHan
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
+        if (ex instanceof IdentityUnavailableException) {
+            write(request, response, ErrorCode.IDENTITY_UNAVAILABLE, "anonymous");
+            return;
+        }
         // Sin la descripción del error, que revela detalles de la validación.
         response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         write(request, response, ErrorCode.UNAUTHENTICATED, "anonymous");

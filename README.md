@@ -23,6 +23,7 @@ Complete `.env`. Use solo letras, números, punto, guion y guion bajo.
 |---|---|
 | `MSSQL_SA_PASSWORD`, `DB_MIGRATOR_PASSWORD`, `DB_APP_PASSWORD` | 8 caracteres o más, de tres tipos: mayúsculas, minúsculas, números o símbolos |
 | `DEMO_*_PASSWORD` | 12 caracteres o más, distintas del usuario |
+| `KC_API_CLIENT_SECRET` | 32 caracteres aleatorios o más. Con él, el backend consulta en Keycloak si la sesión sigue activa |
 | `KC_DB_PASSWORD`, `KC_ADMIN_USERNAME`, `KC_ADMIN_PASSWORD` | Sin regla propia; no las deje vacías |
 
 En lugar de copiar y completar el archivo, este comando lo crea con contraseñas aleatorias (en Windows, desde Git Bash):
@@ -69,7 +70,7 @@ docker compose down       # conserva los datos
 docker compose down -v    # borra las bases de datos y los usuarios
 ```
 
-Las contraseñas de `.env` y los cambios en `infra/keycloak/loans-realm.json` se aplican al crear los datos. Para cambiarlos después, reinicie los datos.
+Las contraseñas de `.env` y los cambios en `infra/keycloak/loans-realm.json` se aplican al crear los datos. Para cambiarlos después, reinicie los datos. También hay que hacerlo si los datos se crearon antes de existir `KC_API_CLIENT_SECRET`: sin ese cambio, la aplicación responde con error 503.
 
 ## Desarrollo local
 
@@ -86,6 +87,7 @@ set -a; . ./.env; set +a
 export DB_URL='jdbc:sqlserver://localhost:1433;databaseName=loans;encrypt=true;trustServerCertificate=true'
 export JWT_ISSUER_URI=http://localhost:8081/realms/loans
 export JWT_JWK_SET_URI=http://localhost:8081/realms/loans/protocol/openid-connect/certs
+export JWT_INTROSPECTION_URI=http://localhost:8081/realms/loans/protocol/openid-connect/token/introspect
 export JWT_AUDIENCE=loans-api DEMO_DATA=true
 cd backend && ./mvnw spring-boot:run
 ```
