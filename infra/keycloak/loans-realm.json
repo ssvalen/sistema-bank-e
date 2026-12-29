@@ -1,0 +1,126 @@
+{
+  "realm": "loans",
+  "displayName": "Gestión de préstamos",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "editUsernameAllowed": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "passwordPolicy": "length(12) and notUsername",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "quickLoginCheckMilliSeconds": 1000,
+  "minimumQuickLoginWaitSeconds": 60,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "eventsListeners": ["jboss-logging"],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "roles": {
+    "client": {
+      "loans-api": [
+        {"name": "OFFICER", "description": "Oficial de créditos"},
+        {"name": "CASHIER", "description": "Cajero"},
+        {"name": "SUPERVISOR", "description": "Supervisor"}
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "loans-api",
+      "name": "API de préstamos",
+      "enabled": true,
+      "bearerOnly": true
+    },
+    {
+      "clientId": "loans-web",
+      "name": "Gestión de préstamos",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:3000/"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/"
+      },
+      "protocolMappers": [
+        {
+          "name": "loans-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "loans-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "enabled": false,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "clientScopeMappings": {
+    "loans-api": [
+      {"client": "loans-web", "roles": ["OFFICER", "CASHIER", "SUPERVISOR"]}
+    ]
+  },
+  "users": [
+    {
+      "id": "5b0f6a51-6f0e-4c39-9d3b-0c1f5a7e1001",
+      "username": "officer",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "officer@example.com",
+      "firstName": "Ana",
+      "lastName": "Morales",
+      "credentials": [{"type": "password", "value": "${DEMO_OFFICER_PASSWORD}", "temporary": false}],
+      "clientRoles": {"loans-api": ["OFFICER"]}
+    },
+    {
+      "id": "5b0f6a51-6f0e-4c39-9d3b-0c1f5a7e1002",
+      "username": "cashier",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "cashier@example.com",
+      "firstName": "Carlos",
+      "lastName": "Pérez",
+      "credentials": [{"type": "password", "value": "${DEMO_CASHIER_PASSWORD}", "temporary": false}],
+      "clientRoles": {"loans-api": ["CASHIER"]}
+    },
+    {
+      "id": "5b0f6a51-6f0e-4c39-9d3b-0c1f5a7e1003",
+      "username": "supervisor",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "supervisor@example.com",
+      "firstName": "Sofía",
+      "lastName": "Castillo",
+      "credentials": [{"type": "password", "value": "${DEMO_SUPERVISOR_PASSWORD}", "temporary": false}],
+      "clientRoles": {"loans-api": ["SUPERVISOR"]}
+    }
+  ]
+}
