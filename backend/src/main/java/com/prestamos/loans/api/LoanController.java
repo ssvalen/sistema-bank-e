@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Atiende la consulta de los préstamos de un cliente y del detalle de cada uno */
 @RestController
 @RequestMapping("/api/v1")
 class LoanController {

@@ -7,6 +7,7 @@ import com.prestamos.loans.domain.ScheduleBalanceCalculator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Conecta con Spring los cálculos financieros, que no dependen de él */
 @Configuration
 class LoanConfig {
 

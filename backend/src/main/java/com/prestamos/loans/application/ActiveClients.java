@@ -7,7 +7,7 @@ import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
 import org.springframework.stereotype.Component;
 
-/** Los préstamos de un cliente dado de baja se comportan como si no existieran. */
+/** Hace que los préstamos de un cliente dado de baja se comporten como si no existieran */
 @Component
 class ActiveClients {
 

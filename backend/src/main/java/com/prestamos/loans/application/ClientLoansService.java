@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Responde qué préstamos tiene un cliente, uno activo equivale a tener saldo pendiente */
 @Service
 @Transactional(readOnly = true)
 class ClientLoansService implements ClientLoans {

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+/** Obtiene los saldos solo del cronograma y lo pagado, sin importes capturados a mano */
 public final class ScheduleBalanceCalculator implements BalanceCalculator {
 
     @Override

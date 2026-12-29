@@ -13,6 +13,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Consulta los préstamos de clientes activos con su saldo calculado a la fecha de hoy */
 @Service
 @RetryOnDeadlock
 @Transactional(readOnly = true)

@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Única definición de la cuota en curso y del máximo aceptado. */
+/** Única definición de la cuota en curso y del máximo aceptado */
 public final class PaymentWindow {
 
     private final List<PendingInstallment> installments;

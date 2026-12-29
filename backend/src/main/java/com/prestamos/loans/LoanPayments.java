@@ -3,7 +3,7 @@ package com.prestamos.loans;
 import com.prestamos.loans.domain.InstallmentState;
 import java.util.List;
 
-/** Acceso del módulo payments a los préstamos. */
+/** Acceso del módulo payments a los préstamos, para bloquearlos y anotar lo pagado */
 public interface LoanPayments {
 
     /** NOT_FOUND si no existe o su cliente no está activo. */

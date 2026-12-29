@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Abre el préstamo de una solicitud aprobada junto con su cronograma */
 @Service
 class LoanOpeningService implements LoanOpening {
 
