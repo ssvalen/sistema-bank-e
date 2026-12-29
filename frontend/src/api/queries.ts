@@ -39,8 +39,9 @@ export const queries = {
       queryKey: [...queries.clientApplications(clientId), status ?? 'ALL'],
       queryFn: () => api.applications(clientId, status),
     }),
+  allClientLoans: ['clients', 'loans'] as const,
   clientLoans: (clientId: number) =>
-    queryOptions({ queryKey: ['clients', 'loans', clientId], queryFn: () => api.clientLoans(clientId) }),
+    queryOptions({ queryKey: [...queries.allClientLoans, clientId], queryFn: () => api.clientLoans(clientId) }),
   loan: (id: number) => queryOptions({ queryKey: ['loans', id, 'detail'], queryFn: () => api.loan(id) }),
   payments: (loanId: number) =>
     queryOptions({ queryKey: ['loans', loanId, 'payments'], queryFn: () => api.payments(loanId) }),

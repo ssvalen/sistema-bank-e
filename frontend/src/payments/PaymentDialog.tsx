@@ -6,19 +6,18 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { errorMessage, hasCode } from '../api/errors';
+import { hasCode } from '../api/errors';
 import type { LoanDetail, Payment } from '../api/types';
 import { parseAmount, toAmountText, validateAmount } from '../shared/amount';
 import { Facts } from '../shared/Facts';
 import { formatMoney } from '../shared/format';
 import { applyServerErrors, rules } from '../shared/forms';
 import { AmountInput } from '../shared/TextInput';
-import { AllocationTable } from './AllocationTable';
+import { ConfirmPaymentStep } from './ConfirmPaymentStep';
 import { ReceiptDialog } from './ReceiptDialog';
-import { isDefinitiveRejection, usePayment } from './usePayment';
+import { isDefinitiveRejection, paymentErrorMessage, usePayment } from './usePayment';
 
 interface PaymentDialogProps {
   loan: LoanDetail;
@@ -28,18 +27,13 @@ interface PaymentDialogProps {
 
 export function PaymentDialog({ loan, clientName, onClose }: PaymentDialogProps) {
   const titleId = useId();
-  const confirmTitle = useRef<HTMLHeadingElement>(null);
-  const { attempt, pending, preview, confirm, discard } = usePayment(loan);
-  const [step, setStep] = useState<'amount' | 'confirm'>(attempt?.unresolved ? 'confirm' : 'amount');
+  const { attempt, pending, preview, confirm, discard } = usePayment(loan.id);
+  const [step, setStep] = useState<'amount' | 'confirm'>('amount');
   const [message, setMessage] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Payment | null>(null);
   const { control, handleSubmit, setError, setValue } = useForm<{ amount: string }>({
     defaultValues: { amount: attempt ? toAmountText(attempt.amount) : '' },
   });
-
-  useEffect(() => {
-    if (step === 'confirm') confirmTitle.current?.focus();
-  }, [step]);
 
   function showAmountError(error: unknown) {
     if (hasCode(error, 'PAYMENT_EXCEEDS_MAXIMUM')) {
@@ -72,16 +66,12 @@ export function PaymentDialog({ loan, clientName, onClose }: PaymentDialogProps)
         setStep('amount');
         showAmountError(error);
       } else {
-        setMessage(
-          hasCode(error, 'VERSION_CONFLICT')
-            ? 'El préstamo estaba en uso por otra operación. Reintente el pago en unos segundos.'
-            : errorMessage(error),
-        );
+        setMessage(paymentErrorMessage(error));
       }
     }
   }
 
-  // Un intento sin respuesta se conserva para poder reintentarlo con la misma clave.
+  // Un intento sin respuesta se conserva y se reintenta desde el aviso general.
   function close() {
     if (attempt && !attempt.unresolved) discard();
     onClose();
@@ -98,53 +88,19 @@ export function PaymentDialog({ loan, clientName, onClose }: PaymentDialogProps)
       onClose={(_, reason) => reason === 'escapeKeyDown' && !pending && close()}
     >
       {step === 'confirm' && attempt ? (
-        <>
-          <DialogTitle id={titleId} ref={confirmTitle} tabIndex={-1} sx={{ outline: 'none' }}>
-            Confirmar pago de {formatMoney(attempt.amount)}
-          </DialogTitle>
-          <DialogContent>
-            <Stack spacing={2.5}>
-              <Typography>
-                {clientName ? `${clientName}, préstamo ${loan.id}.` : `Préstamo ${loan.id}.`} Un pago confirmado no se
-                puede corregir ni anular.
-              </Typography>
-              <AllocationTable allocations={attempt.preview.allocations} />
-              <Facts
-                items={[
-                  { label: 'Efectivo por recibir', value: formatMoney(attempt.amount) },
-                  { label: 'Saldo después del pago', value: formatMoney(attempt.preview.principalBalanceAfter) },
-                ]}
-              />
-              {!pending && message && <Alert severity={attempt.unresolved ? 'warning' : 'error'}>{message}</Alert>}
-              {!pending && attempt.unresolved && (
-                <Alert severity="info">
-                  No se sabe si el pago quedó registrado. Reintentar es seguro: si ya se registró, recibirá el mismo
-                  recibo y no se cobrará dos veces.
-                </Alert>
-              )}
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            {attempt.unresolved ? (
-              <Button onClick={close} disabled={pending}>
-                Cerrar
-              </Button>
-            ) : (
-              <Button
-                onClick={() => {
-                  setMessage(null);
-                  setStep('amount');
-                }}
-                disabled={pending}
-              >
-                Cambiar monto
-              </Button>
-            )}
-            <Button variant="contained" onClick={() => void onConfirm()} loading={pending}>
-              {!pending && (attempt.unresolved || message) ? 'Reintentar pago' : 'Confirmar pago'}
-            </Button>
-          </DialogActions>
-        </>
+        <ConfirmPaymentStep
+          attempt={attempt}
+          titleId={titleId}
+          clientName={clientName}
+          message={message}
+          pending={pending}
+          onConfirm={() => void onConfirm()}
+          onChangeAmount={() => {
+            setMessage(null);
+            setStep('amount');
+          }}
+          onClose={close}
+        />
       ) : (
         <Box component="form" noValidate onSubmit={handleSubmit(onPreview)} sx={{ display: 'contents' }}>
           <DialogTitle id={titleId}>Registrar pago en efectivo</DialogTitle>
