@@ -34,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RetryOnDeadlock
 public class ApplicationService {
 
+    private static final int MAX_IN_PROCESS = 5;
+
     private final ApplicationRepository applications;
     private final ProductRepository products;
     private final ClientApplications clientApplications;
@@ -88,6 +90,11 @@ public class ApplicationService {
         LoanProduct product = products.findById(data.productId())
                 .orElseThrow(() -> ApiException.invalidField("productId", "El producto no existe"));
         requireWithinLimits(product, data.requestedAmount(), data.requestedTerm());
+        // Se cuenta con el cliente bloqueado para que dos altas simultáneas no superen el tope.
+        if (applications.countByClientIdAndStatus(data.clientId(), ApplicationStatus.IN_PROCESS) >= MAX_IN_PROCESS) {
+            throw new ApiException(ErrorCode.TOO_MANY_OPEN_APPLICATIONS, "El cliente ya tiene " + MAX_IN_PROCESS
+                    + " solicitudes en proceso. Decida alguna antes de registrar otra");
+        }
         return new ApplicationDetails(
                 applications.saveAndFlush(new LoanApplication(data, userId, now())), null, null);
     }

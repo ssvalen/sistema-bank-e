@@ -14,6 +14,7 @@ import { INITIAL_CLIENT_SEARCH, type ClientListContext } from '../clients/client
 import { UnresolvedPayments } from '../payments/UnresolvedPayments';
 import { ROLE_LABEL } from '../shared/labels';
 import { NotificationsProvider } from './NotificationsProvider';
+import { UserMenu } from './UserMenu';
 
 export function AppLayout() {
   const user = useCurrentUser();
@@ -53,6 +54,7 @@ export function AppLayout() {
               {user.roles.map((role) => ROLE_LABEL[role]).join(', ')}
             </Typography>
           </Box>
+          <UserMenu />
           <Button color="inherit" startIcon={<Logout />} onClick={() => void session.logout()}>
             Cerrar sesión
           </Button>

@@ -18,6 +18,8 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
             """)
     List<LoanApplication> findByClient(long clientId, ApplicationStatus status);
 
+    int countByClientIdAndStatus(long clientId, ApplicationStatus status);
+
     @Query("SELECT a.id FROM LoanApplication a WHERE a.clientId = :clientId ORDER BY a.id")
     List<Long> findIdsByClient(long clientId);
 

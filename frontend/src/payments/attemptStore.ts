@@ -67,6 +67,10 @@ export function createAttemptStore() {
     leaveForLogin() {
       leaving = true;
     },
+    /** La salida no ocurrió o se volvió atrás. */
+    stay() {
+      leaving = false;
+    },
     losesPaymentOnExit: () => attempts.some((attempt) => attempt.unresolved) && !(leaving && saved),
   };
 }
