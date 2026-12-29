@@ -10,6 +10,7 @@ import com.prestamos.loans.ClientLoans;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.persistence.RetryOnDeadlock;
+import com.prestamos.shared.web.Texts;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -119,7 +120,7 @@ public class ClientService {
     }
 
     static String containsPattern(String text) {
-        String literal = text == null ? "" : text.strip().replaceAll("[!%_\\[]", "!$0");
+        String literal = text == null ? "" : Texts.strip(text).replaceAll("[!%_\\[]", "!$0");
         return "%" + literal + "%";
     }
 }

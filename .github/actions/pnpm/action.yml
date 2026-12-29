@@ -1,0 +1,24 @@
+name: Node y pnpm
+description: Instala Node y pnpm con versión y suma fijas, sin usar npm
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26.15.1
+        package-manager-cache: false
+    - shell: bash
+      env:
+        # Deben coincidir con frontend/Dockerfile.
+        PNPM_VERSION: 11.3.0
+        PNPM_SHA512: 2c403d6594527287672b1f7056343a1f7c3634036a67ffabfcc2b3d7595d843768f8787148d1b57cf7956c90606bbd192857c363af19e96d2d0ec9ec5741d215
+      run: |
+        archive="$RUNNER_TEMP/pnpm.tgz"
+        home="$RUNNER_TEMP/pnpm"
+        curl -fsSL --retry 3 -o "$archive" "https://registry.npmjs.org/pnpm/-/pnpm-${PNPM_VERSION}.tgz"
+        echo "${PNPM_SHA512}  ${archive}" | sha512sum -c -
+        mkdir -p "$home/package" "$home/bin"
+        tar -xzf "$archive" -C "$home/package" --strip-components=1
+        chmod +x "$home/package/bin/pnpm.mjs"
+        ln -s "$home/package/bin/pnpm.mjs" "$home/bin/pnpm"
+        echo "$home/bin" >> "$GITHUB_PATH"
