@@ -20,11 +20,22 @@ services:
       start_period: 60s
     networks: [data]
     cap_drop: [ALL]
+    # El ejecutable de SQL Server la exige para arrancar.
+    cap_add: [NET_BIND_SERVICE]
     security_opt: ["no-new-privileges:true"]
 
   db-init:
     image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
-    command: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "db", "-U", "sa", "-C", "-b", "-l", "30", "-i", "/init/init.sql"]
+    # SQL Server puede aceptar conexiones cuando sus bases aún no están disponibles.
+    command:
+      - bash
+      - -c
+      - |
+        for attempt in 1 2 3 4 5 6 7 8 9 10; do
+          /opt/mssql-tools18/bin/sqlcmd -S db -U sa -C -b -l 30 -i /init/init.sql && exit 0
+          sleep 5
+        done
+        exit 1
     environment:
       SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Falta en .env}
       DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Falta en .env}
@@ -139,7 +150,6 @@ networks:
   web:
   identity:
   identity-data:
-    internal: true
   data:
 
 volumes:
