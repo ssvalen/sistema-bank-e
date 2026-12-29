@@ -1,0 +1,53 @@
+package com.prestamos.loans.application;
+
+import com.prestamos.applications.ClientApplications;
+import com.prestamos.loans.RetryOnDeadlock;
+import com.prestamos.loans.domain.BalanceCalculator;
+import com.prestamos.loans.persistence.Loan;
+import com.prestamos.loans.persistence.LoanRepository;
+import com.prestamos.shared.error.ApiException;
+import com.prestamos.shared.error.ErrorCode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RetryOnDeadlock
+@Transactional(readOnly = true)
+public class LoanQueries {
+
+    private final LoanRepository loans;
+    private final ClientApplications applications;
+    private final ActiveClients clients;
+    private final BalanceCalculator balances;
+    private final Clock clock;
+
+    LoanQueries(LoanRepository loans, ClientApplications applications, ActiveClients clients,
+            BalanceCalculator balances, Clock clock) {
+        this.loans = loans;
+        this.applications = applications;
+        this.clients = clients;
+        this.balances = balances;
+        this.clock = clock;
+    }
+
+    public List<LoanSummary> findByClient(long clientId) {
+        clients.require(clientId);
+        return loans.findAllWithInstallments(applications.findApplicationIds(clientId)).stream()
+                .map(loan -> summary(loan, clientId))
+                .toList();
+    }
+
+    public LoanDetail find(long loanId) {
+        Loan loan = loans.findWithInstallments(loanId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        return new LoanDetail(summary(loan, clients.requireOwner(loan)),
+                loan.installments().stream().map(InstallmentView::of).toList());
+    }
+
+    private LoanSummary summary(Loan loan, long clientId) {
+        return LoanSummary.of(loan, clientId, balances.calculate(loan.states(), LocalDate.now(clock)));
+    }
+}

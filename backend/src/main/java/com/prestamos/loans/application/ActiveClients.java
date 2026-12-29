@@ -1,0 +1,33 @@
+package com.prestamos.loans.application;
+
+import com.prestamos.applications.ClientApplications;
+import com.prestamos.clients.ClientDirectory;
+import com.prestamos.loans.persistence.Loan;
+import com.prestamos.shared.error.ApiException;
+import com.prestamos.shared.error.ErrorCode;
+import org.springframework.stereotype.Component;
+
+/** Los préstamos de un cliente dado de baja se comportan como si no existieran. */
+@Component
+class ActiveClients {
+
+    private final ClientApplications applications;
+    private final ClientDirectory clients;
+
+    ActiveClients(ClientApplications applications, ClientDirectory clients) {
+        this.applications = applications;
+        this.clients = clients;
+    }
+
+    void require(long clientId) {
+        if (!clients.isActive(clientId)) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+    }
+
+    long requireOwner(Loan loan) {
+        long clientId = applications.clientIdOf(loan.applicationId());
+        require(clientId);
+        return clientId;
+    }
+}
