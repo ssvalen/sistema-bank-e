@@ -9,6 +9,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
+/** Datos validados para registrar una solicitud a nombre de un cliente */
 record ApplicationInput(
         @NotNull Long productId,
         @NotNull @Positive @Money BigDecimal requestedAmount,

@@ -10,6 +10,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/** Limita un importe a los dígitos y decimales que admite la base de datos */
 // DecimalMax cubre los exponentes con los que Digits se desborda, como 1E+2147483647.
 @Digits(integer = 17, fraction = 2)
 @DecimalMax("99999999999999999.99")

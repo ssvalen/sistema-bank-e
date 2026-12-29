@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Ofrece los productos con los límites que debe respetar una solicitud */
 @RestController
 class ProductController {
 

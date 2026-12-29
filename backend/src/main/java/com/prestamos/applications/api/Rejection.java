@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/** Motivo obligatorio de un rechazo, con la versión que detecta decisiones simultáneas */
 record Rejection(@NotBlank @Size(max = 500) String reason, @NotNull @Min(0) Integer version) {
 
     Rejection {
