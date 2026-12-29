@@ -4,7 +4,9 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { esES } from '@mui/x-date-pickers/locales';
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
+import { useState } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
+import { afterPress } from './afterPress';
 import type { rules as buildRules } from './forms';
 
 const ISO_DAY = 'YYYY-MM-DD';
@@ -32,6 +34,7 @@ export function DateInput<T extends FieldValues>({
     field,
     fieldState: { error },
   } = useController({ control, name, rules });
+  const [initialValue] = useState(() => (field.value ? dayjs(field.value) : null));
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es" localeText={LOCALE_TEXT}>
       <DatePicker
@@ -39,7 +42,7 @@ export function DateInput<T extends FieldValues>({
         format="DD/MM/YYYY"
         openTo="year"
         views={['year', 'month', 'day']}
-        defaultValue={field.value ? dayjs(field.value) : null}
+        defaultValue={initialValue}
         maxDate={maxDate ? dayjs(maxDate) : undefined}
         onChange={(value) => field.onChange(value === null ? '' : value.isValid() ? value.format(ISO_DAY) : 'invalid')}
         inputRef={field.ref}
@@ -47,7 +50,7 @@ export function DateInput<T extends FieldValues>({
           textField: {
             fullWidth: true,
             required: true,
-            onBlur: field.onBlur,
+            onBlur: () => afterPress(field.onBlur),
             error: Boolean(error),
             helperText: error?.message ?? helperText,
           },

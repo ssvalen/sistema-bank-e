@@ -1,12 +1,14 @@
 import Button from '@mui/material/Button';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { FullPageLoading, FullPageMessage } from '../shared/FullPage';
 import { IdentityUnavailableError, session } from './session';
+import { SessionEndedNotice } from './SessionEndedNotice';
 
 type State = 'opening' | 'ready' | 'unavailable' | 'failed';
 
 export function SessionGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>('opening');
+  const ended = useSyncExternalStore(session.onEnd, session.hasEnded);
 
   useEffect(() => {
     session.start().then(
@@ -15,6 +17,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  if (ended) return <SessionEndedNotice />;
   if (state === 'ready') return children;
   if (state === 'opening') return <FullPageLoading label="Abriendo el inicio de sesión" />;
   return (

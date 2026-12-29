@@ -28,4 +28,9 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Único archivo que limpia lo que keycloak-js deja en localStorage.
+    files: ['src/auth/loginState.ts'],
+    rules: { 'no-restricted-globals': 'off' },
+  },
 ]);
