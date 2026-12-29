@@ -26,7 +26,6 @@ public interface LoanRepository extends Repository<Loan, Long> {
     @Query("""
             SELECT l FROM Loan l JOIN FETCH l.installments
             WHERE l.applicationId IN :applicationIds
-            ORDER BY l.disbursementDate DESC, l.id DESC
             """)
     List<Loan> findAllWithInstallments(Collection<Long> applicationIds);
 

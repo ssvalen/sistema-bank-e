@@ -26,21 +26,22 @@ class ClientLoansService implements ClientLoans {
 
     @Override
     public int countLoans(long clientId) {
-        return loans.countByApplicationIdIn(applications.findApplicationIds(clientId));
+        return IdBatches.of(applications.findApplicationIds(clientId))
+                .mapToInt(loans::countByApplicationIdIn)
+                .sum();
     }
 
     // Un préstamo deja de estar activo solo cuando no queda nada por pagar.
     @Override
     public boolean hasOutstandingBalance(long clientId) {
-        return loans.existsByApplicationIdInAndStatus(applications.findApplicationIds(clientId), LoanStatus.ACTIVE);
+        return IdBatches.of(applications.findApplicationIds(clientId))
+                .anyMatch(batch -> loans.existsByApplicationIdInAndStatus(batch, LoanStatus.ACTIVE));
     }
 
     @Override
     public Map<Long, Long> findLoanIds(Collection<Long> applicationIds) {
-        if (applicationIds.isEmpty()) {
-            return Map.of();
-        }
-        return loans.findReferences(applicationIds).stream()
+        return IdBatches.of(applicationIds)
+                .flatMap(batch -> loans.findReferences(batch).stream())
                 .collect(Collectors.toMap(LoanReference::applicationId, LoanReference::loanId));
     }
 }

@@ -35,8 +35,9 @@ public class PaymentService {
             log.info("Pago: result={} user={} loan={} payment={}", result.replayed() ? "REPLAYED" : "REGISTERED",
                     cashierId, loanId, result.payment().id());
             return result.payment();
-        } catch (ApiException ex) {
-            log.warn("Pago rechazado: result={} user={} loan={}", ex.code(), cashierId, loanId);
+        } catch (RuntimeException ex) {
+            log.warn("Pago rechazado: result={} user={} loan={}",
+                    ex instanceof ApiException api ? api.code() : "ERROR", cashierId, loanId);
             throw ex;
         }
     }
