@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.springframework.security.core.GrantedAuthority;
 
+/** Roles de los colaboradores, de los que depende cada permiso de la API */
 enum Role {
     OFFICER, CASHIER, SUPERVISOR;
 

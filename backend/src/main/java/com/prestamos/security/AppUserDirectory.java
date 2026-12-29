@@ -3,6 +3,7 @@ package com.prestamos.security;
 import com.prestamos.shared.user.UserDirectory;
 import org.springframework.stereotype.Service;
 
+/** Resuelve el nombre visible de los colaboradores desde su registro local */
 @Service
 class AppUserDirectory implements UserDirectory {
 

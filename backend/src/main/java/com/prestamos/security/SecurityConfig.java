@@ -27,7 +27,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Roles por endpoint según openapi.yaml. Lo que no está aquí se deniega. */
+/** Define los roles por endpoint según el contrato OpenAPI y deniega todo lo que no está aquí */
 @Configuration
 @Import(SecurityProblemWriter.class)
 public class SecurityConfig {

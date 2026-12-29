@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** Registro local de un colaborador, vinculado a Keycloak por el identificador del token y nunca por su nombre */
 @Entity
 @Table(name = "app_user")
 class AppUser {
