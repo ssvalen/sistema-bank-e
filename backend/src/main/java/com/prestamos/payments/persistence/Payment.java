@@ -1,0 +1,98 @@
+package com.prestamos.payments.persistence;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+/** Un pago confirmado no se edita ni se borra. */
+@Entity
+@Immutable
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private long loanId;
+
+    private BigDecimal amount;
+
+    private long receivedBy;
+
+    private Instant paidAt;
+
+    private String idempotencyKey;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    private String requestHash;
+
+    private BigDecimal principalBalanceAfter;
+
+    private Instant createdAt;
+
+    private long createdBy;
+
+    @OneToMany(mappedBy = "payment", cascade = CascadeType.PERSIST)
+    private List<PaymentAllocation> allocations = new ArrayList<>();
+
+    protected Payment() {}
+
+    public Payment(long loanId, BigDecimal amount, long receivedBy, Instant paidAt, String idempotencyKey,
+            String requestHash, BigDecimal principalBalanceAfter) {
+        this.loanId = loanId;
+        this.amount = amount;
+        this.receivedBy = receivedBy;
+        this.paidAt = paidAt;
+        this.idempotencyKey = idempotencyKey;
+        this.requestHash = requestHash;
+        this.principalBalanceAfter = principalBalanceAfter;
+        this.createdAt = paidAt;
+        this.createdBy = receivedBy;
+    }
+
+    public void allocate(long installmentId, BigDecimal interest, BigDecimal principal) {
+        allocations.add(new PaymentAllocation(this, installmentId, interest, principal));
+    }
+
+    public long id() {
+        return id;
+    }
+
+    public long loanId() {
+        return loanId;
+    }
+
+    public BigDecimal amount() {
+        return amount;
+    }
+
+    public long receivedBy() {
+        return receivedBy;
+    }
+
+    public Instant paidAt() {
+        return paidAt;
+    }
+
+    public String requestHash() {
+        return requestHash;
+    }
+
+    public BigDecimal principalBalanceAfter() {
+        return principalBalanceAfter;
+    }
+
+    public List<PaymentAllocation> allocations() {
+        return allocations;
+    }
+}

@@ -1,0 +1,38 @@
+package com.prestamos.loans.persistence;
+
+import jakarta.persistence.LockModeType;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+
+public interface LoanRepository extends Repository<Loan, Long> {
+
+    Loan save(Loan loan);
+
+    Optional<Loan> findById(long id);
+
+    @Query("SELECT l FROM Loan l JOIN FETCH l.installments WHERE l.id = :id")
+    Optional<Loan> findWithInstallments(long id);
+
+    // Sin las cuotas: se leen después, cuando el bloqueo ya está concedido.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT l FROM Loan l WHERE l.id = :id")
+    Optional<Loan> findLocked(long id);
+
+    @Query("""
+            SELECT l FROM Loan l JOIN FETCH l.installments
+            WHERE l.applicationId IN :applicationIds
+            ORDER BY l.disbursementDate DESC, l.id DESC
+            """)
+    List<Loan> findAllWithInstallments(Collection<Long> applicationIds);
+
+    int countByApplicationIdIn(Collection<Long> applicationIds);
+
+    boolean existsByApplicationIdInAndStatus(Collection<Long> applicationIds, LoanStatus status);
+
+    @Query("SELECT l.id FROM Loan l WHERE l.applicationId = :applicationId")
+    Optional<Long> findIdByApplicationId(long applicationId);
+}
