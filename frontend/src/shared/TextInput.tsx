@@ -1,6 +1,7 @@
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField, { type TextFieldProps } from '@mui/material/TextField';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
+import { afterPress } from './afterPress';
 import type { rules as buildRules } from './forms';
 
 export type TextInputProps<T extends FieldValues> = Omit<
@@ -28,6 +29,7 @@ export function TextInput<T extends FieldValues>({
       fullWidth
       {...props}
       {...field}
+      onBlur={() => afterPress(field.onBlur)}
       inputRef={ref}
       error={Boolean(error)}
       helperText={error?.message ?? helperText}
