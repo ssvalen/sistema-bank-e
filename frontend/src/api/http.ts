@@ -34,6 +34,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw new NoResponseError();
   }
 
+  // La sesión se cerró en otra parte o el usuario ya no tiene acceso.
+  if (response.status === 401) session.end();
   if (!response.ok) throw toApiError(response.status, text);
   if (response.status === 204) return undefined as T;
   try {

@@ -1,15 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { api } from '../api/endpoints';
-import { ApiError, hasCode, isOutcomeUnknown } from '../api/errors';
+import { ApiError, errorMessage, hasCode, isOutcomeUnknown } from '../api/errors';
 import { queries } from '../api/queries';
 import type { Payment } from '../api/types';
-import { usePaymentAttempts } from './attempts';
-
-interface LoanRef {
-  id: number;
-  clientId: number;
-}
+import { session } from '../auth/session';
+import { useAttemptStore, usePaymentAttempts } from './attempts';
 
 // El servidor responde así después de buscar la clave: el pago no existe.
 const DEFINITIVE_REJECTIONS = [400, 404, 422];
@@ -22,16 +18,17 @@ export function isDefinitiveRejection(error: unknown): boolean {
   );
 }
 
-export function usePayment(loan: LoanRef) {
+export function usePayment(loanId: number) {
   const queryClient = useQueryClient();
-  const { byLoan, set } = usePaymentAttempts();
-  const attempt = byLoan[loan.id];
+  const store = useAttemptStore();
+  const sub = session.subject();
+  const attempt = usePaymentAttempts().find((item) => item.loanId === loanId && item.sub === sub);
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
 
   function refresh() {
-    void queryClient.invalidateQueries({ queryKey: ['loans', loan.id] });
-    void queryClient.invalidateQueries({ queryKey: queries.clientLoans(loan.clientId).queryKey });
+    void queryClient.invalidateQueries({ queryKey: ['loans', loanId] });
+    void queryClient.invalidateQueries({ queryKey: queries.allClientLoans });
   }
 
   // La referencia bloquea un segundo clic antes de que React deshabilite el botón.
@@ -53,23 +50,27 @@ export function usePayment(loan: LoanRef) {
 
     preview: (amount: number) =>
       exclusively(async () => {
-        const preview = await api.previewPayment(loan.id, amount);
+        const preview = await api.previewPayment(loanId, amount);
         const key = attempt?.amount === amount ? attempt.key : crypto.randomUUID();
-        set(loan.id, { amount, key, preview, unresolved: false });
+        store.put({ loanId, amount, key, sub, sentAt: Date.now(), preview, unresolved: false });
         return preview;
       }),
 
     confirm: (): Promise<Payment | undefined> =>
       exclusively(async () => {
         if (!attempt) return undefined;
-        set(loan.id, { ...attempt, unresolved: true });
+        // Se guarda antes de enviar: la página podría recargarse sin recibir la respuesta.
+        const sent = { ...attempt, sentAt: attempt.unresolved ? attempt.sentAt : Date.now(), unresolved: true };
+        store.put({ ...sent, sending: true });
         try {
-          const payment = await api.registerPayment(loan.id, attempt.amount, attempt.key);
-          set(loan.id, null);
+          const payment = await api.registerPayment(loanId, attempt.amount, attempt.key);
+          // Si la sesión venció no se vio el recibo: el intento queda para recuperarlo al volver.
+          if (session.hasEnded()) store.put(sent);
+          else store.remove(sent);
           return payment;
         } catch (error) {
-          if (isDefinitiveRejection(error)) set(loan.id, null);
-          else set(loan.id, { ...attempt, unresolved: attempt.unresolved || isOutcomeUnknown(error) });
+          if (isDefinitiveRejection(error)) store.remove(sent);
+          else store.put({ ...sent, unresolved: attempt.unresolved || isOutcomeUnknown(error) });
           throw error;
         } finally {
           refresh();
@@ -77,8 +78,14 @@ export function usePayment(loan: LoanRef) {
       }),
 
     discard() {
-      set(loan.id, null);
+      if (attempt) store.remove(attempt);
       refresh();
     },
   };
+}
+
+export function paymentErrorMessage(error: unknown): string {
+  return hasCode(error, 'VERSION_CONFLICT')
+    ? 'El préstamo estaba en uso por otra operación. Reintente el pago en unos segundos.'
+    : errorMessage(error);
 }

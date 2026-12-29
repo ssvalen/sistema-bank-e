@@ -11,6 +11,7 @@ import { Link as RouterLink, Outlet } from 'react-router';
 import { session } from '../auth/session';
 import { useCurrentUser } from '../auth/user';
 import { INITIAL_CLIENT_SEARCH, type ClientListContext } from '../clients/clientList';
+import { UnresolvedPayments } from '../payments/UnresolvedPayments';
 import { ROLE_LABEL } from '../shared/labels';
 import { NotificationsProvider } from './NotificationsProvider';
 
@@ -58,6 +59,7 @@ export function AppLayout() {
         </Toolbar>
       </AppBar>
       <Container component="main" id="contenido" tabIndex={-1} sx={{ py: { xs: 2.5, sm: 4 }, outline: 'none' }}>
+        <UnresolvedPayments />
         <Outlet context={{ search, setSearch } satisfies ClientListContext} />
       </Container>
     </NotificationsProvider>

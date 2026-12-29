@@ -1,24 +1,15 @@
-import { createContext, use } from 'react';
-import type { PaymentPreview } from '../api/types';
+import { createContext, use, useSyncExternalStore } from 'react';
+import type { AttemptStore, PaymentAttempt } from './attemptStore';
 
-export interface PaymentAttempt {
-  amount: number;
-  /** Se conserva al reintentar el mismo monto. */
-  key: string;
-  preview: PaymentPreview;
-  /** El pago se envió y no se sabe si quedó registrado. */
-  unresolved: boolean;
+export const AttemptStoreContext = createContext<AttemptStore | null>(null);
+
+export function useAttemptStore(): AttemptStore {
+  const store = use(AttemptStoreContext);
+  if (!store) throw new Error('Falta PaymentAttemptsProvider');
+  return store;
 }
 
-export interface PaymentAttempts {
-  byLoan: Record<number, PaymentAttempt>;
-  set: (loanId: number, attempt: PaymentAttempt | null) => void;
-}
-
-export const PaymentAttemptsContext = createContext<PaymentAttempts | null>(null);
-
-export function usePaymentAttempts(): PaymentAttempts {
-  const attempts = use(PaymentAttemptsContext);
-  if (!attempts) throw new Error('Falta PaymentAttemptsProvider');
-  return attempts;
+export function usePaymentAttempts(): readonly PaymentAttempt[] {
+  const store = useAttemptStore();
+  return useSyncExternalStore(store.subscribe, store.snapshot);
 }

@@ -22,6 +22,8 @@ export class SessionError extends Error {}
 const BY_CODE: Record<string, string> = {
   VALIDATION_ERROR: 'Hay datos no válidos. Revise la información e intente de nuevo.',
   IDEMPOTENCY_KEY_REQUIRED: 'No se pudo identificar el intento de pago. Vuelva a iniciar el cobro.',
+  IDENTITY_UNAVAILABLE:
+    'No se pudo comprobar su sesión porque el servicio de identidad no responde. Intente de nuevo en unos momentos.',
   UNAUTHENTICATED: 'Su sesión no es válida. Cierre sesión e ingrese de nuevo.',
   FORBIDDEN: 'No tiene permiso para esta operación.',
   NOT_FOUND: 'El registro no existe o ya no está disponible.',
