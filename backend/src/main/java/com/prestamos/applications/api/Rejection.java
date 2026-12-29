@@ -1,6 +1,6 @@
 package com.prestamos.applications.api;
 
-import com.prestamos.clients.Texts;
+import com.prestamos.shared.web.Texts;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

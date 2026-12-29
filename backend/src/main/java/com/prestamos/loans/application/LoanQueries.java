@@ -1,12 +1,12 @@
 package com.prestamos.loans.application;
 
 import com.prestamos.applications.ClientApplications;
-import com.prestamos.loans.RetryOnDeadlock;
 import com.prestamos.loans.domain.BalanceCalculator;
 import com.prestamos.loans.persistence.Loan;
 import com.prestamos.loans.persistence.LoanRepository;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
+import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;

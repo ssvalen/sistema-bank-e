@@ -1,4 +1,4 @@
-package com.prestamos.loans;
+package com.prestamos.shared.persistence;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -21,6 +21,10 @@ public @interface RetryOnDeadlock {
 
         @Override
         public boolean shouldRetry(Method method, Throwable throwable) {
+            return isCauseOf(throwable);
+        }
+
+        public static boolean isCauseOf(Throwable throwable) {
             for (Throwable t = throwable; t != null; t = t.getCause()) {
                 if (t instanceof PessimisticLockingFailureException || t instanceof LockAcquisitionException) {
                     return true;

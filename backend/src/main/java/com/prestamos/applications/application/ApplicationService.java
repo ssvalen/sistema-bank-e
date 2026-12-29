@@ -13,6 +13,7 @@ import com.prestamos.loans.LoanOpening;
 import com.prestamos.loans.OpenLoanCommand;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
+import com.prestamos.shared.persistence.RetryOnDeadlock;
 import com.prestamos.shared.user.UserDirectory;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -25,14 +26,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.dao.PessimisticLockingFailureException;
-import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Si SQL Server elige la operación como víctima de un interbloqueo, se repite la transacción completa. */
 @Service
-@Retryable(includes = PessimisticLockingFailureException.class, maxRetries = 4, delay = 50, jitter = 40)
+@RetryOnDeadlock
 public class ApplicationService {
 
     private final ApplicationRepository applications;
@@ -73,10 +71,13 @@ public class ApplicationService {
                 .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.toMap(Function.identity(), users::displayName));
+        Map<Long, Long> loanIds = loans.findLoanIds(found.stream()
+                .filter(application -> application.status() == ApplicationStatus.APPROVED)
+                .map(LoanApplication::id)
+                .toList());
         return found.stream()
                 .map(application -> new ApplicationDetails(application, names.get(application.decidedBy()),
-                        application.status() == ApplicationStatus.APPROVED
-                                ? loans.findLoanId(application.id()).orElse(null) : null))
+                        loanIds.get(application.id())))
                 .toList();
     }
 

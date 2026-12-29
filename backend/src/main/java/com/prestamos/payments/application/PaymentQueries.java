@@ -2,9 +2,9 @@ package com.prestamos.payments.application;
 
 import com.prestamos.loans.LoanPayments;
 import com.prestamos.loans.PayableLoan;
-import com.prestamos.loans.RetryOnDeadlock;
 import com.prestamos.loans.domain.Amounts;
 import com.prestamos.payments.persistence.PaymentRepository;
+import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;

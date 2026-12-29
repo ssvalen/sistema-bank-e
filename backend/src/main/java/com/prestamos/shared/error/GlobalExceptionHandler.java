@@ -1,5 +1,6 @@
 package com.prestamos.shared.error;
 
+import com.prestamos.shared.persistence.RetryOnDeadlock.DeadlockVictim;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -60,6 +61,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
+        // Interbloqueo que persiste tras los reintentos.
+        if (DeadlockVictim.isCauseOf(ex)) {
+            return ResponseEntity.status(ErrorCode.VERSION_CONFLICT.status())
+                    .body(Problems.of(ErrorCode.VERSION_CONFLICT));
+        }
         logSafely(ex);
         return ResponseEntity.internalServerError().body(Problems.of(ErrorCode.INTERNAL_ERROR));
     }

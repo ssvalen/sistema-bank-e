@@ -6,10 +6,8 @@ import com.prestamos.loans.domain.FrenchAmortizationCalculator;
 import com.prestamos.loans.domain.ScheduleBalanceCalculator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.resilience.annotation.EnableResilientMethods;
 
 @Configuration
-@EnableResilientMethods
 class LoanConfig {
 
     @Bean

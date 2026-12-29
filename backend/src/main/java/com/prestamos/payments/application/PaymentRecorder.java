@@ -2,11 +2,11 @@ package com.prestamos.payments.application;
 
 import com.prestamos.loans.LoanPayments;
 import com.prestamos.loans.PayableLoan;
-import com.prestamos.loans.RetryOnDeadlock;
 import com.prestamos.payments.persistence.Payment;
 import com.prestamos.payments.persistence.PaymentRepository;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
+import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

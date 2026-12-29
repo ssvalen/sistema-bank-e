@@ -1,8 +1,8 @@
 package com.prestamos.clients.api;
 
-import com.prestamos.clients.Texts;
 import com.prestamos.clients.domain.ClientData;
 import com.prestamos.clients.domain.DocumentType;
+import com.prestamos.shared.web.Texts;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
