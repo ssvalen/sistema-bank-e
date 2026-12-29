@@ -24,6 +24,14 @@ public class LoanApplication {
 
     private long productId;
 
+    private BigDecimal annualRate;
+
+    private BigDecimal minAmount;
+
+    private int minTerm;
+
+    private int maxTerm;
+
     private BigDecimal requestedAmount;
 
     private int requestedTerm;
@@ -54,9 +62,14 @@ public class LoanApplication {
 
     protected LoanApplication() {}
 
-    public LoanApplication(NewApplication data, long createdBy, Instant createdAt) {
+    // Conserva las condiciones del modelo: un cambio posterior no la afecta.
+    public LoanApplication(NewApplication data, LoanProduct product, long createdBy, Instant createdAt) {
         clientId = data.clientId();
-        productId = data.productId();
+        productId = product.id();
+        annualRate = product.annualRate();
+        minAmount = product.minAmount();
+        minTerm = product.minTerm();
+        maxTerm = product.maxTerm();
         requestedAmount = data.requestedAmount();
         requestedTerm = data.requestedTerm();
         purpose = data.purpose();

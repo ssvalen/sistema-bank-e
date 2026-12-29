@@ -96,7 +96,7 @@ public class ApplicationService {
                     + " solicitudes en proceso. Decida alguna antes de registrar otra");
         }
         return new ApplicationDetails(
-                applications.saveAndFlush(new LoanApplication(data, userId, now())), null, null);
+                applications.saveAndFlush(new LoanApplication(data, product, userId, now())), null, null);
     }
 
     @Transactional
