@@ -24,6 +24,6 @@ IF USER_ID(N'loans_app') IS NULL
     CREATE USER loans_app FOR LOGIN loans_app;
 
 ALTER ROLE db_owner ADD MEMBER loans_migrator;
+-- Los permisos de escritura de loans_app los concede la migración V3.
 ALTER ROLE db_datareader ADD MEMBER loans_app;
-ALTER ROLE db_datawriter ADD MEMBER loans_app;
 GO
