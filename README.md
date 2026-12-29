@@ -7,7 +7,7 @@ Aplicación web para que el personal de un banco gestione clientes, solicitudes,
 - Docker con Compose 2.17 o posterior. No hace falta instalar Java ni Node.
 - 6 GB de memoria para Docker. SQL Server exige al menos 2 GB.
 - En equipos ARM, SQL Server no tiene imagen propia y se ejecuta emulado (en macOS, con Rosetta activado en Docker Desktop). Es más lento y no se ha probado.
-- Puertos libres: 3000, 8080, 8081 y 1433.
+- Puertos libres: 3000, 8081 y 1433.
 
 ## Ejecución
 
@@ -22,9 +22,10 @@ Complete `.env`. Use solo letras, números, punto, guion y guion bajo.
 | Variables | Regla |
 |---|---|
 | `MSSQL_SA_PASSWORD`, `DB_MIGRATOR_PASSWORD`, `DB_APP_PASSWORD` | 8 caracteres o más, de tres tipos: mayúsculas, minúsculas, números o símbolos |
-| `DEMO_*_PASSWORD` | 12 caracteres o más, distintas del usuario |
+| `DEMO_*_PASSWORD` | Igual que `KC_ADMIN_PASSWORD` |
 | `KC_API_CLIENT_SECRET` | 32 caracteres aleatorios o más. Con él, el backend consulta en Keycloak si la sesión sigue activa |
-| `KC_DB_PASSWORD`, `KC_ADMIN_USERNAME`, `KC_ADMIN_PASSWORD` | Sin regla propia; no las deje vacías |
+| `KC_ADMIN_PASSWORD` | 12 caracteres o más, distinta del usuario y fuera de la lista de contraseñas comunes |
+| `KC_DB_PASSWORD`, `KC_ADMIN_USERNAME` | Sin regla propia; no las deje vacías |
 
 En lugar de copiar y completar el archivo, este comando lo crea con contraseñas aleatorias (en Windows, desde Git Bash):
 
@@ -44,7 +45,7 @@ El primer arranque tarda varios minutos. Abra **http://localhost:3000**. No use 
 |---|---|
 | Aplicación | http://localhost:3000 |
 | Consola de Keycloak | http://localhost:8081/admin |
-| API | http://localhost:8080/api/v1 |
+| API, a través de Nginx | http://localhost:3000/api/v1 |
 | SQL Server | `localhost,1433`, base `loans` |
 
 Los puertos solo se abren en el propio equipo.
@@ -59,7 +60,15 @@ Las contraseñas son las de `.env`.
 | `cashier` | Cajero | Ver clientes y préstamos, registrar pagos |
 | `supervisor` | Supervisor | Lo mismo que el oficial y eliminar clientes |
 
-Los usuarios y roles se administran en la consola de Keycloak, realm `loans`, con `KC_ADMIN_USERNAME` y `KC_ADMIN_PASSWORD`. Los roles son del cliente `loans-api`.
+Los usuarios y roles se administran en la consola de Keycloak, realm `loans`, con `KC_ADMIN_USERNAME` y `KC_ADMIN_PASSWORD`. Los roles son del cliente `loans-api`. Tras cinco contraseñas erróneas seguidas la cuenta se bloquea un minuto, también la de administración, y el tiempo aumenta si los fallos continúan.
+
+Las contraseñas de demostración son permanentes. Para una cuenta real:
+
+1. En **Users**, cree el usuario con su correo, nombre y apellido.
+2. En **Credentials**, asigne una contraseña con **Temporary** activado y entréguela por un medio seguro.
+3. En **Role mapping**, asigne su rol de `loans-api`.
+
+Keycloak pide una contraseña nueva en el primer ingreso y la temporal deja de servir. Cada persona puede cambiar la suya y cerrar sus sesiones en http://localhost:8081/realms/loans/account. Antes de cambiarla, Keycloak pide la actual.
 
 Hay cinco clientes ficticios: con préstamo al día, en atraso, pagado, con solicitud en proceso y con solicitud rechazada.
 
@@ -70,11 +79,11 @@ docker compose down       # conserva los datos
 docker compose down -v    # borra las bases de datos y los usuarios
 ```
 
-Las contraseñas de `.env` y los cambios en `infra/keycloak/loans-realm.json` se aplican al crear los datos. Para cambiarlos después, reinicie los datos. También hay que hacerlo si los datos se crearon antes de existir `KC_API_CLIENT_SECRET`: sin ese cambio, la aplicación responde con error 503.
+Las contraseñas de `.env` y los cambios en `infra/keycloak` se aplican al crear los datos. Para cambiarlos después, reinicie los datos. También hay que hacerlo si los datos se crearon antes de existir `KC_API_CLIENT_SECRET`: sin ese cambio, la aplicación responde con error 503.
 
 ## Desarrollo local
 
-Necesita JDK 17, Node 24.15 o 26 y pnpm 11.3.0. Este proyecto no usa `npm`, `npx` ni `yarn`.
+Necesita JDK 17, Node 24.15 o 26, pnpm 11.3.0 y el puerto 8080 libre. Con Docker Compose, el backend no publica ese puerto. Este proyecto no usa `npm`, `npx` ni `yarn`.
 
 ```bash
 docker compose up -d db db-init keycloak
@@ -120,6 +129,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 - **Solo para uso local.** Usa HTTP, Keycloak en modo `start-dev` y `trustServerCertificate=true` hacia SQL Server. Fuera de un equipo local hacen falta HTTPS y certificados válidos.
 - **Un error de caja no se puede corregir** desde la aplicación: los pagos no se editan ni se anulan.
 - **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces, también después de recargar la página o de volver a iniciar sesión. Esa protección se pierde al cerrar la pestaña, al descartar el intento o si el navegador bloquea el almacenamiento: en esos casos, revise el historial de pagos antes de cobrar de nuevo.
+- Si Keycloak no arranca y su registro muestra `invalidPassword`, `KC_ADMIN_PASSWORD` no cumple su regla. Corríjala en `.env` y ejecute `docker compose down -v` antes de volver a arrancar.
 - Si recrea solo el backend y la aplicación responde con error 502, ejecute `docker compose restart frontend`.
 - Las redes que interceptan TLS o bloquean Maven Central y el registro de npm impiden construir las imágenes. Construya en una red sin ese filtro.
 - Para ejecutar a mano los scripts de `backend/src/main/resources/db/migration`, use `sqlcmd` con `-I`, que exige el índice filtrado, y `-f 65001` para las tildes.
