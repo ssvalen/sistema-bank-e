@@ -32,13 +32,18 @@ type KeycloakClient = Pick<
   | 'refreshTokenParsed'
   | 'timeSkew'
   | 'loginRequired'
+  | 'onActionUpdate'
 >;
+
+/** Resultado que Keycloak informa al volver de cambiar la contraseña. */
+export type PasswordChange = 'success' | 'cancelled' | 'error';
 
 export function createSession(keycloak: KeycloakClient, isReachable: () => Promise<boolean>) {
   const redirectUri = `${window.location.origin}/`;
   let started: Promise<void> | undefined;
   let ended = false;
   let subject = '';
+  let passwordChange: PasswordChange | undefined;
   let stopWatching = () => {};
   const listeners = new Set<() => void>();
 
@@ -79,6 +84,9 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
       rememberPath(window.location.pathname);
       if (!(await isReachable())) throw new IdentityUnavailableError();
     }
+    keycloak.onActionUpdate = (status) => {
+      passwordChange = status;
+    };
     const authenticated = await keycloak.init({
       onLoad: 'login-required',
       checkLoginIframe: false,
@@ -92,6 +100,13 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
     loginCompleted();
     window.history.replaceState(null, '', takePath());
     watch();
+  }
+
+  async function leave(beforeLeaving: () => void, action?: string): Promise<void> {
+    if (!(await isReachable())) throw new IdentityUnavailableError();
+    rememberPath(window.location.pathname);
+    beforeLeaving();
+    await keycloak.login({ redirectUri, ...(action && { action }) });
   }
 
   return {
@@ -139,11 +154,16 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
     },
 
     /** Vuelve a la ruta actual tras iniciar sesión. Avisa justo antes de salir de la página. */
-    async login(beforeLeaving: () => void): Promise<void> {
-      if (!(await isReachable())) throw new IdentityUnavailableError();
-      rememberPath(window.location.pathname);
-      beforeLeaving();
-      await keycloak.login({ redirectUri });
+    login: (beforeLeaving: () => void) => leave(beforeLeaving),
+
+    /** Abre el formulario de Keycloak y vuelve a la ruta actual. */
+    changePassword: (beforeLeaving: () => void) => leave(beforeLeaving, 'UPDATE_PASSWORD'),
+
+    /** Entrega el resultado una sola vez. */
+    takePasswordChange(): PasswordChange | undefined {
+      const result = passwordChange;
+      passwordChange = undefined;
+      return result;
     },
 
     logout(): Promise<void> {
