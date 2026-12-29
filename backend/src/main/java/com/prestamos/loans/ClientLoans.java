@@ -1,6 +1,7 @@
 package com.prestamos.loans;
 
-import java.util.Optional;
+import java.util.Collection;
+import java.util.Map;
 
 public interface ClientLoans {
 
@@ -8,5 +9,6 @@ public interface ClientLoans {
 
     boolean hasOutstandingBalance(long clientId);
 
-    Optional<Long> findLoanId(long applicationId);
+    /** Relaciona cada solicitud con su préstamo. Omite las que no tienen. */
+    Map<Long, Long> findLoanIds(Collection<Long> applicationIds);
 }

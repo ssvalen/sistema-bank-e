@@ -9,20 +9,18 @@ import com.prestamos.clients.persistence.ClientRepository;
 import com.prestamos.loans.ClientLoans;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
+import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Si SQL Server elige la operación como víctima de un interbloqueo, se repite la transacción completa. */
 @Service
-@Retryable(includes = PessimisticLockingFailureException.class, maxRetries = 4, delay = 50, jitter = 40)
+@RetryOnDeadlock
 public class ClientService {
 
     private static final String DOCUMENT_CONSTRAINT = "uq_client_active_document";
