@@ -2,6 +2,7 @@ package com.prestamos.clients.api;
 
 import com.prestamos.clients.domain.ClientData;
 import com.prestamos.clients.domain.DocumentType;
+import com.prestamos.shared.web.SafeText;
 import com.prestamos.shared.web.Texts;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -16,11 +17,11 @@ import java.time.LocalDate;
 record ClientUpdate(
         @NotNull DocumentType documentType,
         @NotBlank String documentNumber,
-        @NotBlank @Size(max = 100) String firstName,
-        @NotBlank @Size(max = 100) String lastName,
+        @NotBlank @Size(max = 100) @SafeText String firstName,
+        @NotBlank @Size(max = 100) @SafeText String lastName,
         @NotNull @ValidBirthDate LocalDate birthDate,
-        @NotBlank @Size(max = 250) String address,
-        @NotBlank @Email @Size(max = 254) String email,
+        @NotBlank @Size(max = 250) @SafeText(multiline = true) String address,
+        @NotBlank @Email @Size(max = 254) @SafeText String email,
         @NotNull @Pattern(regexp = "\\+?[0-9]{8,15}", message = "Debe tener de 8 a 15 dígitos") String phone,
         @Size(max = 15) @Pattern(regexp = "[ -~]*", message = "Contiene caracteres no permitidos")
         String nit,

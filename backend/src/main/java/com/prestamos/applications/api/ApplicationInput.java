@@ -1,6 +1,7 @@
 package com.prestamos.applications.api;
 
 import com.prestamos.applications.domain.NewApplication;
+import com.prestamos.shared.web.SafeText;
 import com.prestamos.shared.web.Texts;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,10 +15,10 @@ record ApplicationInput(
         @NotNull Long productId,
         @NotNull @Positive @Money BigDecimal requestedAmount,
         @NotNull @Positive Integer requestedTerm,
-        @NotBlank @Size(max = 250) String purpose,
+        @NotBlank @Size(max = 250) @SafeText String purpose,
         @NotNull @PositiveOrZero @Money BigDecimal monthlyIncome,
-        @NotBlank @Size(max = 100) String occupation,
-        @Size(max = 500) String notes) {
+        @NotBlank @Size(max = 100) @SafeText String occupation,
+        @Size(max = 500) @SafeText(multiline = true) String notes) {
 
     ApplicationInput {
         purpose = Texts.strip(purpose);
