@@ -1,0 +1,66 @@
+import type { FieldError } from './types';
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string | undefined;
+  readonly fieldErrors: FieldError[];
+
+  constructor(status: number, code?: string, fieldErrors: FieldError[] = []) {
+    super(`HTTP ${status}`);
+    this.status = status;
+    this.code = code;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+/** No llegó una respuesta utilizable: la operación pudo haberse ejecutado. */
+export class NoResponseError extends Error {}
+
+/** La petición no se envió porque no hay una sesión vigente. */
+export class SessionError extends Error {}
+
+const BY_CODE: Record<string, string> = {
+  VALIDATION_ERROR: 'Hay datos no válidos. Revise la información e intente de nuevo.',
+  IDEMPOTENCY_KEY_REQUIRED: 'No se pudo identificar el intento de pago. Vuelva a iniciar el cobro.',
+  UNAUTHENTICATED: 'Su sesión no es válida. Cierre sesión e ingrese de nuevo.',
+  FORBIDDEN: 'No tiene permiso para esta operación.',
+  NOT_FOUND: 'El registro no existe o ya no está disponible.',
+  DUPLICATE_DOCUMENT: 'Ya existe un cliente con ese documento.',
+  VERSION_CONFLICT: 'Otro usuario modificó este registro. Sus cambios no se guardaron.',
+  CLIENT_HAS_BALANCE: 'El cliente tiene préstamos con saldo pendiente y no puede eliminarse.',
+  APPLICATION_ALREADY_DECIDED: 'Esta solicitud ya fue aprobada o rechazada por otra persona.',
+  IDEMPOTENCY_KEY_REUSED: 'Este intento de pago no coincide con uno anterior. Vuelva a previsualizar el pago.',
+  OUT_OF_PRODUCT_LIMITS: 'El monto o el plazo están fuera de los límites permitidos.',
+  PAYMENT_EXCEEDS_MAXIMUM: 'El monto supera el máximo aceptado para este préstamo.',
+  LOAN_NOT_ACTIVE: 'El préstamo ya no está activo y no admite pagos.',
+};
+
+const BY_STATUS: Record<number, string> = {
+  401: BY_CODE.UNAUTHENTICATED,
+  403: BY_CODE.FORBIDDEN,
+  404: BY_CODE.NOT_FOUND,
+  413: 'La información enviada es demasiado grande. Reduzca los textos e intente de nuevo.',
+  429: 'Hay demasiadas peticiones en este momento. Espere unos segundos e intente de nuevo.',
+};
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof SessionError) return error.message;
+  if (error instanceof NoResponseError) {
+    return 'No se recibió respuesta del servidor. Revise la conexión e intente de nuevo.';
+  }
+  if (error instanceof ApiError) {
+    if (error.code && Object.hasOwn(BY_CODE, error.code)) return BY_CODE[error.code];
+    if (error.status in BY_STATUS) return BY_STATUS[error.status];
+    if (error.status >= 500) return 'El servidor tuvo un problema. Intente de nuevo en unos momentos.';
+  }
+  return 'No se pudo completar la operación. Intente de nuevo.';
+}
+
+export function hasCode(error: unknown, ...codes: string[]): boolean {
+  return error instanceof ApiError && error.code !== undefined && codes.includes(error.code);
+}
+
+/** Indica si el servidor pudo haber ejecutado la operación pese al error. */
+export function isOutcomeUnknown(error: unknown): boolean {
+  return error instanceof NoResponseError || (error instanceof ApiError && error.status >= 500);
+}
