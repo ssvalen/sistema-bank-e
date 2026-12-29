@@ -119,7 +119,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 
 - **Solo para uso local.** Usa HTTP, Keycloak en modo `start-dev` y `trustServerCertificate=true` hacia SQL Server. Fuera de un equipo local hacen falta HTTPS y certificados válidos.
 - **Un error de caja no se puede corregir** desde la aplicación: los pagos no se editan ni se anulan.
-- **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces mientras la página siga abierta. Al recargar o vencer la sesión se pierde esa protección: revise el historial de pagos antes de cobrar de nuevo.
+- **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces, también después de recargar la página o de volver a iniciar sesión. Esa protección se pierde al cerrar la pestaña, al descartar el intento o si el navegador bloquea el almacenamiento: en esos casos, revise el historial de pagos antes de cobrar de nuevo.
 - Si recrea solo el backend y la aplicación responde con error 502, ejecute `docker compose restart frontend`.
 - Las redes que interceptan TLS o bloquean Maven Central y el registro de npm impiden construir las imágenes. Construya en una red sin ese filtro.
 - Para ejecutar a mano los scripts de `backend/src/main/resources/db/migration`, use `sqlcmd` con `-I`, que exige el índice filtrado, y `-f 65001` para las tildes.
