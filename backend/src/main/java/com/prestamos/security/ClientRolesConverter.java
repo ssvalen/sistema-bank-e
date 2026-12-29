@@ -12,7 +12,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 /** Convierte en permisos solo los roles del cliente loans-api e ignora los del Realm y de otros clientes */
 class ClientRolesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
-    private static final String API_CLIENT = "loans-api";
+    static final String API_CLIENT = "loans-api";
 
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {

@@ -24,18 +24,20 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /** Define los roles por endpoint según el contrato OpenAPI y deniega todo lo que no está aquí */
 @Configuration
-@Import(SecurityProblemWriter.class)
+@Import({SecurityProblemWriter.class, SessionIntrospection.class})
 public class SecurityConfig {
 
     private static final String API = "/api/v1";
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, SecurityProblemWriter problems) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, SecurityProblemWriter problems, JwtDecoder decoder,
+            SessionIntrospection sessions) throws Exception {
         JwtAuthenticationConverter authentication = new JwtAuthenticationConverter();
         authentication.setJwtGrantedAuthoritiesConverter(new ClientRolesConverter());
         return http
@@ -46,7 +48,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(SecurityConfig::authorize)
                 .oauth2ResourceServer(server -> server
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(authentication))
+                        .jwt(jwt -> jwt.authenticationManager(
+                                new ActiveSessionAuthentication(decoder, authentication, sessions)))
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems))
                 .exceptionHandling(errors -> errors

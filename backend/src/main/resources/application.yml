@@ -55,4 +55,7 @@ logging:
     org.hibernate.orm.jdbc.warn: "off"
 
 app:
+  introspection:
+    uri: ${JWT_INTROSPECTION_URI}
+    client-secret: ${KC_API_CLIENT_SECRET}
   demo-data: ${DEMO_DATA:false}
