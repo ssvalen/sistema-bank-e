@@ -68,7 +68,7 @@ Las contraseñas de demostración son permanentes. Para una cuenta real:
 2. En **Credentials**, asigne una contraseña con **Temporary** activado y entréguela por un medio seguro.
 3. En **Role mapping**, asigne su rol de `loans-api`.
 
-Keycloak pide una contraseña nueva en el primer ingreso y la temporal deja de servir. Cada persona puede cambiar la suya y cerrar sus sesiones en http://localhost:8081/realms/loans/account. Antes de cambiarla, Keycloak pide la actual.
+Keycloak pide una contraseña nueva en el primer ingreso y la temporal deja de servir. Después, cada persona puede cambiar la suya desde el menú de usuario de la aplicación; Keycloak pide antes la actual. En http://localhost:8081/realms/loans/account puede ver y cerrar sus sesiones.
 
 Hay cinco clientes ficticios: con préstamo al día, en atraso, pagado, con solicitud en proceso y con solicitud rechazada.
 
