@@ -4,86 +4,76 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandlers;
-import java.time.Duration;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Pregunta a Keycloak en cada petición si la sesión del token sigue activa */
+/** Pregunta a Keycloak en cada petición si la sesión del token sigue activa y qué roles conserva */
 @Component
 class SessionIntrospection {
 
     private static final Logger log = LoggerFactory.getLogger(SessionIntrospection.class);
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(1);
-    private static final Duration TOTAL_TIMEOUT = Duration.ofSeconds(2);
 
-    // Reutiliza las conexiones entre peticiones.
-    private final HttpClient http = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1)
-            .connectTimeout(CONNECT_TIMEOUT)
-            .build();
+    private final IdentityClient identity;
     private final JsonMapper json;
     private final URI uri;
     private final String clientSecret;
 
-    SessionIntrospection(JsonMapper json, @Value("${app.introspection.uri}") URI uri,
+    SessionIntrospection(IdentityClient identity, JsonMapper json, @Value("${app.introspection.uri}") URI uri,
             @Value("${app.introspection.client-secret}") String clientSecret) {
+        this.identity = identity;
         this.json = json;
         this.uri = uri;
         this.clientSecret = clientSecret;
     }
 
-    boolean isActive(String token) {
+    /** Permisos vigentes del usuario, o vacío si la sesión terminó. */
+    Optional<List<GrantedAuthority>> currentAuthorities(String token, String sub) {
         HttpResponse<String> response = send(HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .header("Accept", "application/json")
-                .POST(BodyPublishers.ofString("client_id=" + ClientRolesConverter.API_CLIENT
+                .POST(BodyPublishers.ofString("client_id=" + ClientRoles.API_CLIENT
                         + "&client_secret=" + URLEncoder.encode(clientSecret, UTF_8)
                         + "&token=" + URLEncoder.encode(token, UTF_8)))
                 .build());
         if (response.statusCode() != 200) {
             throw unavailable("status " + response.statusCode(), null);
         }
-        JsonNode active = read(response.body()).path("active");
-        if (!active.isBoolean()) {
+        if (!(read(response.body()) instanceof Map<?, ?> session)
+                || !(session.get("active") instanceof Boolean active)) {
             throw unavailable("respuesta no válida", null);
         }
-        return active.booleanValue();
+        if (!active) {
+            return Optional.empty();
+        }
+        if (!sub.equals(session.get("sub"))) {
+            throw unavailable("la respuesta es de otro usuario", null);
+        }
+        return Optional.of(ClientRoles.authorities(session));
     }
 
-    // El plazo incluye leer el cuerpo, que el plazo propio de HttpRequest no cubre.
     private HttpResponse<String> send(HttpRequest request) {
-        CompletableFuture<HttpResponse<String>> response = http.sendAsync(request, BodyHandlers.ofString());
         try {
-            return response.get(TOTAL_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (ExecutionException ex) {
-            throw unavailable(ex.getCause().getClass().getSimpleName(), ex.getCause());
-        } catch (TimeoutException ex) {
-            throw unavailable("tiempo agotado", ex);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw unavailable("interrumpida", ex);
-        } finally {
-            response.cancel(true);
+            return identity.send(request).join();
+        } catch (CompletionException ex) {
+            throw unavailable(IdentityClient.reason(ex), ex);
         }
     }
 
-    private JsonNode read(String body) {
+    private Object read(String body) {
         try {
-            return json.readTree(body);
+            return json.readValue(body, Object.class);
         } catch (JacksonException ex) {
             // Sin la causa: su mensaje puede citar la respuesta.
             throw unavailable("respuesta no válida", null);
