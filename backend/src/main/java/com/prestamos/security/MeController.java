@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Informa a la interfaz el nombre y los roles del colaborador que inició sesión */
 @RestController
 class MeController {
 

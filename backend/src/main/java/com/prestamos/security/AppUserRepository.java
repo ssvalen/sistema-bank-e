@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+/** Acceso a los colaboradores registrados, con un alta que no se duplica ante accesos simultáneos */
 interface AppUserRepository extends Repository<AppUser, Long> {
 
     Optional<AppUser> findById(long id);

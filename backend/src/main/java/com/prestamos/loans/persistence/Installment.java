@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Cuota guardada de un préstamo, cuyo estado se deduce siempre de lo pagado */
 @Entity
 public class Installment {
 

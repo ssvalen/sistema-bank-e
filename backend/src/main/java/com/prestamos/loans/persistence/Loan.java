@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/** Préstamo con las condiciones aprobadas, queda pagado cuando todas sus cuotas lo están */
 @Entity
 public class Loan {
 

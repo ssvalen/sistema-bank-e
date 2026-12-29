@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
+/** Arma los recibos con el nombre del cajero y el número de cada cuota cubierta */
 @Component
 class PaymentViews {
 

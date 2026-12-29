@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.time.LocalDate;
 
-/** Se admite desde el día en que cumple 18 años; quien nació un 29 de febrero, desde el 1 de marzo. */
+/** Admite a una persona desde el día en que cumple 18 años, y si nació un 29 de febrero desde el 1 de marzo */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = ValidBirthDate.Validator.class)

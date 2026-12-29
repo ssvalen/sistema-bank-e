@@ -3,6 +3,7 @@ package com.prestamos.shared.error;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 
+/** Catálogo de errores de la API, cada uno con su estado HTTP y su título en español */
 public enum ErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "La petición no es válida"),
     IDEMPOTENCY_KEY_REQUIRED(HttpStatus.BAD_REQUEST, "Falta la cabecera Idempotency-Key"),

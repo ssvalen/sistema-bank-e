@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Atiende la consulta, el alta, la edición y la eliminación de clientes */
 @RestController
 @RequestMapping("/api/v1/clients")
 class ClientController {

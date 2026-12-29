@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Borra las solicitudes de un cliente dentro de la transacción que lo elimina */
 @Service
 class StoredApplicationDeletion implements ApplicationDeletion {
 

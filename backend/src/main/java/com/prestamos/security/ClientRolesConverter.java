@@ -9,7 +9,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Solo cuentan los roles del cliente loans-api; los del Realm y otros clientes se ignoran. */
+/** Convierte en permisos solo los roles del cliente loans-api e ignora los del Realm y de otros clientes */
 class ClientRolesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
     private static final String API_CLIENT = "loans-api";

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
+/** Condiciones con las que se aprueba una solicitud, con la versión que detecta decisiones simultáneas */
 record Approval(
         @NotNull @Positive @Money BigDecimal approvedAmount,
         @NotNull @Positive Integer approvedTerm,

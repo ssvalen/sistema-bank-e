@@ -2,6 +2,7 @@ package com.prestamos.payments.domain;
 
 import java.math.BigDecimal;
 
+/** Rechaza un pago mayor que el máximo aceptado e informa cuál es ese máximo */
 public class PaymentExceedsMaximumException extends RuntimeException {
 
     private final BigDecimal maximum;

@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Gestiona los clientes, evita documentos duplicados y decide si su eliminación es física, lógica o se rechaza */
 @Service
 @RetryOnDeadlock
 public class ClientService {

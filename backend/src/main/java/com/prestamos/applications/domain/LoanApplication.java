@@ -11,6 +11,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/** Solicitud de préstamo de un cliente, que admite una sola decisión y guarda quién la tomó y cuándo */
 @Entity
 @Table(name = "loan_application")
 public class LoanApplication {

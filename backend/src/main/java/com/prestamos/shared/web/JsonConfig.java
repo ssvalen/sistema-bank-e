@@ -7,6 +7,7 @@ import tools.jackson.databind.cfg.CoercionAction;
 import tools.jackson.databind.cfg.CoercionInputShape;
 import tools.jackson.databind.type.LogicalType;
 
+/** Rechaza números y booleanos donde la petición debe traer texto */
 @Configuration
 class JsonConfig {
 

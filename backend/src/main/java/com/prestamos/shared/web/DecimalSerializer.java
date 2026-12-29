@@ -6,7 +6,7 @@ import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueSerializer;
 
-/** Al menos dos decimales: los importes salen con dos y las tasas conservan su precisión. */
+/** Escribe al menos dos decimales, así los importes salen con dos y las tasas conservan su precisión */
 @JacksonComponent
 class DecimalSerializer extends ValueSerializer<BigDecimal> {
 

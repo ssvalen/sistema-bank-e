@@ -1,5 +1,6 @@
 package com.prestamos.shared.web;
 
+/** Limpia los textos recibidos para que un valor en apariencia vacío no pase por válido */
 public final class Texts {
 
     private Texts() {}

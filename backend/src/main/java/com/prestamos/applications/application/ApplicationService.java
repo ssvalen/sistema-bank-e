@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Registra y decide solicitudes, al aprobar abre el préstamo en la misma transacción */
 @Service
 @RetryOnDeadlock
 public class ApplicationService {

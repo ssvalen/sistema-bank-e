@@ -8,6 +8,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/** Obtiene del token al colaborador actual y lo registra si es su primer acceso */
 @Service
 class AuthenticatedUser implements CurrentUser {
 

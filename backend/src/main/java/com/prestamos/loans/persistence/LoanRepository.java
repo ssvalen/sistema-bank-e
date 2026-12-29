@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+/** Consulta los préstamos y los bloquea para que sus pagos no se crucen */
 public interface LoanRepository extends Repository<Loan, Long> {
 
     Loan save(Loan loan);

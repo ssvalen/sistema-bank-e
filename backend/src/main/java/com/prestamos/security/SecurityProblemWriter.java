@@ -21,7 +21,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Responde y registra los 401 y 403. */
+/** Responde y registra los 401 y 403 con el formato de error común a la API */
 @Component
 class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDeniedHandler {
 

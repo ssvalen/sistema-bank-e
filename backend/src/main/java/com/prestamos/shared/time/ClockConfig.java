@@ -6,6 +6,7 @@ import org.springframework.boot.validation.autoconfigure.ValidationConfiguration
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Fija el reloj de Guatemala como única fuente de la fecha de negocio */
 @Configuration
 class ClockConfig {
 

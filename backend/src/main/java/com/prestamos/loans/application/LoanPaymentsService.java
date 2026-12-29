@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Entrega los préstamos listos para cobrar y guarda lo pagado de cada cuota */
 @Service
 class LoanPaymentsService implements LoanPayments {
 

@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+/** Guarda pagos y los consulta por préstamo o por clave de idempotencia */
 public interface PaymentRepository extends Repository<Payment, Long> {
 
     Payment save(Payment payment);

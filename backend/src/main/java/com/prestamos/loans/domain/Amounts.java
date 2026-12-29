@@ -2,6 +2,7 @@ package com.prestamos.loans.domain;
 
 import java.math.BigDecimal;
 
+/** Reglas comunes de los importes, positivos y con los decimales de la moneda */
 public final class Amounts {
 
     public static final int SCALE = 2;

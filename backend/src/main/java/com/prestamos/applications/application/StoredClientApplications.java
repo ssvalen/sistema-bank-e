@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Resuelve la relación entre clientes y solicitudes a partir de los datos guardados */
 @Service
 class StoredClientApplications implements ClientApplications {
 

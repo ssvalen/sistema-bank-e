@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Registra el pago con el préstamo bloqueado, un reintento con la misma clave devuelve el pago original */
 @Component
 class PaymentRecorder {
 

@@ -6,7 +6,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-/** Parámetros page y size de un listado. El controlador lo recibe con Valid. */
+/** Parámetros page y size de un listado, con límites que solo se aplican si el controlador lo recibe con Valid */
 public record PageQuery(@Min(0) @Max(1_000_000) Integer page, @Min(1) @Max(100) Integer size) {
 
     public PageQuery {

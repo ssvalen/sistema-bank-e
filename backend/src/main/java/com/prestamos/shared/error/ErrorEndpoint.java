@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Errores que ocurren fuera de los controladores, por ejemplo en un filtro. */
+/** Da el formato de error común a los fallos ocurridos fuera de los controladores, por ejemplo en un filtro */
 @RestController
 class ErrorEndpoint implements ErrorController {
 

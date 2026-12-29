@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import org.hibernate.annotations.Immutable;
 
+/** Producto de solo lectura que fija la tasa y los límites de monto y plazo */
 @Entity
 @Immutable
 @Table(name = "loan_product")

@@ -7,6 +7,7 @@ import com.prestamos.loans.persistence.Installment;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Cuota del cronograma con sus importes ya calculados para la interfaz */
 public record InstallmentView(int number, LocalDate dueDate, BigDecimal principalDue, BigDecimal interestDue,
                               BigDecimal principalPaid, BigDecimal interestPaid, BigDecimal totalDue,
                               BigDecimal pendingAmount, InstallmentStatus status) {

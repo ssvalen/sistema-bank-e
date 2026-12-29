@@ -6,7 +6,7 @@ import com.prestamos.loans.persistence.LoanStatus;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** paymentCondition falta si el préstamo está pagado; nextInstallment, si no queda ninguna. */
+/** Resumen de un préstamo, sin paymentCondition si está pagado y sin nextInstallment si no queda ninguna */
 public record LoanSummary(long id, long clientId, BigDecimal principal, BigDecimal annualRate, int termMonths,
                           BigDecimal installmentAmount, LocalDate disbursementDate, LoanStatus status,
                           PaymentCondition paymentCondition, BigDecimal principalBalance, BigDecimal overdueAmount,

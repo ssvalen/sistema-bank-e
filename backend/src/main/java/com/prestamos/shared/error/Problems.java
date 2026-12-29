@@ -3,6 +3,7 @@ package com.prestamos.shared.error;
 import java.util.List;
 import org.springframework.http.ProblemDetail;
 
+/** Construye el cuerpo de error común a toda la API */
 public final class Problems {
 
     private Problems() {}

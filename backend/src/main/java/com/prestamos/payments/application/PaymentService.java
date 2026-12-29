@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+/** Recibe el cobro del cajero y deja constancia de su resultado cuando la transacción ya terminó */
 @Service
 public class PaymentService {
 

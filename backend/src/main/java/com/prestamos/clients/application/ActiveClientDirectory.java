@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Comprueba y bloquea clientes activos, un cliente con baja lógica cuenta como inexistente */
 @Service
 class ActiveClientDirectory implements ClientDirectory {
 

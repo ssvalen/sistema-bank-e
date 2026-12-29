@@ -6,6 +6,7 @@ import com.prestamos.applications.domain.LoanApplication;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+/** Solicitud tal como la recibe la interfaz, con su decisión y el préstamo que originó */
 record ApplicationResponse(long id, long clientId, long productId, BigDecimal requestedAmount, int requestedTerm,
                            String purpose, BigDecimal monthlyIncome, String occupation, String notes,
                            ApplicationStatus status, int version, Instant createdAt, String decisionNote,

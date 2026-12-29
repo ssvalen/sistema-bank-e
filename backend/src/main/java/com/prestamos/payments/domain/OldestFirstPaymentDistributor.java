@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Reparte el pago desde la cuota más antigua, primero al interés y después al capital */
 public final class OldestFirstPaymentDistributor implements PaymentDistributor {
 
     @Override
