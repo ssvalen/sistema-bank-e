@@ -24,7 +24,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
         <Alert
-          severity="success"
+          severity={current?.severity ?? 'success'}
           variant="filled"
           role="status"
           onClose={current?.link ? undefined : () => setOpen(false)}

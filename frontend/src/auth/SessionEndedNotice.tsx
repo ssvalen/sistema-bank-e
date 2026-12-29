@@ -1,12 +1,13 @@
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAttemptStore, usePaymentAttempts } from '../payments/attempts';
 import { formatMoney } from '../shared/format';
 import { FullPageMessage } from '../shared/FullPage';
 import { session } from './session';
+import { useRedirect } from './useRedirect';
 
 export function SessionEndedNotice() {
   const queryClient = useQueryClient();
@@ -19,14 +20,14 @@ export function SessionEndedNotice() {
     queryClient.clear();
   }, [queryClient]);
 
-  const login = useMutation({ mutationFn: () => session.login(store.leaveForLogin) });
+  const login = useRedirect(session.login);
 
   return (
     <FullPageMessage
       severity="warning"
       title="Su sesión terminó"
       action={
-        <Button variant="contained" autoFocus loading={login.isPending} onClick={() => login.mutate()}>
+        <Button variant="contained" autoFocus loading={login.isPending} onClick={login.redirect}>
           Iniciar sesión
         </Button>
       }
