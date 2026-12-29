@@ -5,6 +5,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/** El id es también el número de recibo. */
+/** Recibo de un pago, cuyo id es también el número de recibo */
 public record PaymentView(long id, long loanId, BigDecimal amount, Instant paidAt, String receivedBy,
                           List<Allocation> allocations, BigDecimal principalBalanceAfter) {}

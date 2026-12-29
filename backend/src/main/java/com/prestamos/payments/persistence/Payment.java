@@ -14,7 +14,7 @@ import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Un pago confirmado no se edita ni se borra. */
+/** Pago en efectivo confirmado, que no se edita ni se borra */
 @Entity
 @Immutable
 public class Payment {

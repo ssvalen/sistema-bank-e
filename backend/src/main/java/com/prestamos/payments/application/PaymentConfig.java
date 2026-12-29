@@ -5,6 +5,7 @@ import com.prestamos.payments.domain.PaymentDistributor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Conecta con Spring el reparto de pagos, que no depende de él */
 @Configuration
 class PaymentConfig {
 

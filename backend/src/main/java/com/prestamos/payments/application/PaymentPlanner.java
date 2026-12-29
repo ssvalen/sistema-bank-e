@@ -17,7 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** Validaciones y reparto comunes a la previsualización y al registro. */
+/** Validaciones y reparto comunes a la previsualización y al registro de un pago */
 @Component
 class PaymentPlanner {
 

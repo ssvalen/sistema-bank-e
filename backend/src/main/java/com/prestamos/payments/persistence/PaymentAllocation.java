@@ -10,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 import org.hibernate.annotations.Immutable;
 
+/** Parte guardada de un pago que cubrió una cuota, tan inalterable como el pago */
 @Entity
 @Immutable
 public class PaymentAllocation {

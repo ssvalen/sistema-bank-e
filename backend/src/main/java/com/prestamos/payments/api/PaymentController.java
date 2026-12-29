@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Atiende la consulta, la previsualización y el registro de pagos, que exige una clave de idempotencia */
 @RestController
 @RequestMapping("/api/v1/loans/{id}/payments")
 class PaymentController {

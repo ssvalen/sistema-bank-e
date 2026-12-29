@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
+/** Monto validado que el cajero quiere cobrar o previsualizar */
 // DecimalMax cubre los exponentes con los que Digits se desborda, como 1E+2147483647.
 record PaymentInput(
         @NotNull(message = "Es obligatorio")
