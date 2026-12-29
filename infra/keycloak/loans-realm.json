@@ -13,7 +13,7 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
-  "passwordPolicy": "length(12) and notUsername",
+  "passwordPolicy": "length(12) and notUsername and passwordBlacklist(common-passwords.txt)",
   "bruteForceProtected": true,
   "permanentLockout": false,
   "failureFactor": 5,
@@ -27,6 +27,19 @@
   "eventsListeners": ["jboss-logging"],
   "adminEventsEnabled": true,
   "adminEventsDetailsEnabled": false,
+  "requiredActions": [
+    {"alias": "UPDATE_PROFILE", "name": "Update Profile", "providerId": "UPDATE_PROFILE", "enabled": true, "defaultAction": false, "priority": 40},
+    {"alias": "VERIFY_EMAIL", "name": "Verify Email", "providerId": "VERIFY_EMAIL", "enabled": true, "defaultAction": false, "priority": 50},
+    {"alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": false, "priority": 54},
+    {"alias": "UPDATE_PASSWORD", "name": "Update Password", "providerId": "UPDATE_PASSWORD", "enabled": true, "defaultAction": false, "priority": 57, "config": {"max_auth_age": "0"}},
+    {"alias": "webauthn-register", "name": "Webauthn Register", "providerId": "webauthn-register", "enabled": true, "defaultAction": false, "priority": 80},
+    {"alias": "webauthn-register-passwordless", "name": "Webauthn Register Passwordless", "providerId": "webauthn-register-passwordless", "enabled": true, "defaultAction": false, "priority": 90},
+    {"alias": "VERIFY_PROFILE", "name": "Verify Profile", "providerId": "VERIFY_PROFILE", "enabled": true, "defaultAction": false, "priority": 100},
+    {"alias": "delete_credential", "name": "Delete Credential", "providerId": "delete_credential", "enabled": true, "defaultAction": false, "priority": 110},
+    {"alias": "idp_link", "name": "Linking Identity Provider", "providerId": "idp_link", "enabled": true, "defaultAction": false, "priority": 120},
+    {"alias": "CONFIGURE_RECOVERY_AUTHN_CODES", "name": "Recovery Authentication Codes", "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES", "enabled": true, "defaultAction": false, "priority": 130},
+    {"alias": "update_user_locale", "name": "Update User Locale", "providerId": "update_user_locale", "enabled": true, "defaultAction": false, "priority": 1000}
+  ],
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
       {
@@ -76,10 +89,19 @@
   "defaultOptionalClientScopes": [],
   "roles": {
     "realm": [
-      {"name": "default-roles-loans", "description": "Sin offline_access, que mantendría el acceso tras cerrar sesión"},
+      {
+        "name": "default-roles-loans",
+        "description": "Sin offline_access, que mantendría el acceso tras cerrar sesión",
+        "composite": true,
+        "composites": {"client": {"account": ["view-profile", "manage-account"]}}
+      },
       {"name": "offline_access", "description": "No se asigna a nadie"}
     ],
     "client": {
+      "account": [
+        {"name": "view-profile", "description": "${role_view-profile}"},
+        {"name": "manage-account", "description": "${role_manage-account}"}
+      ],
       "loans-api": [
         {"name": "OFFICER", "description": "Oficial de créditos"},
         {"name": "CASHIER", "description": "Cajero"},
@@ -136,6 +158,37 @@
       ]
     },
     {
+      "clientId": "account",
+      "name": "${client_account}",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/loans/account/"
+    },
+    {
+      "clientId": "account-console",
+      "name": "${client_account-console}",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "profile", "roles"],
+      "optionalClientScopes": [],
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/loans/account/",
+      "redirectUris": ["/realms/loans/account/*"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
       "clientId": "admin-cli",
       "name": "${client_admin-cli}",
       "enabled": false,
@@ -145,6 +198,9 @@
     }
   ],
   "clientScopeMappings": {
+    "account": [
+      {"client": "account-console", "roles": ["view-profile", "manage-account"]}
+    ],
     "loans-api": [
       {"client": "loans-web", "roles": ["OFFICER", "CASHIER", "SUPERVISOR"]}
     ]
@@ -159,6 +215,7 @@
       "firstName": "Ana",
       "lastName": "Morales",
       "credentials": [{"type": "password", "value": "${DEMO_OFFICER_PASSWORD}", "temporary": false}],
+      "realmRoles": ["default-roles-loans"],
       "clientRoles": {"loans-api": ["OFFICER"]}
     },
     {
@@ -170,6 +227,7 @@
       "firstName": "Carlos",
       "lastName": "Pérez",
       "credentials": [{"type": "password", "value": "${DEMO_CASHIER_PASSWORD}", "temporary": false}],
+      "realmRoles": ["default-roles-loans"],
       "clientRoles": {"loans-api": ["CASHIER"]}
     },
     {
@@ -181,6 +239,7 @@
       "firstName": "Sofía",
       "lastName": "Castillo",
       "credentials": [{"type": "password", "value": "${DEMO_SUPERVISOR_PASSWORD}", "temporary": false}],
+      "realmRoles": ["default-roles-loans"],
       "clientRoles": {"loans-api": ["SUPERVISOR"]}
     }
   ]
