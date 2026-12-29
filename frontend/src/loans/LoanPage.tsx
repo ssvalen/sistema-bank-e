@@ -119,6 +119,10 @@ function Conditions({ loan }: { loan: LoanDetail }) {
             <Typography component="h2" variant="h3" sx={{ mb: 1 }}>
               Próxima cuota: número {next.number}, vence el {formatDate(next.dueDate)}
             </Typography>
+            <Typography color="textSecondary">Importe pendiente</Typography>
+            <Typography sx={{ fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.2, mb: 1.5 }}>
+              {formatMoney(next.pendingAmount)}
+            </Typography>
             <Facts
               items={[
                 { label: 'Capital', value: formatMoney(next.principalDue) },

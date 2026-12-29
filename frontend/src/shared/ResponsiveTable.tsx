@@ -23,12 +23,33 @@ interface ResponsiveTableProps<T> {
   rows: T[];
   rowKey: (row: T) => number;
   highlighted?: (row: T) => boolean;
+  /** En pantallas angostas reparte los datos en tres columnas. */
+  compact?: boolean;
 }
 
 const highlight = (theme: Theme) => ({ backgroundColor: theme.palette.warningSoft });
 
+const PLAIN_LIST = {
+  m: 0,
+  display: 'grid',
+  gap: 0.75,
+  '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 },
+  '& dt': { flexShrink: 0 },
+  '& dd': { textAlign: 'right' },
+};
+
+const COMPACT_LIST = {
+  m: 0,
+  display: 'grid',
+  columnGap: 1,
+  rowGap: 1,
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  fontSize: '0.875rem',
+  '& dt': { fontSize: '0.75rem' },
+};
+
 /** Tabla en escritorio y lista de fichas en pantallas angostas. */
-export function ResponsiveTable<T>({ label, columns, rows, rowKey, highlighted }: ResponsiveTableProps<T>) {
+export function ResponsiveTable<T>({ label, columns, rows, rowKey, highlighted, compact = false }: ResponsiveTableProps<T>) {
   const narrow = useMediaQuery(useTheme().breakpoints.down('md'));
 
   if (narrow) {
@@ -41,18 +62,18 @@ export function ResponsiveTable<T>({ label, columns, rows, rowKey, highlighted }
             variant="outlined"
             sx={[{ p: 2 }, highlighted?.(row) ? highlight : null]}
           >
-            <Stack component="dl" spacing={0.75} sx={{ m: 0 }}>
+            <Box component="dl" sx={compact ? COMPACT_LIST : PLAIN_LIST}>
               {columns.map((column) => (
-                <Box key={column.header} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                  <Box component="dt" sx={{ color: 'text.secondary', flexShrink: 0 }}>
+                <Box key={column.header}>
+                  <Box component="dt" sx={{ color: 'text.secondary' }}>
                     {column.header}
                   </Box>
-                  <Box component="dd" sx={{ m: 0, textAlign: 'right', overflowWrap: 'anywhere', minWidth: 0 }}>
+                  <Box component="dd" sx={{ m: 0, overflowWrap: 'anywhere', minWidth: 0 }}>
                     {column.render(row)}
                   </Box>
                 </Box>
               ))}
-            </Stack>
+            </Box>
           </Paper>
         ))}
       </Stack>
