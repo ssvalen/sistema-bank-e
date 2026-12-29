@@ -15,7 +15,7 @@ export function SessionEndedNotice() {
   const sub = session.subject();
 
   useEffect(() => {
-    document.title = 'Sesión vencida - Gestión de préstamos';
+    document.title = 'Sesión terminada - Gestión de préstamos';
     queryClient.clear();
   }, [queryClient]);
 
@@ -24,14 +24,15 @@ export function SessionEndedNotice() {
   return (
     <FullPageMessage
       severity="warning"
-      title="Su sesión venció"
+      title="Su sesión terminó"
       action={
         <Button variant="contained" autoFocus loading={login.isPending} onClick={() => login.mutate()}>
           Iniciar sesión
         </Button>
       }
     >
-      Por seguridad se retiraron los datos de la pantalla. Inicie sesión para volver a la misma página.
+      Pudo vencer por inactividad, cerrarse en otra pestaña o perder el acceso. Por seguridad se retiraron los datos de la
+      pantalla. Inicie sesión para volver a la misma página.
       {unresolved.map(({ key, loanId, amount, sub: owner }) => (
         <Alert key={key} severity="error" sx={{ mt: 2 }}>
           <AlertTitle>

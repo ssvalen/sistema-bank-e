@@ -122,6 +122,9 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
       return keycloak.token;
     },
 
+    /** Olvida los tokens y avisa una sola vez, aunque se llame varias. No redirige. */
+    end,
+
     hasEnded: () => ended,
 
     /** Identificador del usuario que inició sesión, también después de que venza. */
