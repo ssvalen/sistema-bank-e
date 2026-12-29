@@ -118,12 +118,14 @@ jobs:
       - name: Analizar las dependencias del backend
         working-directory: backend
         env:
-          # Secreto opcional. Sin él, la primera descarga de NVD es muy lenta.
+          # Secreto opcional. Sin él hay que espaciar las peticiones y la primera descarga tarda cerca de una hora.
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           options=()
           if [ -n "$NVD_API_KEY" ]; then
             options+=(-DnvdApiKeyEnvironmentVariable=NVD_API_KEY)
+          else
+            options+=(-DnvdApiDelay=10000)
           fi
           ./mvnw -B -ntp "org.owasp:dependency-check-maven:${ODC_VERSION}:check" \
             -DfailBuildOnCVSS=7 -Dformats=HTML,JSON "-DdataDirectory=${ODC_DATA}" "${options[@]}"

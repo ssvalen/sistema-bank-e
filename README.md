@@ -103,11 +103,11 @@ cd frontend && pnpm install --frozen-lockfile && pnpm dev
 | Backend, unitarias | `cd backend && ./mvnw test` | JDK 17 |
 | Backend, todas | `cd backend && ./mvnw verify` | JDK 17 y Docker |
 | Frontend | `cd frontend && pnpm test && pnpm lint && pnpm build` | Node y pnpm |
-| Recorrido completo | `cd e2e && pnpm install --frozen-lockfile && pnpm test` | Aplicación en marcha y Google Chrome |
+| Recorrido completo | `cd e2e && pnpm install --frozen-lockfile && pnpm test` | Aplicación en marcha con Docker Compose y Google Chrome |
 
 El recorrido completo lee las contraseñas de `.env` y crea clientes ficticios, por lo que se puede repetir. Para probar la baja de un cliente, atrasa en la base las fechas de un préstamo propio.
 
-La integración continua repite estas pruebas, construye las imágenes y revisa dependencias, secretos e historia. El secreto `NVD_API_KEY` del repositorio es opcional: acelera la descarga de vulnerabilidades de [NVD](https://nvd.nist.gov/developers/request-an-api-key) y evita que falle por límite de peticiones.
+La integración continua repite estas pruebas, construye las imágenes y revisa dependencias, secretos e historia. El secreto `NVD_API_KEY` del repositorio es opcional. Sin él, la primera descarga de vulnerabilidades de [NVD](https://nvd.nist.gov/developers/request-an-api-key) tarda cerca de una hora y puede fallar por límite de peticiones.
 
 ## Ramas
 
@@ -120,7 +120,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 - **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces mientras la página siga abierta. Al recargar o vencer la sesión se pierde esa protección: revise el historial de pagos antes de cobrar de nuevo.
 - Si recrea solo el backend y la aplicación responde con error 502, ejecute `docker compose restart frontend`.
 - Las redes que interceptan TLS o bloquean Maven Central y el registro de npm impiden construir las imágenes. Construya en una red sin ese filtro.
-- Para ejecutar a mano los scripts de `backend/src/main/resources/db/migration`, use `sqlcmd` con la opción `-I`: el índice filtrado la necesita.
+- Para ejecutar a mano los scripts de `backend/src/main/resources/db/migration`, use `sqlcmd` con `-I`, que exige el índice filtrado, y `-f 65001` para las tildes.
 - No hay alertas automáticas de seguridad; los eventos solo quedan en los registros.
 
 ## Documentación
