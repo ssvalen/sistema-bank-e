@@ -4,6 +4,7 @@ import { api } from '../api/endpoints';
 import { ApiError, hasCode, isOutcomeUnknown } from '../api/errors';
 import { queries } from '../api/queries';
 import type { Payment } from '../api/types';
+import { session } from '../auth/session';
 import { usePaymentAttempts } from './attempts';
 
 interface LoanRef {
@@ -65,7 +66,8 @@ export function usePayment(loan: LoanRef) {
         set(loan.id, { ...attempt, unresolved: true });
         try {
           const payment = await api.registerPayment(loan.id, attempt.amount, attempt.key);
-          set(loan.id, null);
+          // Sin sesión no hay recibo en pantalla: se conserva el aviso de revisar el historial.
+          if (!session.hasEnded()) set(loan.id, null);
           return payment;
         } catch (error) {
           if (isDefinitiveRejection(error)) set(loan.id, null);
