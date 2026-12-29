@@ -18,6 +18,9 @@ services:
       timeout: 10s
       retries: 12
       start_period: 60s
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   db-init:
     image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
@@ -32,6 +35,9 @@ services:
       db:
         condition: service_healthy
     restart: "no"
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   keycloak-db:
     image: docker.io/library/postgres:17.12-alpine3.25
@@ -48,6 +54,9 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
+    networks: [identity-data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   keycloak:
     image: docker.io/keycloak/keycloak:26.8.4
@@ -78,6 +87,9 @@ services:
       timeout: 5s
       retries: 18
       start_period: 90s
+    networks: [identity, identity-data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   backend:
     build: ./backend
@@ -100,6 +112,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 90s
+    networks: [web, identity, data]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -114,8 +127,17 @@ services:
         restart: true
       keycloak:
         condition: service_healthy
+    networks: [web]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+
+# Nginx no llega a las bases de datos ni Keycloak a SQL Server.
+networks:
+  web:
+  identity:
+  identity-data:
+    internal: true
+  data:
 
 volumes:
   db-data:
