@@ -128,7 +128,15 @@ export function ClientForm({ defaultValues, submitLabel, cancelTo, save, onSaved
             rules={phoneRules}
             helperText="Solo dígitos; puede iniciar con +"
           />
-          <TextInput control={control} name="email" label="Correo electrónico" type="email" required rules={emailRules} />
+          {/* Con type="email" el navegador cambia la ñ del dominio por otro texto y la regla no la detecta. */}
+          <TextInput
+            control={control}
+            name="email"
+            label="Correo electrónico"
+            required
+            rules={emailRules}
+            slotProps={{ htmlInput: { inputMode: 'email', autoCapitalize: 'none', spellCheck: false } }}
+          />
           <TextInput
             control={control}
             name="address"
