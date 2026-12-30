@@ -133,7 +133,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 
 - **Solo para uso local.** Usa HTTP, Keycloak en modo `start-dev` y `trustServerCertificate=true` hacia SQL Server. Fuera de un equipo local hacen falta HTTPS y certificados válidos.
 - **Los pagos no se editan.** Un error de caja lo corrige el supervisor con un reverso, empezando siempre por el último pago.
-- **El aviso de privacidad del portal es provisional.** Antes de un uso real, el área legal debe aprobar el texto de `backend/src/main/resources/portal/aviso-privacidad.txt`. Su primera línea es la versión: cámbiela con el texto.
+- **El portal no muestra un aviso de privacidad.** Antes de abrirlo a clientes reales, consulte con el área legal qué debe informar sobre los datos que pide.
 - **El código de seguimiento no se puede recuperar.** Si alguien lo pierde, el personal puede buscar su solicitud en el buzón mientras siga en proceso.
 - **Los datos de una solicitud del portal rechazada no se borran solos.** Se borran a mano con [este procedimiento](docs/seguridad/borrado-solicitudes.md).
 - **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces, también después de recargar la página o de volver a iniciar sesión. Esa protección se pierde al cerrar la pestaña, al descartar el intento o si el navegador bloquea el almacenamiento: en esos casos, revise el historial de pagos antes de cobrar de nuevo.
