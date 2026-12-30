@@ -159,6 +159,8 @@ export interface Installment {
   interestDue: number;
   principalPaid: number;
   interestPaid: number;
+  /** Interés que dejó de cobrarse al liquidar. */
+  interestWaived: number;
   totalDue: number;
   pendingAmount: number;
   status: InstallmentStatus;
@@ -187,7 +189,7 @@ export interface LoanSummary {
 /** Sumas del cronograma completo, calculadas por el servidor. */
 export type ScheduleTotals = Pick<
   Installment,
-  'principalDue' | 'interestDue' | 'totalDue' | 'principalPaid' | 'interestPaid' | 'pendingAmount'
+  'principalDue' | 'interestDue' | 'totalDue' | 'principalPaid' | 'interestPaid' | 'interestWaived' | 'pendingAmount'
 >;
 
 export interface LoanDetail extends LoanSummary {
@@ -212,9 +214,49 @@ export interface PaymentPreview {
   principalBalanceAfter: number;
 }
 
+/** Importe único para liquidar hoy. */
+export interface SettlementQuote {
+  amount: number;
+  date: string;
+  allocations: Allocation[];
+  allocationTotals: AllocationTotals;
+  interestWaived: number;
+}
+
+export interface ScheduleSituation {
+  principalBalance: number;
+  remainingInstallments: number;
+  lastDueDate: string;
+  pendingInterest: number;
+}
+
+/** Efecto de un abono a capital, sin registrarlo. */
+export interface PrepaymentPreview {
+  amount: number;
+  before: ScheduleSituation;
+  after: ScheduleSituation;
+  interestSaved: number;
+}
+
+/** Pago normal, liquidación o abono a capital. */
+export type PaymentKind = 'REGULAR' | 'SETTLEMENT' | 'PRINCIPAL';
+
+export interface Reversal {
+  id: number;
+  reversedAt: string;
+  reversedBy: string;
+  reason: string;
+  principalBalanceAfter: number;
+}
+
 export interface Payment {
+  /** Número de recibo. */
   id: number;
   loanId: number;
+  kind: PaymentKind;
+  /** Solo en una liquidación. */
+  interestWaived?: number;
+  reversal?: Reversal;
   amount: number;
   paidAt: string;
   receivedBy: string;

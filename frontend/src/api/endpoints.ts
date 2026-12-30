@@ -18,11 +18,13 @@ import type {
   Me,
   Payment,
   PaymentPreview,
+  PrepaymentPreview,
   Product,
   ProductInput,
   ProductUpdate,
   Reassignment,
   Rejection,
+  SettlementQuote,
   StaffMember,
 } from './types';
 
@@ -85,10 +87,18 @@ export const api = {
   payments: (loanId: number) => request<Payment[]>(`/loans/${loanId}/payments`),
   previewPayment: (loanId: number, amount: number) =>
     request<PaymentPreview>(`/loans/${loanId}/payments/preview`, { method: 'POST', body: { amount } }),
-  registerPayment: (loanId: number, amount: number, idempotencyKey: string) =>
-    request<Payment>(`/loans/${loanId}/payments`, {
-      method: 'POST',
-      body: { amount },
-      headers: { 'Idempotency-Key': idempotencyKey },
-    }),
+  registerPayment: (loanId: number, amount: number, key: string) =>
+    submit(`/loans/${loanId}/payments`, { amount }, key),
+  settlement: (loanId: number) => request<SettlementQuote>(`/loans/${loanId}/settlement`),
+  settle: (loanId: number, amount: number, key: string) => submit(`/loans/${loanId}/settlement`, { amount }, key),
+  previewPrepayment: (loanId: number, amount: number) =>
+    request<PrepaymentPreview>(`/loans/${loanId}/prepayments/preview`, { method: 'POST', body: { amount } }),
+  prepay: (loanId: number, amount: number, key: string) => submit(`/loans/${loanId}/prepayments`, { amount }, key),
+  reverse: (loanId: number, paymentId: number, reason: string, key: string) =>
+    submit(`/loans/${loanId}/payments/${paymentId}/reversal`, { reason }, key),
 };
+
+/** Operación con dinero: la clave permite repetirla sin duplicarla. */
+function submit(path: string, body: object, key: string): Promise<Payment> {
+  return request<Payment>(path, { method: 'POST', body, headers: { 'Idempotency-Key': key } });
+}

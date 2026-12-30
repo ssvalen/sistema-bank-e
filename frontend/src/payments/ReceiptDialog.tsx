@@ -1,17 +1,21 @@
 import PrintOutlined from '@mui/icons-material/PrintOutlined';
+import UndoOutlined from '@mui/icons-material/UndoOutlined';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import { useEffect, useId, useRef } from 'react';
-import type { Payment } from '../api/types';
+import type { Payment, PaymentKind } from '../api/types';
+import { installmentRange } from '../loans/installments';
 import { BrandMark } from '../layout/BrandMark';
 import { AmountList } from '../shared/AmountList';
 import { Facts } from '../shared/Facts';
 import { formatInstant, formatMoney } from '../shared/format';
 import { SidePanel, SidePanelActions, SidePanelBody, SidePanelHeader } from '../shared/SidePanel';
 import { color } from '../theme';
+import { AllocationDetails } from './AllocationDetails';
 import { AllocationTable } from './AllocationTable';
+import { receiptName } from './paymentText';
 
 // Al imprimir solo queda el documento, sin el panel ni la página de fondo.
 const PRINT_STYLES = (
@@ -47,21 +51,29 @@ interface ReceiptDialogProps {
   onClose: () => void;
 }
 
-/** Recibo de un pago, listo para imprimir. */
+const REGISTERED: Record<PaymentKind, string> = {
+  REGULAR: 'El pago quedó registrado.',
+  SETTLEMENT: 'La liquidación quedó registrada. El préstamo está pagado.',
+  PRINCIPAL: 'El abono quedó registrado. El cronograma ya está actualizado.',
+};
+
+/** Recibo de un pago, una liquidación o un abono, listo para imprimir. */
 export function ReceiptDialog({ payment, clientName, justRegistered = false, onClose }: ReceiptDialogProps) {
   const titleId = useId();
   const title = useRef<HTMLHeadingElement>(null);
+
+  const { kind, reversal } = payment;
 
   useEffect(() => title.current?.focus(), []);
 
   return (
     <SidePanel titleId={titleId} className="panel-recibo" onClose={onClose}>
       {PRINT_STYLES}
-      <SidePanelHeader id={titleId} ref={title} title={`Recibo de pago ${payment.id}`} />
+      <SidePanelHeader id={titleId} ref={title} title={`${receiptName(payment)} ${payment.id}`} />
       <SidePanelBody>
         {justRegistered && (
-          <Alert severity="success" className="no-imprimir">
-            El pago quedó registrado.
+          <Alert severity={reversal ? 'info' : 'success'} className="no-imprimir">
+            {reversal ? 'Este recibo figura como revertido.' : REGISTERED[kind]}
           </Alert>
         )}
         <Box
@@ -91,12 +103,23 @@ export function ReceiptDialog({ payment, clientName, justRegistered = false, onC
               Gestión de préstamos
             </Box>
             <Box sx={{ color: 'text.secondary', textAlign: 'right' }}>
-              Recibo
+              {receiptName(payment)}
               <Box sx={{ color: 'text.primary', fontSize: '1.25rem', fontWeight: 700, lineHeight: 1.2 }}>
                 {payment.id}
               </Box>
             </Box>
           </Box>
+          {reversal && (
+            <Box sx={{ display: 'flex', gap: 1.25, p: 1.75, border: `2px solid ${color.ink}`, borderRadius: '4px' }}>
+              <UndoOutlined aria-hidden="true" sx={{ fontSize: 20 }} />
+              <div>
+                <Box component="strong" sx={{ display: 'block', fontSize: '1rem' }}>
+                  Pago revertido
+                </Box>
+                {formatInstant(reversal.reversedAt)}, por {reversal.reversedBy}. Este recibo ya no acredita un pago.
+              </div>
+            </Box>
+          )}
           <Box
             component="dl"
             sx={{
@@ -111,7 +134,7 @@ export function ReceiptDialog({ payment, clientName, justRegistered = false, onC
             <div>
               <dt>Monto recibido</dt>
               <Box component="dd" sx={{ fontSize: '1.75rem', letterSpacing: '-0.015em', lineHeight: 1.2 }}>
-                {formatMoney(payment.amount)}
+                {reversal ? <s>{formatMoney(payment.amount)}</s> : formatMoney(payment.amount)}
               </Box>
             </div>
             <Box sx={{ textAlign: 'right' }}>
@@ -127,9 +150,20 @@ export function ReceiptDialog({ payment, clientName, justRegistered = false, onC
               { label: 'Préstamo', value: payment.loanId },
             ]}
           />
-          <AllocationTable allocations={payment.allocations} totals={payment.allocationTotals} />
+          <Application payment={payment} />
           <AmountList
-            items={[{ label: 'Saldo pendiente', value: formatMoney(payment.principalBalanceAfter), total: true }]}
+            items={
+              reversal
+                ? [
+                    { label: 'Saldo al registrar el pago', value: formatMoney(payment.principalBalanceAfter) },
+                    {
+                      label: 'Saldo después del reverso',
+                      value: formatMoney(reversal.principalBalanceAfter),
+                      total: true,
+                    },
+                  ]
+                : [{ label: 'Saldo pendiente', value: formatMoney(payment.principalBalanceAfter), total: true }]
+            }
           />
           <Box
             className="firma"
@@ -138,6 +172,11 @@ export function ReceiptDialog({ payment, clientName, justRegistered = false, onC
             Firma del cajero
           </Box>
         </Box>
+        {reversal && (
+          <Box className="no-imprimir" sx={{ overflowWrap: 'anywhere' }}>
+            <Facts items={[{ label: 'Motivo del reverso', value: reversal.reason, wide: true }]} />
+          </Box>
+        )}
       </SidePanelBody>
       <SidePanelActions>
         <Button onClick={onClose}>Cerrar</Button>
@@ -146,5 +185,27 @@ export function ReceiptDialog({ payment, clientName, justRegistered = false, onC
         </Button>
       </SidePanelActions>
     </SidePanel>
+  );
+}
+
+/** A qué se aplicó el monto, según la operación. */
+function Application({ payment }: { payment: Payment }) {
+  const { kind, allocations, allocationTotals, interestWaived = 0 } = payment;
+  if (kind === 'PRINCIPAL') {
+    return <div>Todo el monto se aplicó al capital. No paga ninguna cuota mensual.</div>;
+  }
+  if (kind === 'REGULAR') return <AllocationTable allocations={allocations} totals={allocationTotals} />;
+  return (
+    <div>
+      <AmountList
+        items={[
+          { label: 'Capital', value: formatMoney(allocationTotals.principal) },
+          { label: 'Interés', value: formatMoney(allocationTotals.interest) },
+          { label: 'Interés condonado, no cobrado', value: formatMoney(interestWaived) },
+          { label: 'Cuotas liquidadas', value: installmentRange(allocations) },
+        ]}
+      />
+      <AllocationDetails allocations={allocations} totals={allocationTotals} />
+    </div>
   );
 }

@@ -99,7 +99,7 @@ export function PaymentDialog({ loan, clientName, step, onStep, onClose }: Payme
           message={message}
           pending={pending}
           onConfirm={() => void onConfirm()}
-          onChangeAmount={() => {
+          onBack={() => {
             setMessage(null);
             onStep('amount');
           }}

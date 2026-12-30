@@ -7,7 +7,7 @@ import TableRow from '@mui/material/TableRow';
 import type { Allocation, AllocationTotals } from '../api/types';
 import { formatMoney } from '../shared/format';
 
-interface AllocationTableProps {
+export interface AllocationTableProps {
   allocations: Allocation[];
   totals: AllocationTotals;
 }

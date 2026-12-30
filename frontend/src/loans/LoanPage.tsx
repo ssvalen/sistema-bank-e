@@ -10,13 +10,17 @@ import { queries } from '../api/queries';
 import type { LoanDetail } from '../api/types';
 import { useCurrentUser } from '../auth/user';
 import { NotFoundPage } from '../layout/MessagePages';
+import type { PaymentAttempt } from '../payments/attemptStore';
 import { PaymentDialog, type PaymentStep } from '../payments/PaymentDialog';
 import { PaymentHistory } from '../payments/PaymentHistory';
-import { coveredInstallments } from '../payments/paymentText';
+import { coveredInstallments, lastDueDateAfter } from '../payments/paymentText';
+import { PrepaymentDialog, type PrepaymentStep } from '../payments/PrepaymentDialog';
+import { lastValidPayment } from '../payments/reversals';
+import { SettlementDialog, type SettlementStep } from '../payments/SettlementDialog';
 import { usePayment } from '../payments/usePayment';
 import { AmountList } from '../shared/AmountList';
 import { LoadError, Loading } from '../shared/Feedback';
-import { formatDate, formatMoney, formatMonths, formatRate } from '../shared/format';
+import { formatDate, formatInstantDay, formatMoney, formatMonths, formatRate } from '../shared/format';
 import { PageHeader } from '../shared/PageHeader';
 import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
@@ -24,6 +28,7 @@ import { LoanStatusChips } from '../shared/StatusChip';
 import { SIDE_PANEL_WIDTH } from '../theme';
 import { InstallmentCalendar } from './InstallmentCalendar';
 import { LoanBalances } from './LoanBalances';
+import { OtherOperations } from './OtherOperations';
 import { ScheduleTable } from './ScheduleTable';
 
 const CLIENTS = { label: 'Clientes', to: '/clientes' };
@@ -54,17 +59,24 @@ function Loan({ id }: { id: number }) {
 
 const STACK = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: { xs: 2, md: 2.5 } };
 
+type OpenOperation =
+  | { operation: 'PAYMENT'; step: PaymentStep }
+  | { operation: 'PREPAYMENT'; step: PrepaymentStep }
+  | { operation: 'SETTLEMENT'; step: SettlementStep };
+
 /** Saldos, calendario y pagos de un préstamo. El cobro se abre al lado, sin tapar el calendario. */
 function LoanContent({ loan }: { loan: LoanDetail }) {
   const { canPay } = useCurrentUser();
   const { data: client } = useQuery(queries.client(loan.clientId));
   const clientName = client && `${client.firstName} ${client.lastName}`;
   const { attempt } = usePayment(loan.id);
-  const [step, setStep] = useState<PaymentStep | null>(null);
+  const [open, setOpen] = useState<OpenOperation | null>(null);
+  const close = () => setOpen(null);
   // Un pago propio sin confirmar se resuelve desde el aviso general antes de cobrar otro.
   // El botón se conserva mientras se cobra para devolverle el foco al cerrar.
-  const canStart = canPay && loan.status === 'ACTIVE' && (step !== null || !attempt?.unresolved);
-  const charging = step === 'amount' || step === 'confirm';
+  const canStart = canPay && loan.status === 'ACTIVE' && (open !== null || !attempt?.unresolved);
+  const charging = open !== null && open.step !== 'receipt' && open.step !== 'blocked';
+  const otherOperation = open && open.operation !== 'PAYMENT' ? open.operation : null;
   const hiddenWhileCharging = { display: { md: charging ? 'none' : 'block' } };
 
   return (
@@ -77,7 +89,7 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
       <PageHeader
         title={`Préstamo ${loan.id}`}
         parents={[CLIENTS, { label: clientName ?? 'Cliente', to: `/clientes/${loan.clientId}` }]}
-        actions={canStart && loan.maxPayable > 0 && <StartPayment loan={loan} hidden={charging} onStart={() => setStep('amount')} />}
+        actions={canStart && loan.maxPayable > 0 && <StartPayment loan={loan} hidden={charging} onStart={() => setOpen({ operation: 'PAYMENT', step: 'amount' })} />}
       >
         <LoanStatusChips loan={loan} />
         {clientName && (
@@ -96,6 +108,8 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
         </Alert>
       )}
 
+      {loan.status === 'PAID_OFF' && <SettledNotice loanId={loan.id} />}
+
       <LoanBalances loan={loan} narrow={charging} />
 
       <Box
@@ -107,10 +121,14 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
       >
         <Box sx={STACK}>
           <Panel title="Calendario de cuotas" padded>
-            <InstallmentCalendar loan={loan} allocations={step === 'confirm' ? coveredInstallments(attempt) : undefined} />
+            {open?.operation === 'SETTLEMENT' && open.step === 'quote' ? (
+              <SettlementCalendar loan={loan} />
+            ) : (
+              <InstallmentCalendar loan={loan} {...(open?.step === 'confirm' && calendarEffect(attempt))} />
+            )}
           </Panel>
           <Box sx={hiddenWhileCharging}>
-            <PaymentHistory loanId={loan.id} clientName={clientName} />
+            <PaymentHistory loan={loan} clientName={clientName} />
           </Box>
         </Box>
         <Box
@@ -124,6 +142,18 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
           }}
         >
           <NextInstallment loan={loan} />
+          {canPay && (loan.status === 'ACTIVE' || otherOperation) && (
+            <OtherOperations
+              loan={loan}
+              open={otherOperation}
+              unresolved={Boolean(attempt?.unresolved)}
+              onStart={(operation) =>
+                setOpen(
+                  operation === 'SETTLEMENT' ? { operation, step: 'quote' } : { operation, step: 'amount' },
+                )
+              }
+            />
+          )}
           <Conditions loan={loan} />
         </Box>
       </Box>
@@ -132,16 +162,60 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
         <ScheduleTable loan={loan} />
       </Box>
 
-      {canPay && step && (
+      {canPay && open?.operation === 'PAYMENT' && (
         <PaymentDialog
           loan={loan}
           clientName={clientName}
-          step={step}
-          onStep={setStep}
-          onClose={() => setStep(null)}
+          step={open.step}
+          onStep={(step) => setOpen({ operation: 'PAYMENT', step })}
+          onClose={close}
+        />
+      )}
+      {canPay && open?.operation === 'PREPAYMENT' && (
+        <PrepaymentDialog
+          loan={loan}
+          clientName={clientName}
+          step={open.step}
+          onStep={(step) => setOpen({ operation: 'PREPAYMENT', step })}
+          onClose={close}
+          onSettle={() => setOpen({ operation: 'SETTLEMENT', step: 'quote' })}
+          onPay={() => setOpen({ operation: 'PAYMENT', step: 'amount' })}
+        />
+      )}
+      {canPay && open?.operation === 'SETTLEMENT' && (
+        <SettlementDialog
+          loan={loan}
+          clientName={clientName}
+          step={open.step}
+          onStep={(step) => setOpen({ operation: 'SETTLEMENT', step })}
+          onClose={close}
         />
       )}
     </Box>
+  );
+}
+
+const calendarEffect = (attempt: PaymentAttempt | undefined) => ({
+  allocations: coveredInstallments(attempt),
+  lastDueDate: lastDueDateAfter(attempt),
+});
+
+/** Señala las cuotas del importe que consulta el panel de liquidación, sin pedirlo otra vez. */
+function SettlementCalendar({ loan }: { loan: LoanDetail }) {
+  const { data, isFetching } = useQuery({ ...queries.settlement(loan.id), enabled: false });
+  return <InstallmentCalendar loan={loan} allocations={isFetching ? undefined : data?.allocations} />;
+}
+
+/** Explica por qué un préstamo pagado tiene interés sin cobrar. */
+function SettledNotice({ loanId }: { loanId: number }) {
+  const { data } = useQuery(queries.payments(loanId));
+  const last = data && lastValidPayment(data);
+  if (last?.kind !== 'SETTLEMENT') return null;
+  return (
+    <Alert severity="success">
+      Liquidado el {formatInstantDay(last.paidAt)} con el recibo {last.id}. No se cobraron{' '}
+      {formatMoney(last.interestWaived ?? 0)} de interés.
+    </Alert>
   );
 }
 
@@ -209,7 +283,7 @@ function Conditions({ loan }: { loan: LoanDetail }) {
           { label: 'Capital aprobado', value: formatMoney(loan.principal) },
           { label: 'Cuota mensual', value: formatMoney(loan.installmentAmount) },
           { label: 'Tasa anual', value: formatRate(loan.annualRate) },
-          { label: 'Plazo', value: formatMonths(loan.termMonths) },
+          { label: loan.principalPrepaid > 0 ? 'Plazo aprobado' : 'Plazo', value: formatMonths(loan.termMonths) },
           { label: 'Fecha de desembolso', value: formatDate(loan.disbursementDate) },
         ]}
       />

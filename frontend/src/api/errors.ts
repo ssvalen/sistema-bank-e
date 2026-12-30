@@ -40,6 +40,13 @@ const BY_CODE: Record<string, string> = {
   TOO_MANY_OPEN_APPLICATIONS:
     'El cliente ya tiene el máximo de solicitudes en proceso. Primero hay que aprobar o rechazar alguna de las pendientes.',
   PAYMENT_EXCEEDS_MAXIMUM: 'El monto supera el máximo aceptado para este préstamo.',
+  PAYMENT_ALREADY_REVERSED: 'Este pago ya fue revertido.',
+  NOT_LAST_PAYMENT: 'Este pago ya no es el último del préstamo. Primero hay que revertir el que se registró después.',
+  SETTLEMENT_AMOUNT_CHANGED: 'El importe para liquidar cambió. Consulte el importe actual antes de cobrar.',
+  SETTLEMENT_NOT_APPLICABLE: 'No quedan cuotas después de la cuota en curso. Basta un pago normal.',
+  PREPAYMENT_NOT_ALLOWED:
+    'El préstamo no admite abonos ahora. No debe tener cuotas vencidas, la cuota en curso debe estar pagada y deben quedar cuotas después de ella.',
+  PREPAYMENT_EXCEEDS_BALANCE: 'El abono debe ser menor que el saldo pendiente.',
   LOAN_NOT_ACTIVE: 'El préstamo ya no está activo y no admite pagos.',
 };
 

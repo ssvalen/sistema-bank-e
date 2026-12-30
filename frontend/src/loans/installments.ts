@@ -3,7 +3,7 @@ import { formatDate } from '../shared/format';
 import { INSTALLMENT_STATUS_LABEL } from '../shared/labels';
 import { isOverdue } from './overdue';
 
-export type InstallmentKind = 'paid' | 'overdue' | 'current' | 'covered' | 'later';
+export type InstallmentKind = 'paid' | 'overdue' | 'current' | 'covered' | 'waived' | 'removed' | 'later';
 
 export interface CalendarInstallment {
   number: number;
@@ -21,26 +21,57 @@ export function isCurrent(installment: Installment, loan: LoanDetail): boolean {
   return installment.number === loan.nextInstallment?.number && loan.maxPayable > loan.overdueAmount;
 }
 
-/** Clasifica cada cuota para el calendario, con las que cubre un pago por confirmar. */
-export function calendarInstallments(loan: LoanDetail, allocations: Allocation[] = []): CalendarInstallment[] {
+/** Efecto de una operación por confirmar sobre las cuotas. */
+export interface CalendarEffect {
+  /** Cuotas que cubre un cobro. */
+  allocations?: Allocation[];
+  /** Vencimiento de la última cuota que deja un abono: las posteriores desaparecen. */
+  lastDueDate?: string;
+}
+
+/** Clasifica cada cuota para el calendario, con el efecto de una operación por confirmar. */
+export function calendarInstallments(
+  loan: LoanDetail,
+  { allocations = [], lastDueDate }: CalendarEffect = {},
+): CalendarInstallment[] {
   return loan.schedule.map((installment) => {
-    const { number, dueDate, status, principalPaid, interestPaid, totalDue } = installment;
+    const { number, dueDate, status, principalPaid, interestPaid, interestWaived, totalDue } = installment;
     const allocation = allocations.find((item) => item.installmentNumber === number);
     const overdue = isOverdue(installment, loan);
     const current = isCurrent(installment, loan);
+    const kind: InstallmentKind = allocation
+      ? 'covered'
+      : status === 'PAID'
+        ? interestWaived > 0
+          ? 'waived'
+          : 'paid'
+        : lastDueDate !== undefined && dueDate > lastDueDate
+          ? 'removed'
+          : overdue
+            ? 'overdue'
+            : current
+              ? 'current'
+              : 'later';
     const state = allocation
       ? coverageLabel(allocation, installment)
-      : INSTALLMENT_STATUS_LABEL[status].toLowerCase() + (overdue ? ', en atraso' : current ? ', en curso' : '');
+      : INSTALLMENT_STATUS_LABEL[status].toLowerCase() + (STATE_NOTE[kind] ?? '');
     return {
       number,
       year: dueDate.slice(0, 4),
       month: Number(dueDate.slice(5, 7)),
-      kind: allocation ? 'covered' : status === 'PAID' ? 'paid' : overdue ? 'overdue' : current ? 'current' : 'later',
+      kind,
       paidFraction: status === 'PARTIAL' && !allocation ? (principalPaid + interestPaid) / totalDue : 0,
       label: `Cuota ${number}, vence ${formatDate(dueDate)}, ${state}`,
     };
   });
 }
+
+const STATE_NOTE: Partial<Record<InstallmentKind, string>> = {
+  overdue: ', en atraso',
+  current: ', en curso',
+  waived: ' con interés condonado',
+  removed: ', desaparece con este abono',
+};
 
 const cents = (amount: number) => Math.round(amount * 100);
 
