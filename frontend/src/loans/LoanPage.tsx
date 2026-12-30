@@ -16,6 +16,7 @@ import { BackLink } from '../shared/BackLink';
 import { Facts } from '../shared/Facts';
 import { LoadError, Loading } from '../shared/Feedback';
 import { formatDate, formatMoney, formatMonths, formatRate } from '../shared/format';
+import { Panel } from '../shared/Panel';
 import { PageHeader } from '../shared/PageHeader';
 import { useRouteId } from '../shared/routeId';
 import { LoanStatusChips } from '../shared/StatusChip';
@@ -32,7 +33,11 @@ function Loan({ id }: { id: number }) {
   if (hasCode(error, 'NOT_FOUND')) return <NotFoundPage />;
   if (loan) return <LoanContent loan={loan} />;
   if (error) return <LoadError error={error} onRetry={() => void refetch()} />;
-  return <Loading label="Cargando préstamo" rows={8} />;
+  return (
+    <Panel>
+      <Loading label="Cargando préstamo" rows={8} />
+    </Panel>
+  );
 }
 
 function LoanContent({ loan }: { loan: LoanDetail }) {
@@ -43,7 +48,13 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
   return (
     <Stack spacing={3}>
       <BackLink to={`/clientes/${loan.clientId}/prestamos`}>Préstamos del cliente</BackLink>
-      <PageHeader title={`Préstamo ${loan.id}`}>
+      <PageHeader
+        title={`Préstamo ${loan.id}`}
+        parents={[
+          { label: 'Clientes', to: '/clientes' },
+          { label: clientName ?? 'Cliente', to: `/clientes/${loan.clientId}` },
+        ]}
+      >
         <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <LoanStatusChips loan={loan} />
           {clientName && (

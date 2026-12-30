@@ -24,32 +24,36 @@ export function SessionEndedNotice() {
 
   return (
     <FullPageMessage
-      severity="warning"
+      kind="ended"
       title="Su sesión terminó"
+      notices={
+        <>
+          {unresolved.map(({ key, loanId, amount, sub: owner }) => (
+            <Alert key={key} severity="error">
+              <AlertTitle>
+                {owner === sub
+                  ? `Hay un pago de ${formatMoney(amount)} sin confirmar en el préstamo ${loanId}`
+                  : `Hay un pago por verificar en el préstamo ${loanId}`}
+              </AlertTitle>
+              {owner === sub && store.isSaved() && 'Al volver a entrar en esta pestaña podrá reintentarlo sin riesgo. '}
+              Revise el historial de pagos del préstamo antes de volver a cobrar.
+            </Alert>
+          ))}
+          {login.isError && (
+            <Alert severity="error">
+              El servicio de inicio de sesión no responde. Espere un momento e intente de nuevo.
+            </Alert>
+          )}
+        </>
+      }
       action={
         <Button variant="contained" autoFocus loading={login.isPending} onClick={login.redirect}>
           Iniciar sesión
         </Button>
       }
     >
-      Pudo vencer por inactividad, cerrarse en otra pestaña o perder el acceso. Por seguridad se retiraron los datos de la
-      pantalla. Inicie sesión para volver a la misma página.
-      {unresolved.map(({ key, loanId, amount, sub: owner }) => (
-        <Alert key={key} severity="error" sx={{ mt: 2 }}>
-          <AlertTitle>
-            {owner === sub
-              ? `Hay un pago de ${formatMoney(amount)} sin confirmar en el préstamo ${loanId}`
-              : `Hay un pago por verificar en el préstamo ${loanId}`}
-          </AlertTitle>
-          {owner === sub && store.isSaved() && 'Al volver a entrar en esta pestaña podrá reintentarlo sin riesgo. '}
-          Revise el historial de pagos del préstamo antes de volver a cobrar.
-        </Alert>
-      ))}
-      {login.isError && (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          El servicio de inicio de sesión no responde. Espere un momento e intente de nuevo.
-        </Alert>
-      )}
+      Pudo vencer por inactividad, cerrarse en otra pestaña o perder el acceso. Por seguridad se retiraron los datos de
+      la pantalla. Inicie sesión para volver a la misma página.
     </FullPageMessage>
   );
 }
