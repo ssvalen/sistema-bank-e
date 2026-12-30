@@ -1,5 +1,6 @@
 import Button from '@mui/material/Button';
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { use, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AttemptStoreContext } from '../payments/attempts';
 import { FullPageLoading, FullPageMessage } from '../shared/FullPage';
 import { IdentityUnavailableError, session } from './session';
 import { SessionEndedNotice } from './SessionEndedNotice';
@@ -10,12 +11,19 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>('opening');
   const ended = useSyncExternalStore(session.onEnd, session.hasEnded);
 
+  const store = use(AttemptStoreContext);
+
   useEffect(() => {
-    session.start().then(
-      () => setState('ready'),
-      (error: unknown) => setState(error instanceof IdentityUnavailableError ? 'unavailable' : 'failed'),
-    );
-  }, []);
+    // La ida a Keycloak conserva lo guardado: el navegador no debe preguntar si se quiere salir.
+    store?.leaveForLogin();
+    session
+      .start()
+      .then(
+        () => setState('ready'),
+        (error: unknown) => setState(error instanceof IdentityUnavailableError ? 'unavailable' : 'failed'),
+      )
+      .finally(() => store?.stay());
+  }, [store]);
 
   if (ended) return <SessionEndedNotice />;
   if (state === 'ready') return children;
