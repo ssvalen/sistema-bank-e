@@ -2,74 +2,82 @@
 
 ## Arquitectura
 
-El sistema es un monolito modular con arquitectura hexagonal. Llegué a esa combinación porque la parte más delicada del proyecto son las reglas financieras y quería que el cálculo de una cuota o de una liquidación no dependiera de la base de datos, de la interfaz ni del proveedor de identidad.
+Usé arquitectura hexagonal (Ports and Adapters) dentro de un monolito modular. Lo que más me interesaba proteger eran los cálculos del préstamo. Si mañana cambia la base de datos, la interfaz o el proveedor de identidad, la fórmula de una cuota tiene que seguir igual.
 
-Hay cinco módulos, que son clientes, solicitudes, préstamos, pagos y seguridad. Los cuatro primeros tienen una capa de API que recibe y valida las peticiones, una de aplicación con los casos de uso y las transacciones, una de dominio con las reglas y una de persistencia que habla con SQL Server.
+El backend está dividido en los módulos de clientes, solicitudes, préstamos, pagos y seguridad. Los de negocio se dividen en API, aplicación, dominio y persistencia. La API recibe la petición, la capa de aplicación ejecuta el caso de uso y maneja la transacción, el dominio tiene las reglas y persistencia habla con SQL Server.
 
-Entre módulos solo se usan contratos. Cuando se aprueba una solicitud, el módulo de solicitudes pide abrir el préstamo a través de una interfaz y es el módulo de préstamos quien genera las cuotas. Pagos trabaja igual, bloquea y actualiza el préstamo sin conocer sus tablas. Con la identidad seguí la misma idea, de modo que cambiar Keycloak por otro proveedor afectaría al módulo de seguridad y dejaría los demás como están.
+Un módulo no toca las tablas de otro, le pide las cosas por medio de una interfaz. Al aprobar una solicitud, por ejemplo, el módulo de solicitudes llama al puerto que abre préstamos y no sabe cómo se generan las cuotas. Keycloak también está detrás de un puerto, así que solo el módulo de seguridad sabe que existe.
 
-Los cálculos de amortización, saldos, pagos, abonos y liquidaciones están escritos en Java puro, sin Spring ni JPA. En clientes y solicitudes apliqué un criterio más flexible y las entidades de dominio son también entidades JPA. Son módulos donde casi todo es registrar y consultar, y separar ambos modelos habría duplicado clases sin una ganancia clara.
+La amortización, los saldos y el reparto de los pagos son Java puro, sin Spring ni JPA. En clientes y solicitudes no fui tan estricto y usé las mismas entidades JPA como dominio. Esos módulos casi solo guardan y consultan datos, y tener dos clases por cada entidad más el mapeo entre ellas era trabajo extra sin beneficio.
 
-Preferí un solo despliegue frente a microservicios porque aprobar una solicitud y crear su préstamo deben ocurrir juntos. Dentro de una misma base de datos eso se resuelve con una transacción local. Si más adelante conviene separar un módulo, los contratos ya marcan por dónde cortar.
+No usé microservicios porque aprobar una solicitud y crear el préstamo tiene que pasar completo o no pasar. En una sola base de datos eso es una transacción normal. Con servicios separados habría que coordinarla entre varios, y el tamaño del proyecto no lo justifica.
 
-## Mantenibilidad y patrones
+## Patrones de diseño
 
-Para mantener bajo el acoplamiento, cada módulo publica sus contratos y deja el resto como interno. Las dependencias se inyectan por constructor y la API tiene sus propios DTO, así que un cambio en una tabla no llega automáticamente a la interfaz. Los resultados de los cálculos son objetos inmutables, y tanto la fecha del negocio como la traducción de errores están centralizadas.
+El acceso a datos usa Repository. Ahí están las consultas y también los bloqueos de cada entidad, para no tenerlos regados por los servicios.
 
-El acceso a datos sigue el patrón repositorio, que además reúne los bloqueos de cada entidad. La amortización, los saldos y la distribución de pagos se definieron como estrategias. Hoy cada una tiene una sola implementación, con el sistema francés en el caso de la amortización, y agregar otro método consistiría en implementar el mismo contrato. El reverso de un pago se modeló como una transacción compensatoria, por lo que el movimiento original se conserva y la corrección queda como un registro aparte.
+Para la amortización, el cálculo de saldos y el reparto de pagos usé Strategy. Por ahora hay una implementación de cada uno, y la de amortización es el sistema francés. Si se necesita otro método, se agrega una clase que cumpla la misma interfaz.
 
-El buzón de solicitudes se sale de esta regla. Necesita ordenar y paginar datos de varios módulos a la vez, y hacerlo en memoria habría sido costoso, así que consulta las tablas directamente en una sola lectura.
+La API trabaja con DTO y nunca devuelve las entidades, así puedo cambiar una tabla sin romper el frontend. Las cuotas y los resultados de los cálculos son Value Objects inmutables. Todo se conecta con Dependency Injection por constructor.
 
-## Tecnologías que se agregaron
+Los reversos siguen la idea de Compensating Transaction. El pago original no se toca, se agrega un registro que lo anula y quedan los dos en el historial. Para los reintentos de cobros usé Idempotency Key, y para la concurrencia Optimistic Locking y Pessimistic Locking según el caso.
 
-La base solicitada incluía Java, Spring Boot, JPA, SQL Server, React y Docker Compose. Sobre ella se sumaron las herramientas que se explican a continuación.
+La excepción a la separación entre módulos es el buzón de solicitudes. Muestra datos de varios módulos, con filtros, orden y paginación, y armar eso en memoria no tenía sentido. Lo resolví con una consulta directa a las tablas.
+
+## Tecnologías adicionales
+
+El enunciado pedía Java, Spring Boot, JPA, SQL Server, React y Docker Compose. Lo que sigue lo agregué yo.
 
 ### Keycloak y PostgreSQL
 
-Los usuarios, las contraseñas, los puestos y el bloqueo por intentos fallidos quedaron en Keycloak. Programar todo eso habría tomado tiempo y habría significado asumir por cuenta propia una parte muy sensible de la seguridad. Keycloak ya lo resuelve con OpenID Connect y Spring Security se integra con él sin dificultad. El costo es un servicio más que mantener y del que depende el acceso del personal.
+Keycloak maneja el login, las contraseñas, los puestos y el bloqueo por intentos fallidos. No quise programar eso por mi cuenta porque es fácil dejar un hueco de seguridad y ya existe una herramienta probada que lo hace. Además usa OpenID Connect, que Spring Security soporta de fábrica. La desventaja es que hay un servicio más que levantar, y si se cae el personal no puede entrar.
 
-PostgreSQL está ahí únicamente para Keycloak. Le asigné su propia base para que las credenciales no convivan con la información financiera.
+El PostgreSQL es solo de Keycloak. Lo dejé aparte para no mezclar las credenciales con los datos de los préstamos.
 
 ### Nginx
 
-Sirve la interfaz y reenvía las peticiones a la API, que no se expone de forma directa. También concentra las cabeceras de seguridad, el tamaño máximo de las peticiones y los límites por dirección IP, algo especialmente útil para el portal público.
+Sirve el frontend y pasa las peticiones a la API, que no queda expuesta. Ahí mismo configuré las cabeceras de seguridad, el tamaño máximo de las peticiones y el límite de peticiones por IP, que es más estricto en el portal por ser público.
 
 ### Flyway
 
-Los cambios de la base de datos se escriben como scripts de T-SQL numerados y Flyway los aplica en orden al iniciar. Hibernate solo valida que las tablas coincidan con las entidades. Preferí ese control a permitir que el ORM modificara el esquema por su cuenta.
+Cada cambio de la base de datos es un script de T-SQL numerado, y Flyway los aplica en orden. Hibernate solo revisa que las tablas coincidan con las entidades. No lo dejé crear ni modificar el esquema porque quería escribir yo los índices, las restricciones y los permisos.
 
 ### React con MUI
 
-La aplicación es sobre todo formularios, tablas, diálogos y avisos. MUI ya ofrece esos componentes para React, con manejo de foco, uso con teclado y textos en español, por lo que pude concentrar el esfuerzo en los flujos del préstamo.
+Casi todas las pantallas son formularios, tablas, diálogos y avisos. MUI ya trae todo eso para React, con textos en español y soporte para teclado y lectores de pantalla, así que me ahorró construirlo.
 
-El aspecto se controla desde un tema central donde están los colores, la tipografía y los espacios. El portal público parte de ese mismo tema y ajusta lo que necesita, y así ambas partes se ven como un solo producto. Hacer los componentes desde cero habría dado más libertad visual, pero también más código que mantener. MUI tiene su precio en el tamaño de la descarga y en que obliga a permitir estilos en línea en la política de seguridad de contenido.
+Los colores, la tipografía y los espacios están en un tema. Si cambio el azul principal, cambia en toda la aplicación, incluido el portal, que usa el mismo tema con algunos ajustes.
+
+Lo malo de MUI es que pesa. También genera estilos en línea, y por eso tuve que permitirlos en la política de seguridad de contenido.
 
 ### TypeScript
 
-En una pantalla que muestra saldos y cuotas, un campo mal escrito o un valor nulo que nadie consideró puede terminar en una cifra equivocada. Con JavaScript ese error aparece cuando alguien ya está usando la pantalla. Con TypeScript aparece al compilar.
+Lo elegí sobre JavaScript porque aquí se muestran saldos y cuotas, y no quería enterarme de un campo mal escrito cuando el cajero ya tuviera la pantalla abierta. Con TypeScript eso no compila.
 
-Las respuestas de la API están tipadas y los estados se limitan a sus valores válidos. Si cambia la definición de un préstamo, el compilador señala las pantallas que hay que corregir. Trabajé en modo estricto, que obliga a tratar los datos que todavía no han cargado. MUI publica sus propios tipos, así que la misma revisión alcanza a los componentes visuales. Como los tipos desaparecen en ejecución, la API vuelve a validar todo lo que recibe.
+Tipé las respuestas de la API y los estados, y activé el modo estricto. Si cambio un campo del préstamo en los tipos, el compilador me marca todas las pantallas donde se usa. El modo estricto también me obliga a manejar el caso en que el dato no ha cargado. Los componentes de MUI vienen tipados, por lo que una propiedad equivocada también da error.
 
-### Resto de la interfaz
+Los tipos no existen en tiempo de ejecución, así que el backend valida todo de nuevo.
 
-TanStack Query se encarga de los datos del servidor y los refresca después de cada operación, lo que evita que el cajero vea un saldo anterior. React Hook Form maneja los formularios y permite mostrar cada error en su campo. React Router da una dirección propia a cada pantalla.
+### Otras librerías del frontend
 
-Vite compila la aplicación y la divide, de forma que quien entra al portal no descarga el sistema interno. Las bibliotecas se instalan con pnpm, con versiones fijas para que todas las instalaciones sean iguales.
+TanStack Query hace las peticiones y vuelve a pedir los datos después de cada operación. Así el cajero ve el saldo nuevo al terminar un cobro. React Hook Form lo usé para los formularios y sus errores, y React Router para que cada pantalla tenga su URL.
+
+El proyecto se compila con Vite. El portal se carga por separado, de modo que un solicitante no descarga las pantallas internas. Para las dependencias usé pnpm con versiones fijas.
 
 ### OpenAPI
 
-El contrato de la API se escribió antes que el código. Sirvió para que la interfaz y el servidor avanzaran sobre un mismo acuerdo y queda como referencia para una integración futura.
+Definí la API en OpenAPI antes de programarla. Con eso el frontend y el backend partieron del mismo contrato, y queda documentada para quien necesite integrarse.
 
-## Decisiones del negocio
+## Reglas de negocio
 
-Todos los importes se calculan en el servidor. La vista previa de un pago requiere una consulta adicional, pero garantiza que el cajero vea exactamente lo que se va a cobrar.
+Los montos se calculan siempre en el backend. Cuando el cajero ve la distribución de un pago antes de confirmarlo, esa vista previa viene del mismo código que lo registra.
 
-Un pago normal cubre lo atrasado y la cuota actual. Decidí rechazar cualquier excedente porque aplicarlo a cuotas futuras sin que el cliente lo pida puede generar reclamos. Quien quiera adelantar dinero tiene el abono a capital, que mantiene la cuota y acorta el plazo porque así se paga menos interés, o la liquidación total.
+Un pago normal acepta como máximo lo atrasado más la cuota actual. Si alguien quiere pagar de más, tiene que ser un abono a capital o una liquidación, porque no quise que el sistema decidiera por el cliente qué hacer con ese dinero. El abono baja el plazo y deja la cuota igual, que es como el cliente paga menos interés.
 
-Los pagos no se editan ni se borran. Cuando hay un error, el supervisor revierte el último pago vigente y, si el problema está en uno anterior, los revierte en orden hasta llegar a él.
+Los pagos no se editan ni se borran. Si hubo un error, el supervisor revierte el último. Si el error está más atrás, hay que revertir los que vinieron después, porque cada pago se calculó con el saldo que dejó el anterior.
 
-Cada solicitud tiene un solo responsable y guarda la tasa y los límites que tenía el modelo cuando se registró. Si el modelo cambia, a esa persona se le respeta lo ofrecido.
+La solicitud guarda la tasa y los límites que tenía el modelo ese día. Si después se cambia el modelo, las solicitudes que ya estaban en proceso no se mueven.
 
-En el portal cualquiera puede escribir los datos de otra persona. Por eso una solicitud pública se aprueba únicamente después de que un empleado verifica la identidad y la vincula con un cliente.
+Las solicitudes del portal no se pueden aprobar hasta que alguien verifique la identidad y las vincule a un cliente. En un formulario público cualquiera puede poner el DPI de otra persona.
 
-El sistema permite que una misma persona registre y apruebe una solicitud. La separación de esas funciones se dejó al control interno, y siempre queda registrado quién hizo cada paso.
+Una misma persona puede registrar y aprobar una solicitud. No lo bloqueé porque depende de cómo se organice cada oficina, pero queda guardado quién hizo cada cosa.
