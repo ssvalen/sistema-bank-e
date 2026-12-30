@@ -85,36 +85,27 @@ Una persona recibe Q10,000.00 a 12 meses con una tasa del 12 % anual, equivalent
 
 Si el cliente paga Q500.00 el primer día, Q100.00 cubren el interés y Q400.00 reducen el capital, con lo que su saldo baja a Q9,600.00. Si decide liquidar ese mismo día paga Q10,100.00 y ahorra Q561.86 de interés.
 
-## Cómo se evita registrar dos veces una operación
+## Idempotencia de las operaciones
 
-### El problema
+Si la conexión se pierde después de confirmar un pago, el cajero desconoce si quedó registrado y un reintento podría cobrarlo dos veces. Por eso los pagos, abonos, liquidaciones, reversos y envíos del portal son idempotentes.
 
-Un cajero confirma un pago y la conexión se interrumpe antes de recibir la respuesta. En ese momento desconoce si el pago se registró. Si lo repite puede cobrar dos veces, y si lo da por hecho puede dejar una deuda sin aplicar.
+La interfaz genera una clave única por operación y la envía en la cabecera `Idempotency-Key`. El servidor la guarda en la misma transacción que el pago, junto con una huella SHA-256 de los datos que lo definen, como el préstamo y el monto. La huella permite distinguir un reintento legítimo de una clave reutilizada con otros datos.
 
-La solución consiste en que repetir una operación produzca el mismo resultado que haberla realizado una sola vez. Esta propiedad se conoce como idempotencia. Un ejemplo cotidiano es el botón de un ascensor, que atiende la misma llamada aunque se presione varias veces.
+![Tablas con la clave de idempotencia y la huella de la operación](diagramas/huella-operacion.png)
 
-### Cómo se abordó
+En `payment` y `payment_reversal`, la columna `idempotency_key` guarda la clave y `request_hash` guarda la huella.
 
-Cada intento de cobro recibe un identificador único antes de enviarse, parecido al número de una boleta. Ese número acompaña a la operación en todos sus reintentos y permite reconocerla.
+| Clave | Huella | Respuesta |
+|---|---|---|
+| Nueva | | Registra la operación |
+| Existente | Igual | Devuelve el resultado original |
+| Existente | Distinta | Responde con un conflicto (409) |
 
-Cuando llega una operación, el sistema busca su identificador y actúa según lo que encuentra.
+La búsqueda de la clave ocurre antes de validar el préstamo. Así, el reintento del último pago recupera su recibo aunque el préstamo ya esté pagado.
 
-| Situación | Respuesta del sistema |
-|---|---|
-| El identificador es nuevo | Registra la operación y entrega el recibo |
-| El identificador ya existe con los mismos datos | Entrega el recibo original y mantiene el saldo como está |
-| El identificador ya existe con otros datos | Rechaza la operación, porque se trata de un cobro distinto |
-| Dos envíos iguales llegan al mismo tiempo | Atiende el primero, hace esperar al segundo y le entrega el mismo recibo |
+La interfaz conserva la clave en la pestaña hasta conocer el resultado, incluso después de recargar. Si la pestaña se cierra, el cajero debe revisar el historial de pagos antes de volver a cobrar.
 
-Para distinguir si los datos son los mismos, junto al identificador se guarda una huella de la operación, calculada a partir de los datos que la definen, como el préstamo y el monto. Dos operaciones con los mismos datos siempre tienen la misma huella.
-
-El identificador se guarda en la misma operación que el pago. Si el pago falla, ambos se descartan y el cajero puede intentarlo de nuevo con el mismo identificador.
-
-La pantalla participa en esta protección. Cuando se pierde la respuesta avisa que el resultado está pendiente de confirmar, conserva el identificador aunque se recargue la página y ofrece reintentar. Al cerrar la pestaña el identificador se pierde, y en ese caso el cajero debe consultar el historial de pagos antes de volver a cobrar.
-
-### Dónde se aplica
-
-La misma idea protege los pagos, los abonos, las liquidaciones, los reversos y los envíos del portal público. En el portal, un envío repetido conserva la solicitud original y entrega un código de seguimiento nuevo que sustituye al anterior.
+En el portal, repetir un envío conserva la solicitud y genera un código de seguimiento nuevo, porque el anterior solo se almacena como resumen y no se puede recuperar.
 
 ## Alcance
 

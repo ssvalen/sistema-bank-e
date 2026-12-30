@@ -4,57 +4,40 @@ Este documento explica cómo se organizó el sistema, los patrones de diseño qu
 
 ## Arquitectura hexagonal
 
-### En qué consiste
+Se eligió una arquitectura hexagonal dentro de un monolito modular. El motivo principal fue aislar las reglas financieras, que deben dar el mismo resultado sin depender de la base de datos, la interfaz o el proveedor de identidad.
 
-La arquitectura hexagonal, también llamada de puertos y adaptadores, coloca las reglas del negocio en el centro de la aplicación. Todo lo que las rodea, como la base de datos, las pantallas o el servicio de usuarios, se conecta por medio de contratos.
+El sistema se divide en los módulos de clientes, solicitudes, préstamos, pagos y seguridad. Los de negocio comparten la misma estructura.
 
-Un puerto es el contrato que define qué necesita o qué ofrece el negocio. Un adaptador es la pieza que cumple ese contrato con una tecnología concreta. El centro conoce los puertos y desconoce los detalles de cada adaptador.
+| Capa | Responsabilidad |
+|---|---|
+| API | Adaptador de entrada. Recibe y valida las peticiones |
+| Aplicación | Casos de uso y límites de las transacciones |
+| Dominio | Reglas y cálculos |
+| Persistencia | Adaptador de salida hacia SQL Server |
 
-### Por qué se eligió
+Los módulos se comunican por medio de puertos. Solicitudes abre un préstamo a través de un contrato que implementa Préstamos, y Pagos bloquea y actualiza el préstamo sin acceder a sus tablas. La identidad de quien opera también llega por un puerto, cuyo adaptador lee la sesión validada con Keycloak.
 
-En un sistema de préstamos, lo más valioso y delicado son las reglas financieras. El cálculo de una cuota, el reparto de un pago o el importe de una liquidación deben dar el mismo resultado sin importar qué base de datos o qué pantalla se utilice.
+Los cálculos de amortización, saldos, pagos, abonos y liquidaciones son Java puro, sin dependencias de Spring ni de JPA. En clientes y solicitudes se decidió que las entidades de dominio fueran también entidades JPA, para evitar modelos duplicados en módulos donde predominan el registro y la consulta.
 
-Esas reglas también cambian por motivos distintos a los de la tecnología. Una nueva política de abonos es una decisión del negocio, mientras que actualizar la base de datos es una decisión técnica. Separarlas permite modificar una parte con un impacto reducido en la otra.
+Para este proyecto representa cuatro beneficios.
 
-### Cómo se aplicó
+- Las reglas financieras se modifican sin tocar la persistencia ni la API.
+- Un método de amortización distinto se incorpora con otra implementación del mismo contrato.
+- El proveedor de identidad se puede reemplazar desde su adaptador.
+- Los límites entre módulos permiten separar uno en el futuro.
 
-La aplicación es un solo programa dividido en módulos de clientes, solicitudes, préstamos, pagos y seguridad. Cada módulo de negocio se organiza en cuatro partes.
-
-| Parte | Responsabilidad | Papel en la arquitectura |
-|---|---|---|
-| Entrada | Recibe las peticiones y valida su formato | Adaptador de entrada |
-| Aplicación | Coordina cada operación y delimita su transacción | Casos de uso |
-| Dominio | Contiene las reglas y los cálculos | Centro del hexágono |
-| Persistencia | Lee y guarda la información | Adaptador de salida |
-
-Los módulos se comunican por medio de puertos. Cuando se aprueba una solicitud, el módulo de solicitudes pide abrir un préstamo a través de un contrato, y el módulo de préstamos decide cómo generar las cuotas. De igual forma, el módulo de pagos solicita bloquear y actualizar un préstamo sin conocer sus tablas.
-
-La identidad sigue el mismo criterio. El negocio pregunta quién realiza la operación y un adaptador obtiene la respuesta de la sesión validada con Keycloak.
-
-La arquitectura se aplicó con sentido práctico. Los cálculos de cuotas, saldos, pagos, abonos y liquidaciones son independientes de cualquier herramienta. En clientes y solicitudes, donde predominan el registro y la consulta, las entidades del negocio también describen cómo se guardan. Con ello se evitó mantener dos versiones casi idénticas de cada dato, a cambio de una dependencia conocida con la herramienta de persistencia.
-
-### Beneficios para el proyecto
-
-- Las reglas financieras están en un solo lugar y se pueden leer sin conocer la base de datos.
-- Un cambio en las pantallas o en el servicio de usuarios deja intactos los cálculos.
-- Una regla nueva, como otra forma de amortización, se incorpora cumpliendo el contrato existente.
-- Cada módulo tiene límites claros, lo que facilita repartir el trabajo y ubicar un error.
-- Si en el futuro un módulo necesita operar por separado, sus contratos ya indican por dónde dividirlo.
-
-Mantener un solo programa aporta una ventaja adicional. Aprobar una solicitud y crear su préstamo ocurre en una única transacción de base de datos, una garantía más difícil de lograr entre servicios distribuidos.
+Se mantuvo un solo despliegue para que aprobar una solicitud y crear su préstamo ocurran en una transacción local, sin coordinación distribuida.
 
 ## Bajo acoplamiento y mantenibilidad
 
-El acoplamiento mide cuánto depende una parte del sistema de los detalles de otra. Se buscó reducirlo con las siguientes prácticas.
+- Cada módulo expone solo sus contratos y deja internas sus implementaciones.
+- Las dependencias se inyectan por constructor.
+- La API usa objetos de transferencia propios, separados de las entidades.
+- Los resultados de los cálculos son objetos inmutables.
+- La fecha proviene de un único reloj con la zona horaria de Guatemala.
+- Las excepciones se traducen en un solo punto a un formato de error común.
 
-- Cada módulo publica un conjunto pequeño de contratos y mantiene oculto el resto.
-- Las dependencias se reciben desde fuera, de modo que una pieza trabaja con el contrato y puede sustituirse por otra equivalente.
-- Los datos que viajan entre la pantalla y la API tienen su propia estructura, separada de la que usan las tablas.
-- Los objetos que representan cuotas, repartos y resultados de cálculo son inmutables, lo que evita cambios inesperados entre una operación y otra.
-- La fecha actual proviene de un único reloj configurado con la hora de Guatemala.
-- Los errores se traducen en un solo punto, con un formato común para toda la aplicación.
-
-Una dependencia se mantiene por conveniencia. El listado de solicitudes en proceso consulta información de varios módulos en una sola lectura, porque necesita ordenar y paginar todos los datos juntos.
+El buzón de solicitudes es una excepción aceptada. Consulta tablas de varios módulos en una sola lectura para ordenar y paginar en la base de datos.
 
 ## Patrones de diseño aplicados
 
@@ -91,36 +74,27 @@ Java, Spring Boot, JPA, SQL Server, React y Docker Compose forman la base solici
 
 **Flyway** controla los cambios en la estructura de la base de datos. Cada cambio es un script de T-SQL numerado que se aplica una sola vez y en orden. Así, todas las instalaciones tienen la misma estructura y se conoce la historia de cada modificación.
 
-### Interfaz con React y MUI
+### MUI con React
 
-React permite construir las pantallas a partir de componentes, que son piezas reutilizables con su propia apariencia y comportamiento. React deja abierta la elección del diseño visual, y para esa parte se eligió MUI, una biblioteca de componentes creada para React y basada en Material Design.
+React deja abierta la elección del sistema visual. Se eligió MUI porque la aplicación se compone sobre todo de formularios, tablas, diálogos y avisos, y la biblioteca ofrece esos componentes ya resueltos para React.
 
-La aplicación es una herramienta de trabajo con muchos formularios, tablas, ventanas de confirmación y avisos. MUI ofrece esos elementos ya resueltos, con un comportamiento uniforme. Su elección responde a cinco motivos.
+- Un tema central define colores, tipografía y espacios. El portal público lo reutiliza con sus propios ajustes.
+- Los componentes incluyen manejo del foco, navegación con teclado y atributos ARIA.
+- La localización en español cubre los textos internos y el selector de fechas.
+- Sus tipos para TypeScript detectan propiedades incorrectas al compilar.
 
-- **Integración con React.** Cada elemento de MUI es un componente de React, por lo que se combina con los propios y comparte la misma forma de trabajo.
-- **Diseño consistente.** Los colores, la tipografía y los espacios se definen en un tema central. Un cambio en ese tema se refleja en toda la aplicación, y el portal público lo reutiliza con sus propios ajustes.
-- **Accesibilidad.** Los componentes incluyen manejo del foco, navegación con teclado y las etiquetas que utilizan los lectores de pantalla.
-- **Adaptación al idioma y al dispositivo.** Los textos internos y el calendario están disponibles en español, y las pantallas se ajustan a computadoras y teléfonos.
-- **Mantenibilidad.** Un campo o un botón se corrige en un solo lugar, y la documentación pública de la biblioteca facilita que otra persona continúe el desarrollo.
-
-Construir estos componentes desde cero habría dado mayor libertad visual a cambio de más tiempo de desarrollo y mantenimiento. MUI agrega peso a la descarga inicial y establece un estilo propio, que se personalizó para darle a la aplicación una identidad empresarial en tonos azules.
+Desarrollar componentes propios habría dado mayor libertad visual con un costo superior de desarrollo y mantenimiento. A cambio, MUI aumenta el tamaño de la descarga y requiere permitir estilos en línea en la política de seguridad de contenido.
 
 ### TypeScript
 
-TypeScript es JavaScript con tipos. Permite declarar qué datos contiene un cliente, un préstamo o un pago, y revisa que el código los use correctamente antes de generar la aplicación.
+Se eligió TypeScript para detectar al compilar errores que en JavaScript aparecerían durante el uso, algo importante en pantallas que muestran importes y estados de préstamos.
 
-En un sistema financiero, un error pequeño puede mostrar una cifra equivocada. JavaScript acepta que un texto se sume a un número y produce un resultado inesperado durante el uso. TypeScript detecta ese error mientras se programa.
+- Las respuestas de la API están tipadas. Al actualizar un tipo, el compilador señala las pantallas afectadas.
+- Los estados y los puestos son uniones de valores literales, por lo que un valor inexistente impide compilar.
+- El modo estricto obliga a tratar los datos nulos o pendientes de cargar.
+- Los tipos documentan los contratos entre componentes y facilitan los cambios.
 
-Su uso aporta cuatro beneficios concretos al proyecto.
-
-- **Datos bien definidos.** Las respuestas de la API están descritas con tipos. Si un campo cambia de nombre y se actualiza su definición, el compilador señala cada pantalla que debe corregirse.
-- **Estados controlados.** Una solicitud solo puede estar en proceso, aprobada o rechazada. Escribir un estado inexistente impide generar la aplicación.
-- **Cambios más seguros.** Al modificar un componente compartido se conocen de inmediato los lugares afectados.
-- **Código más fácil de leer.** Los tipos muestran qué recibe y qué entrega cada pieza, lo que ayuda a quien se incorpora al proyecto.
-
-Se activó el modo estricto, que obliga a considerar los datos ausentes, por ejemplo un préstamo que todavía no se ha cargado. TypeScript requiere un esfuerzo inicial para definir los tipos y trabaja únicamente durante el desarrollo, por lo que la API valida de nuevo toda la información que recibe.
-
-React, MUI y TypeScript se complementan. MUI publica los tipos de sus componentes, de modo que una opción mal escrita en un botón o en un campo se descubre al programar.
+Los tipos desaparecen en ejecución, por lo que la API valida toda la información que recibe.
 
 ### Otras herramientas de la interfaz
 

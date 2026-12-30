@@ -1,145 +1,87 @@
 # Evaluación técnica
 
-Este documento describe los aspectos técnicos que se analizaron para mantener la información correcta cuando varias personas trabajan a la vez o cuando ocurre una falla.
+Este documento describe cómo se resolvieron las transacciones, la concurrencia, los errores y la integridad de los datos.
 
 ## Transacciones
 
-Una transacción agrupa varios cambios en la base de datos para que se apliquen como una unidad. Al aprobar una solicitud se modifica su estado, se crea el préstamo y se generan todas sus cuotas. Si cualquiera de esos pasos falla, la base de datos deshace los anteriores y la solicitud continúa en proceso.
+Cada caso de uso se ejecuta en una sola transacción, delimitada en la capa de aplicación. Aprobar una solicitud cambia su estado, crea el préstamo y genera sus cuotas, y registrar un pago guarda el pago, su distribución y las cuotas actualizadas.
 
-Las transacciones ofrecen cuatro garantías, conocidas como ACID.
-
-| Garantía | Aplicación en el sistema |
-|---|---|
-| Atomicidad | Un pago, su distribución y la actualización de las cuotas se guardan juntos |
-| Consistencia | La base de datos rechaza valores inválidos, como un pago negativo o dos préstamos para una misma solicitud |
-| Aislamiento | Dos cobros simultáneos sobre un préstamo se procesan uno después del otro |
-| Durabilidad | Un pago confirmado permanece aunque el servidor se reinicie |
-
-### Límites de cada transacción
-
-Cada operación del negocio abre una transacción al comenzar y la confirma al terminar. Las piezas internas, como la apertura del préstamo o el bloqueo de un cliente, exigen que ya exista una transacción en curso. De esta manera un error de programación que intente usarlas por separado se detecta de inmediato.
-
-Las consultas se declaran de solo lectura. Las transacciones son breves y terminan antes de enviar la respuesta, por lo que una conexión lenta del usuario deja libres los registros.
-
-La validación de la sesión con Keycloak ocurre antes de abrir la transacción del negocio. Así los bloqueos se conservan únicamente mientras se trabaja con la base de datos.
+- Los componentes internos que bloquean o modifican registros usan la propagación `MANDATORY`, que falla si no existe una transacción abierta.
+- La sesión se valida con Keycloak antes de abrir la transacción, para no retener bloqueos durante una llamada de red.
+- La transacción termina antes de enviar la respuesta, por lo que una conexión lenta no prolonga los bloqueos.
+- Las consultas se declaran de solo lectura.
 
 ## Concurrencia
 
-### El problema
+Se mantuvo el nivel de aislamiento `READ COMMITTED`, predeterminado en SQL Server, con bloqueos explícitos en las operaciones que leen un valor, deciden con él y lo modifican. `SERIALIZABLE` en todo el sistema habría aumentado las esperas y los interbloqueos en operaciones sin conflicto.
 
-Dos cajeros abren el mismo préstamo, que admite un pago máximo de Q888.49. Ambos leen ese límite y registran Q600.00 al mismo tiempo. Sin control, cada operación se consideraría válida por separado y juntas superarían el máximo. Además, la segunda escritura podría reemplazar el saldo calculado por la primera, un problema conocido como actualización perdida.
+### Bloqueo pesimista
 
-SQL Server trabaja por defecto con el nivel de aislamiento de lectura confirmada, llamado `READ COMMITTED`. Este nivel impide leer cambios sin confirmar, pero permite que un dato cambie entre su lectura y su escritura. Por ese motivo se agregaron bloqueos explícitos en las operaciones que leen un valor, deciden con él y luego lo modifican.
+Las operaciones críticas reservan la fila con `UPDLOCK`. Se eligió porque es compatible con las lecturas mientras se calcula y evita que dos transacciones obtengan el bloqueo compartido y después intenten convertirlo en exclusivo.
 
-Elevar el aislamiento de todo el sistema a `SERIALIZABLE` habría aumentado las esperas y los interbloqueos, incluso en operaciones sin conflicto. Bloquear los registros precisos mantiene el resto disponible.
+Los datos se leen después de obtener el bloqueo. Con un máximo de Q888.49 y dos pagos simultáneos de Q600.00, el segundo espera, encuentra disponibles Q288.49 y se rechaza.
 
-### Bloqueo pesimista de registros
-
-Antes de validar un cobro, el sistema reserva la fila del préstamo. La segunda operación espera a que termine la primera, lee el saldo ya actualizado y vuelve a calcular el máximo permitido. En el ejemplo anterior se acepta el primer pago de Q600.00 y se rechaza el segundo porque solo quedan Q288.49 por recibir.
-
-Se utiliza el bloqueo de actualización de SQL Server, `UPDLOCK`, solicitado a nivel de fila con `ROWLOCK`. Este bloqueo tiene dos propiedades útiles.
-
-- Es compatible con las lecturas, de modo que otras personas pueden consultar el préstamo mientras se calcula el cobro. Al escribir se convierte en exclusivo hasta que termina la transacción, que es breve.
-- Admite un solo propietario a la vez. Esto evita el interbloqueo típico en el que dos operaciones leen el mismo registro y después ambas intentan modificarlo.
-
-Los datos se leen después de obtener el bloqueo. Leerlos antes llevaría a decidir con información que otra operación pudo haber cambiado durante la espera.
+| Operación | Bloqueos, en orden | Conflicto que evita |
+|---|---|---|
+| Aprobar o rechazar | Cliente y solicitud | Dos decisiones sobre la misma solicitud |
+| Registrar una solicitud | Cliente | Superar las cinco solicitudes en proceso |
+| Vincular a un solicitante | Cliente y solicitud | Superar las cinco solicitudes en proceso |
+| Eliminar un cliente | Cliente | Eliminarlo mientras se aprueba un préstamo |
+| Pagar, abonar o liquidar | Clave de idempotencia y préstamo | Cobros repetidos o superiores al máximo |
+| Revertir un pago | Clave de idempotencia, cliente y préstamo | Dos reversos, o un pago durante el reverso |
+| Modificar un modelo | Modelo | Reemplazar los cambios de otra persona |
 
 ### Bloqueo optimista
 
-La edición de un cliente puede tardar varios minutos. Mantener bloqueado el registro todo ese tiempo detendría a los demás, por lo que se utiliza un número de versión.
+Clientes, solicitudes y modelos tienen una columna de versión. La interfaz la devuelve al guardar y, si cambió, el servidor responde 409. Se usa en las ediciones porque mantener un bloqueo mientras una persona completa un formulario detendría a las demás.
 
-La pantalla recibe la versión junto con los datos y la devuelve al guardar. Si otra persona modificó el registro, la versión es distinta, el cambio se rechaza y el usuario recibe un aviso para cargar los datos actuales. Clientes, solicitudes y modelos de préstamo cuentan con esta protección.
+### Bloqueo de claves nuevas
 
-Ambas técnicas se combinan. La versión detecta cambios ocurridos mientras una persona trabaja en la pantalla y el bloqueo ordena las operaciones que coinciden en el servidor.
+Una clave de idempotencia que aún no existe carece de fila que bloquear. Se resolvió de dos formas.
 
-### Qué se bloquea en cada operación
+- **Portal.** `UPDLOCK` con `HOLDLOCK` bloquea el intervalo del índice donde se insertaría la clave, lo que evita lecturas fantasma.
+- **Pagos y reversos.** Comparten el espacio de claves en dos tablas, por lo que se usa un bloqueo de aplicación con `sp_getapplock`. Su propietario es la transacción, y se libera al confirmar o deshacer.
 
-| Operación | Registros reservados, en orden | Qué evita |
-|---|---|---|
-| Aprobar o rechazar | Cliente y solicitud | Dos decisiones sobre la misma solicitud |
-| Vincular a un solicitante | Cliente y solicitud | Superar las cinco solicitudes en proceso |
-| Eliminar un cliente | Cliente | Borrarlo mientras se aprueba un préstamo |
-| Pagar, abonar o liquidar | Identificador de la operación y préstamo | Cobros repetidos o superiores al máximo |
-| Revertir un pago | Identificador de la operación, cliente y préstamo | Dos reversos o un pago nuevo durante la corrección |
-| Modificar un modelo | Modelo | Reemplazar los cambios de otra persona |
-
-### Registros que todavía no existen
-
-Un bloqueo de fila protege registros existentes. En los envíos del portal hace falta reservar un identificador que aún no se ha guardado, ya que dos envíos iguales podrían comprobar a la vez que está libre.
-
-En este caso se agrega `HOLDLOCK`, que hace que SQL Server bloquee el intervalo del índice donde se insertaría el identificador. El segundo envío espera y encuentra después el registro creado por el primero. La inserción de una fila que otra transacción ya había comprobado como inexistente se conoce como lectura fantasma.
-
-Los pagos y los reversos se guardan en tablas distintas y comparten el espacio de identificadores. Un bloqueo de fila o de índice cubriría una sola tabla, por lo que se utiliza un bloqueo de aplicación de SQL Server mediante `sp_getapplock`. Se reserva un nombre formado con el identificador y la base de datos lo libera al terminar la transacción, tanto si se confirma como si se deshace.
+En ambos casos una restricción única en la base de datos actúa como respaldo.
 
 ### Interbloqueos
 
-Un interbloqueo ocurre cuando dos operaciones se esperan mutuamente. La primera tiene el cliente y necesita el préstamo, mientras la segunda tiene el préstamo y necesita el cliente. SQL Server detecta el ciclo, cancela una de ellas con el error 1205 y permite continuar a la otra.
+Todas las operaciones adquieren los bloqueos en el mismo orden, que es clave de idempotencia, cliente y después solicitud o préstamo.
 
-Para reducir su frecuencia, todas las operaciones reservan los registros en el mismo orden. Primero el identificador de la operación, después el cliente y por último la solicitud o el préstamo.
-
-Aun con ese orden pueden aparecer por la forma en que la base de datos utiliza los índices. Cuando sucede, el sistema repite la transacción completa hasta cinco veces, con una pausa breve y ligeramente aleatoria para evitar que las mismas operaciones vuelvan a coincidir. Repetirla desde el principio es seguro porque la base de datos ya deshizo todos los cambios del intento anterior.
+Si SQL Server cancela una transacción con el error 1205, se repite completa hasta cinco veces con una pausa breve y aleatoria. El reintento envuelve a la transacción, de modo que cada intento vuelve a leer los datos. Si el conflicto persiste, se informa al usuario para que repita la operación.
 
 ### Tiempos de espera
 
-La reserva del identificador de un cobro espera hasta cinco segundos. Un envío del portal dispone de diez segundos en total, incluidos sus reintentos, para que un visitante conserve los recursos del servidor durante un tiempo limitado.
+La reserva de la clave en los cobros espera hasta 5 segundos. Los envíos del portal disponen de 10 segundos en total, incluidos los reintentos, para limitar los recursos que ocupa un visitante. La espera por un cliente o un préstamo no tiene un límite propio, un punto por definir antes de operar con carga alta.
 
-La espera por un cliente o un préstamo carece de un límite propio. Al ser transacciones breves la espera habitual es corta, aunque en un entorno con mucha carga convendría definir un tiempo máximo.
+## Manejo de errores
 
-## Manejo de errores en las transacciones
+Toda excepción durante un caso de uso deshace la transacción completa. Un componente central la traduce a una respuesta con código y mensaje en español.
 
-### Cómo se clasifican
+| Error | Tratamiento |
+|---|---|
+| Regla de negocio | Se deshace y se informa el motivo |
+| Versión desactualizada | Responde 409 y solicita cargar los datos actuales |
+| Interbloqueo | Se repite la transacción de forma automática |
+| Violación de una restricción única | Se identifica la restricción por su nombre y se traduce a un error de negocio |
+| Tiempo agotado en el portal | Responde 503 con resultado desconocido y permite reintentar con la misma clave |
+| Error inesperado | Se deshace, se registra y se devuelve un mensaje general |
 
-| Tipo de error | Ejemplo | Tratamiento |
-|---|---|---|
-| Regla del negocio | El pago supera el máximo | Se deshace la transacción y se explica el motivo |
-| Cambio de otra persona | La solicitud ya fue aprobada | Se deshace la transacción y se pide actualizar los datos |
-| Temporal de la base de datos | Interbloqueo | Se deshace y se repite de forma automática |
-| Restricción de la base de datos | Documento duplicado | Se identifica la restricción y se traduce a un mensaje comprensible |
-| Resultado desconocido | Se agotó el tiempo al enviar una solicitud | Se informa la duda y se permite reintentar con el mismo identificador |
-| Inesperado | Falla interna | Se deshace, se registra y se muestra un mensaje general |
+Solo se reintentan los errores transitorios, ya que una regla de negocio fallaría de nuevo.
 
-### Principios aplicados
+El resultado de los cobros se registra en el log al terminar la transacción, para que refleje lo que quedó guardado. Los registros excluyen datos personales y los mensajes al usuario omiten detalles internos.
 
-Cualquier error durante una operación deshace la transacción completa. Los errores llegan hasta el punto donde se delimita la transacción, de forma que ningún paso intermedio los oculta y deja cambios parciales.
-
-El reintento envuelve a la transacción. Cada intento comienza con una transacción nueva y vuelve a leer los datos, porque los del intento anterior pudieron haber cambiado.
-
-Solo se repiten de forma automática los errores temporales. Repetir un pago que supera el máximo daría el mismo resultado y ocuparía recursos.
-
-El resultado de un cobro se anota en los registros cuando la transacción ya terminó. Así el registro refleja lo que realmente quedó guardado.
-
-Los mensajes al usuario omiten los detalles internos, y los registros técnicos excluyen nombres, documentos y contraseñas.
-
-### Cuando la respuesta se pierde
-
-Puede suceder que la base de datos confirme el pago y la conexión falle antes de avisar al cajero. Esa falla ocurre después de la transacción y ningún mecanismo de la base de datos puede resolverla por sí solo. El identificador único de la operación completa la protección, ya que el reintento recupera el resultado original.
+Cuando la base de datos confirma y la respuesta se pierde, la transacción ya no puede deshacerse. Ese caso lo cubre la clave de idempotencia.
 
 ## Diseño de la base de datos
 
-### Reglas dentro de la base de datos
-
-La aplicación valida cada operación y la base de datos vuelve a comprobar las reglas esenciales. Esta segunda barrera protege la información ante un error del programa o un acceso directo.
-
-- Las restricciones de unicidad garantizan un préstamo por solicitud, un reverso por pago y un registro por identificador de operación.
-- Las restricciones de validación exigen montos positivos y estados congruentes con lo pagado.
-- Las llaves foráneas impiden que existan cuotas sin préstamo o pagos sin cajero, y se definieron sin borrado en cascada para proteger el historial financiero.
-- Los importes utilizan un tipo decimal exacto, con dos posiciones decimales.
-
-### Índices
-
-Los índices se definieron según las consultas más frecuentes, como las solicitudes de un cliente, el buzón de cada responsable y los pagos de un préstamo.
-
-También se usaron índices únicos filtrados, que aplican la regla a una parte de la tabla. Con ellos el documento es único entre los clientes activos y permite registrar de nuevo a alguien que fue dado de baja. De igual forma, cada número de cuota es único dentro del calendario vigente.
-
-Los índices participan además en la concurrencia. Al ubicar un registro por su índice, SQL Server bloquea solo ese registro y evita recorrer y bloquear filas ajenas.
-
-### Historial de cuotas
-
-Un abono modifica las cuotas futuras. Las anteriores se cierran y se crean otras con un número de versión nuevo, de modo que se conserva cada calendario que tuvo el préstamo. Al revertir el abono se restablecen las cuotas anteriores como una versión más.
-
-### Permisos de la base de datos
-
-La aplicación se conecta con una cuenta que puede consultar y agregar pagos, y carece de permiso para modificarlos o borrarlos. Los cambios de estructura utilizan otra cuenta. Un error en el programa o un ataque a la aplicación tendría un alcance limitado sobre el historial de cobros.
+- **Integridad.** Las restricciones únicas garantizan un préstamo por solicitud y un reverso por pago. Las de validación exigen montos positivos y estados congruentes con lo pagado.
+- **Llaves foráneas.** Se definieron sin borrado en cascada para proteger el historial financiero.
+- **Importes.** Se guardan como `DECIMAL(19,2)`.
+- **Índices.** Cubren las solicitudes por cliente, el buzón por responsable y los pagos por préstamo. Al localizar una fila por su índice también se reduce la cantidad de registros bloqueados.
+- **Índices únicos filtrados.** Permiten un solo cliente activo por documento y un solo número de cuota dentro del calendario vigente, sin afectar los registros históricos.
+- **Versiones del calendario.** Un abono cierra las cuotas futuras y crea otras con una versión nueva, lo que permite revertirlo y conservar el historial.
+- **Permisos.** La cuenta de la aplicación puede consultar e insertar pagos, sin permiso para modificarlos ni borrarlos. Los cambios de estructura utilizan otra cuenta.
 
 ## Seguridad
 
