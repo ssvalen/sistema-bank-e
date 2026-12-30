@@ -20,12 +20,16 @@ public enum ErrorCode {
     APPLICATION_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "La solicitud ya tiene responsable"),
     NOT_ASSIGNEE(HttpStatus.CONFLICT, "Solo puede decidir la solicitud quien la tiene asignada"),
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "La clave de idempotencia ya se usó en otro pago"),
+    PAYMENT_ALREADY_REVERSED(HttpStatus.CONFLICT, "El pago ya fue revertido"),
+    NOT_LAST_PAYMENT(HttpStatus.CONFLICT, "Solo se puede revertir el último pago vigente"),
+    SETTLEMENT_AMOUNT_CHANGED(HttpStatus.CONFLICT, "El importe para liquidar cambió"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de contenido no admitido"),
     OUT_OF_PRODUCT_LIMITS(HttpStatus.UNPROCESSABLE_CONTENT, "Fuera de los límites del producto"),
     TOO_MANY_OPEN_APPLICATIONS(HttpStatus.UNPROCESSABLE_CONTENT, "El cliente tiene demasiadas solicitudes en proceso"),
     PRODUCT_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El modelo está desactivado y no admite solicitudes nuevas"),
     PAYMENT_EXCEEDS_MAXIMUM(HttpStatus.UNPROCESSABLE_CONTENT, "El pago supera el máximo aceptado"),
     LOAN_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no está activo"),
+    SETTLEMENT_NOT_APPLICABLE(HttpStatus.UNPROCESSABLE_CONTENT, "No hay cuotas posteriores que liquidar"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
     IDENTITY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "No se pudo comprobar la sesión. Intente de nuevo");
 

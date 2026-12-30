@@ -4,39 +4,58 @@ import com.prestamos.loans.PayableLoan;
 import com.prestamos.loans.domain.BalanceCalculator;
 import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.Allocation;
+import com.prestamos.payments.domain.InstallmentLedger;
 import com.prestamos.payments.domain.PaymentDistributor;
 import com.prestamos.payments.domain.PaymentExceedsMaximumException;
+import com.prestamos.payments.domain.Settlement;
+import com.prestamos.payments.domain.SettlementCalculator;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** Validaciones y reparto comunes a la previsualización y al registro de un pago */
+/** Validaciones y reparto comunes a la consulta previa y al registro de un pago o una liquidación */
 @Component
 class PaymentPlanner {
 
     private final PaymentDistributor distributor;
+    private final SettlementCalculator settlements;
     private final BalanceCalculator balances;
 
-    PaymentPlanner(PaymentDistributor distributor, BalanceCalculator balances) {
+    PaymentPlanner(PaymentDistributor distributor, SettlementCalculator settlements, BalanceCalculator balances) {
         this.distributor = distributor;
+        this.settlements = settlements;
         this.balances = balances;
     }
 
     PaymentPlan plan(PayableLoan loan, BigDecimal amount, LocalDate today) {
-        if (!loan.active()) {
-            throw new ApiException(ErrorCode.LOAN_NOT_ACTIVE);
-        }
+        requireActive(loan);
         List<Allocation> allocations = distribute(loan, amount, today);
-        List<InstallmentState> after = apply(loan.installments(), allocations);
+        List<InstallmentState> after = InstallmentLedger.apply(loan.installments(), allocations);
         return new PaymentPlan(balances.calculate(loan.installments(), today).maxPayable(), allocations, after,
-                balances.calculate(after, today).principalBalance());
+                principalBalance(after, today));
+    }
+
+    Settlement settle(PayableLoan loan, LocalDate today) {
+        requireActive(loan);
+        return settlements.calculate(loan.installments(), today)
+                .orElseThrow(() -> new ApiException(ErrorCode.SETTLEMENT_NOT_APPLICABLE));
+    }
+
+    Settlement settle(PayableLoan loan, BigDecimal confirmed, LocalDate today) {
+        Settlement settlement = settle(loan, today);
+        if (confirmed.compareTo(settlement.amount()) != 0) {
+            throw new ApiException(ErrorCode.SETTLEMENT_AMOUNT_CHANGED,
+                    String.format(Locale.US, "El importe vigente para liquidar es Q%,.2f", settlement.amount()));
+        }
+        return settlement;
+    }
+
+    BigDecimal principalBalance(List<InstallmentState> installments, LocalDate today) {
+        return balances.calculate(installments, today).principalBalance();
     }
 
     private List<Allocation> distribute(PayableLoan loan, BigDecimal amount, LocalDate today) {
@@ -48,15 +67,9 @@ class PaymentPlanner {
         }
     }
 
-    private static List<InstallmentState> apply(List<InstallmentState> installments, List<Allocation> allocations) {
-        Map<Integer, Allocation> byNumber = allocations.stream()
-                .collect(Collectors.toMap(Allocation::installmentNumber, Function.identity()));
-        return installments.stream().map(state -> {
-            Allocation allocation = byNumber.get(state.number());
-            return allocation == null ? state : new InstallmentState(state.number(), state.dueDate(),
-                    state.principalDue(), state.interestDue(),
-                    state.principalPaid().add(allocation.principal()),
-                    state.interestPaid().add(allocation.interest()));
-        }).toList();
+    private static void requireActive(PayableLoan loan) {
+        if (!loan.active()) {
+            throw new ApiException(ErrorCode.LOAN_NOT_ACTIVE);
+        }
     }
 }

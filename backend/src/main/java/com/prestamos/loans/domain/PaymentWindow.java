@@ -50,6 +50,15 @@ public final class PaymentWindow {
         return Stream.concat(overdue().stream(), current().stream().filter(i -> !i.isPaid())).toList();
     }
 
+    /** Cuotas pendientes posteriores a la cuota en curso. */
+    public List<PendingInstallment> later() {
+        return installments.stream()
+                .dropWhile(i -> i.dueDate().isBefore(today))
+                .skip(1)
+                .filter(i -> !i.isPaid())
+                .toList();
+    }
+
     public BigDecimal maximum() {
         return total(payable());
     }
