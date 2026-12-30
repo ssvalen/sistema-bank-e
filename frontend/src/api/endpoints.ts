@@ -1,5 +1,6 @@
 import { request } from './http';
 import type {
+  Applicant,
   Application,
   ApplicationInput,
   Approval,
@@ -77,6 +78,9 @@ export const api = {
   staff: () => request<StaffMember[]>('/staff/assignable'),
   createApplication: (clientId: number, body: ApplicationInput) =>
     request<Application>(`/clients/${clientId}/applications`, { method: 'POST', body }),
+  applicant: (id: number) => request<Applicant>(`/applications/${id}/applicant`),
+  verify: (id: number, clientId: number, version: number) =>
+    request<Application>(`/applications/${id}/verify`, { method: 'POST', body: { clientId, version } }),
   approve: (id: number, body: Approval) =>
     request<Application>(`/applications/${id}/approve`, { method: 'POST', body }),
   reject: (id: number, body: Rejection) =>

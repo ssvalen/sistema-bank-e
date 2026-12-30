@@ -1,4 +1,6 @@
+import LockOutlined from '@mui/icons-material/LockOutlined';
 import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -7,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router';
 import { hasCode } from '../api/errors';
 import { queries } from '../api/queries';
-import type { Application } from '../api/types';
+import type { Application, Client } from '../api/types';
 import { useCurrentUser } from '../auth/user';
 import { NoPermission, NotFoundPage } from '../layout/MessagePages';
 import { ClientLoansPanel } from '../loans/ClientLoansPanel';
@@ -19,14 +21,19 @@ import { PageHeader } from '../shared/PageHeader';
 import { recoverFocus, useFocusRecovery } from '../shared/pageTitle';
 import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
-import { ApplicationStatusChip } from '../shared/StatusChip';
+import { ApplicationStatusChip, VerificationChip } from '../shared/StatusChip';
+import { DeclaredData, VerifiedIdentity } from './ApplicantPanels';
 import { AssignmentHistory } from './AssignmentHistory';
 import { AssignPanel } from './AssignPanel';
 import { DecisionPanel, type Decision } from './DecisionPanel';
+import { FindClientPanel } from './FindClientPanel';
+import { LinkClientDialog } from './LinkClientDialog';
 import { TakeAlert } from './TakeAlert';
 import { useTake } from './useTake';
+import { VerificationPanel } from './VerificationPanel';
 
 const PARENTS = [{ label: 'Solicitudes', to: '/solicitudes' }];
+const LOCKED_ID = 'motivo-sin-aprobar';
 const STACK = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: { xs: 2, md: 2.5 } };
 
 export function ApplicationPage() {
@@ -64,9 +71,16 @@ function ApplicationContent({ application }: { application: Application }) {
   const { clientId } = application;
   const { data: client } = useQuery({ ...queries.client(clientId ?? 0), enabled: clientId !== undefined });
   const { data: loans } = useQuery({ ...queries.clientLoans(clientId ?? 0), enabled: clientId !== undefined });
-  const clientName = client && `${client.firstName} ${client.lastName}`;
+  const { data: applicant, error: applicantError, refetch: reloadApplicant } = useQuery(queries.applicant(application.id));
+  const { verified } = application;
+  const person = verified ? client : applicant;
+  const clientName = person ? `${person.firstName} ${person.lastName}` : undefined;
   const { take, takingId, problem } = useTake();
   const [panel, setPanel] = useState<OpenPanel | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [chosen, setChosen] = useState<Client | null>(null);
+  const [linking, setLinking] = useState<Client | null>(null);
+  const [alreadyLinked, setAlreadyLinked] = useState(false);
   const inProcess = application.status === 'IN_PROCESS';
   const free = !application.assignedTo;
   // Los botones cambian con la persona responsable.
@@ -103,7 +117,12 @@ function ApplicationContent({ application }: { application: Application }) {
                   <Button variant="outlined" color="error" onClick={() => open('reject')}>
                     Rechazar
                   </Button>
-                  <Button variant="contained" onClick={() => open('approve')}>
+                  <Button
+                    variant="contained"
+                    disabled={!verified}
+                    aria-describedby={verified ? undefined : LOCKED_ID}
+                    onClick={() => open('approve')}
+                  >
                     Aprobar
                   </Button>
                 </>
@@ -113,6 +132,12 @@ function ApplicationContent({ application }: { application: Application }) {
         }
       >
         <ApplicationStatusChip status={application.status} />
+        {(applicant || !verified) && <VerificationChip verified={verified} />}
+        {!verified && clientName && (
+          <span>
+            Solicitante: <b>{clientName}</b>
+          </span>
+        )}
         {clientId !== undefined && (
           <span>
             Cliente:{' '}
@@ -121,15 +146,31 @@ function ApplicationContent({ application }: { application: Application }) {
             </Link>
           </span>
         )}
-        <span>Registrada el {formatInstant(application.createdAt)}</span>
+        <span>
+          {applicant || !verified ? 'Portal,' : 'Registrada el'} {formatInstant(application.createdAt)}
+        </span>
         <span>Responsable: {application.assignedTo ?? 'Sin asignar'}</span>
       </PageHeader>
 
       <TakeAlert problem={problem} />
+      {alreadyLinked && (
+        <Alert severity="warning">
+          <AlertTitle>Esta solicitud ya tenía un cliente vinculado</AlertTitle>
+          Se vinculó mientras usted la revisaba. No se hizo ningún cambio y los datos ya están actualizados.
+        </Alert>
+      )}
+      {inProcess && application.assignedToMe && !verified && (
+        <Alert severity="warning" id={LOCKED_ID} role="note" icon={<LockOutlined fontSize="inherit" />}>
+          <b>Todavía no se puede aprobar.</b> Primero verifique la identidad y vincule la solicitud a un cliente. Sí se
+          puede rechazar.
+        </Alert>
+      )}
       {inProcess && !application.assignedToMe && (
         <Alert severity="info">
           {free
-            ? 'Tome la solicitud para poder aprobarla o rechazarla.'
+            ? verified
+              ? 'Tome la solicitud para poder aprobarla o rechazarla.'
+              : 'Llegó por el portal y todavía no tiene un cliente vinculado. Tómela para verificar la identidad de la persona.'
             : `La tiene ${application.assignedTo}. Solo quien la tiene asignada puede aprobarla o rechazarla.`}
         </Alert>
       )}
@@ -143,8 +184,25 @@ function ApplicationContent({ application }: { application: Application }) {
       >
         <Box sx={STACK}>
           {!inProcess && <DecisionSummary application={application} />}
+          {inProcess && application.assignedToMe && !verified && applicant && (
+            <VerificationPanel
+              applicationId={application.id}
+              applicant={applicant}
+              chosen={chosen}
+              onSearch={() => setSearching(true)}
+              onLink={setLinking}
+            />
+          )}
+          {verified && applicant && clientId !== undefined && (
+            <VerifiedIdentity applicant={applicant} clientId={clientId} clientName={clientName} />
+          )}
           <Request application={application} />
-          <AssignmentHistory application={application} />
+          {applicant ? (
+            <DeclaredData applicant={applicant} />
+          ) : (
+            applicantError && <LoadError error={applicantError} onRetry={() => void reloadApplicant()} />
+          )}
+          <AssignmentHistory application={application} fromPortal={Boolean(applicant) || !verified} />
         </Box>
         <Box
           sx={{
@@ -162,6 +220,25 @@ function ApplicationContent({ application }: { application: Application }) {
         </Box>
       </Box>
 
+      {searching && (
+        <FindClientPanel
+          applicationId={application.id}
+          onClose={() => setSearching(false)}
+          onChoose={(client) => {
+            setSearching(false);
+            setChosen(client);
+          }}
+        />
+      )}
+      {linking && applicant && (
+        <LinkClientDialog
+          application={application}
+          applicant={applicant}
+          client={linking}
+          onClose={() => setLinking(null)}
+          onAlreadyLinked={() => setAlreadyLinked(true)}
+        />
+      )}
       {panel?.action === 'assign' && (
         <AssignPanel application={panel.application} clientName={clientName} onClose={() => setPanel(null)} />
       )}

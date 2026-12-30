@@ -13,7 +13,7 @@ import { Panel } from '../shared/Panel';
 import { color } from '../theme';
 
 /** Quién tuvo la solicitud y por qué cambió de manos, de lo más reciente a lo más antiguo. */
-export function AssignmentHistory({ application }: { application: Application }) {
+export function AssignmentHistory({ application, fromPortal }: { application: Application; fromPortal: boolean }) {
   const { data, error, refetch } = useQuery(queries.assignments(application.id));
   return (
     <Panel title="Historial de asignaciones" padded>
@@ -21,7 +21,7 @@ export function AssignmentHistory({ application }: { application: Application })
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : !data ? (
         <Loading label="Cargando historial" rows={2} />
-      ) : data.length === 0 ? (
+      ) : data.length === 0 && !fromPortal ? (
         <Box sx={{ color: 'text.secondary' }}>Todavía no se ha asignado a nadie.</Box>
       ) : (
         <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
@@ -36,7 +36,7 @@ export function AssignmentHistory({ application }: { application: Application })
               {assignment.assignedFrom && `, antes la tenía ${assignment.assignedFrom}`}
             </Step>
           ))}
-          <Step icon={DescriptionOutlined} title="Solicitud registrada, sin asignar">
+          <Step icon={DescriptionOutlined} title={fromPortal ? 'Recibida por el portal, sin asignar' : 'Solicitud registrada, sin asignar'}>
             {formatInstant(application.createdAt)}
           </Step>
         </Box>

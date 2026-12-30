@@ -92,7 +92,13 @@ export function DecisionPanel({ application, decision, clientName, loans = [], o
     },
   });
 
-  const conflict = hasCode(decide.error, 'VERSION_CONFLICT', 'APPLICATION_ALREADY_DECIDED', 'NOT_ASSIGNEE');
+  const conflict = hasCode(
+    decide.error,
+    'VERSION_CONFLICT',
+    'APPLICATION_ALREADY_DECIDED',
+    'NOT_ASSIGNEE',
+    'APPLICANT_NOT_VERIFIED',
+  );
   const name = approving ? 'Aprobar solicitud' : 'Rechazar solicitud';
   const subtitle = `Solicitud ${application.id}${clientName ? `, ${clientName}` : ''}`;
 
@@ -146,7 +152,7 @@ export function DecisionPanel({ application, decision, clientName, loans = [], o
           <SidePanelHeader id={titleId} title={name} subtitle={subtitle} />
           <SidePanelBody>
             <Typography>
-              El cliente solicitó <b>{formatMoney(application.requestedAmount)}</b> a{' '}
+              {application.verified ? 'El cliente' : 'La persona'} solicitó <b>{formatMoney(application.requestedAmount)}</b> a{' '}
               <b>{formatMonths(application.requestedTerm)}</b>.
             </Typography>
             {approving && (
