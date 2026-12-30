@@ -146,6 +146,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 
 ## Documentación
 
+- [Documentación del proyecto](docs/proyecto): documento general, manual de usuario y diagramas
 - [Especificación](docs/ESPECIFICACION.md), [contrato de la API](docs/openapi.yaml) y [contratos internos](docs/CONTRATOS.md)
 - [Diagrama entidad/relación](docs/diagrama-er.md) y [scripts T-SQL](backend/src/main/resources/db/migration)
 - [Controles de seguridad](docs/SEGURIDAD_OWASP.md), [versiones](docs/VERSIONES.md) y [normas de desarrollo](docs/NORMAS_DESARROLLO.md)
