@@ -135,7 +135,7 @@ function RowList<T>({ label, rows, rowKey, tone, summary }: ResponsiveTableProps
               bgcolor: rowTone && (rowTone === 'overdue' ? color.red50 : color.sky100),
               boxShadow: rowTone === 'current' ? `inset 0 1px ${color.indigo700}, inset 0 -1px ${color.indigo700}` : undefined,
               '&:last-of-type': { borderBottom: 0 },
-              '& a': { display: 'inline-block', py: 0.25 },
+              '& a:not(.MuiButton-root)': { display: 'inline-block', py: 0.25 },
             }}
           >
             {summary(row)}
