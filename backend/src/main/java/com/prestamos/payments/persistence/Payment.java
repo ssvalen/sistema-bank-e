@@ -2,6 +2,8 @@ package com.prestamos.payments.persistence;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -25,6 +27,9 @@ public class Payment {
 
     private long loanId;
 
+    @Enumerated(EnumType.STRING)
+    private PaymentKind kind;
+
     private BigDecimal amount;
 
     private long receivedBy;
@@ -47,9 +52,10 @@ public class Payment {
 
     protected Payment() {}
 
-    public Payment(long loanId, BigDecimal amount, long receivedBy, Instant paidAt, String idempotencyKey,
-            String requestHash, BigDecimal principalBalanceAfter) {
+    public Payment(long loanId, PaymentKind kind, BigDecimal amount, long receivedBy, Instant paidAt,
+            String idempotencyKey, String requestHash, BigDecimal principalBalanceAfter) {
         this.loanId = loanId;
+        this.kind = kind;
         this.amount = amount;
         this.receivedBy = receivedBy;
         this.paidAt = paidAt;
@@ -70,6 +76,10 @@ public class Payment {
 
     public long loanId() {
         return loanId;
+    }
+
+    public PaymentKind kind() {
+        return kind;
     }
 
     public BigDecimal amount() {

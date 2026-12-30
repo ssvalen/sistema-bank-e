@@ -106,6 +106,9 @@ public class SecurityConfig {
         allow(requests, GET, "/loans/{id}/payments", OFFICER, CASHIER, SUPERVISOR);
         allow(requests, POST, "/loans/{id}/payments", CASHIER);
         allow(requests, POST, "/loans/{id}/payments/preview", CASHIER);
+        allow(requests, POST, "/loans/{id}/payments/{paymentId}/reversal", SUPERVISOR);
+        allow(requests, GET, "/loans/{id}/settlement", CASHIER);
+        allow(requests, POST, "/loans/{id}/settlement", CASHIER);
 
         requests.anyRequest().denyAll();
     }
