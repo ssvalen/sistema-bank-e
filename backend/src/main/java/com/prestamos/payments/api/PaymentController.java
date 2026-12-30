@@ -4,11 +4,9 @@ import com.prestamos.payments.application.PaymentPreview;
 import com.prestamos.payments.application.PaymentQueries;
 import com.prestamos.payments.application.PaymentService;
 import com.prestamos.payments.application.PaymentView;
-import com.prestamos.shared.error.ApiException;
+import com.prestamos.shared.web.IdempotencyKey;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.UUID;
-import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,15 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Atiende la consulta, la previsualización y el registro de pagos, que exige una clave de idempotencia */
+/** Atiende la consulta, la previsualización, el registro y el reverso de pagos */
 @RestController
 @RequestMapping("/api/v1/loans/{id}/payments")
 class PaymentController {
-
-    private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
-    // UUID.fromString admite grupos incompletos.
-    private static final Pattern UUID_FORMAT =
-            Pattern.compile("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
 
     private final PaymentService payments;
     private final PaymentQueries queries;
@@ -44,16 +37,20 @@ class PaymentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    PaymentView register(@PathVariable long id, @RequestHeader(IDEMPOTENCY_KEY) String key,
+    PaymentView register(@PathVariable long id, @RequestHeader(IdempotencyKey.HEADER) String key,
             @Valid @RequestBody PaymentInput input) {
-        if (!UUID_FORMAT.matcher(key).matches()) {
-            throw ApiException.invalidField(IDEMPOTENCY_KEY, "Debe ser un UUID");
-        }
-        return payments.register(id, input.amount(), UUID.fromString(key));
+        return payments.register(id, input.amount(), IdempotencyKey.parse(key));
     }
 
     @PostMapping("/preview")
     PaymentPreview preview(@PathVariable long id, @Valid @RequestBody PaymentInput input) {
         return queries.preview(id, input.amount());
+    }
+
+    @PostMapping("/{paymentId}/reversal")
+    @ResponseStatus(HttpStatus.CREATED)
+    PaymentView reverse(@PathVariable long id, @PathVariable long paymentId,
+            @RequestHeader(IdempotencyKey.HEADER) String key, @Valid @RequestBody ReversalInput input) {
+        return payments.reverse(id, paymentId, input.reason(), IdempotencyKey.parse(key));
     }
 }

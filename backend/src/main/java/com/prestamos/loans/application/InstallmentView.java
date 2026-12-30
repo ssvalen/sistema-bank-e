@@ -9,13 +9,13 @@ import java.time.LocalDate;
 
 /** Cuota del cronograma con sus importes ya calculados para la interfaz */
 public record InstallmentView(int number, LocalDate dueDate, BigDecimal principalDue, BigDecimal interestDue,
-                              BigDecimal principalPaid, BigDecimal interestPaid, BigDecimal totalDue,
-                              BigDecimal pendingAmount, InstallmentStatus status) {
+                              BigDecimal principalPaid, BigDecimal interestPaid, BigDecimal interestWaived,
+                              BigDecimal totalDue, BigDecimal pendingAmount, InstallmentStatus status) {
 
     static InstallmentView of(Installment installment) {
         InstallmentState state = installment.state();
         return new InstallmentView(state.number(), state.dueDate(), state.principalDue(), state.interestDue(),
-                state.principalPaid(), state.interestPaid(), installment.totalDue(),
+                state.principalPaid(), state.interestPaid(), state.interestWaived(), installment.totalDue(),
                 PendingInstallment.from(state).total(), installment.status());
     }
 }

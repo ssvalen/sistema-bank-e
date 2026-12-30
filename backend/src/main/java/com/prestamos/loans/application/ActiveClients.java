@@ -25,6 +25,10 @@ class ActiveClients {
         }
     }
 
+    void lockOwnerOf(long applicationId) {
+        clients.lockActive(applications.clientIdOf(applicationId));
+    }
+
     long requireOwner(Loan loan) {
         long clientId = applications.clientIdOf(loan.applicationId());
         require(clientId);

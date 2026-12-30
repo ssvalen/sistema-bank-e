@@ -6,49 +6,73 @@ import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.user.CurrentUser;
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.function.LongFunction;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-/** Recibe el cobro del cajero y deja constancia de su resultado cuando la transacción ya terminó */
+/** Recibe cobros, abonos, liquidaciones y reversos y deja constancia de su resultado al terminar la transacción */
 @Service
 public class PaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
-    private static final String UNIQUE_KEY = "uq_payment_idempotency_key";
+    // Las restricciones únicas de la clave en payment y payment_reversal.
+    private static final String UNIQUE_KEY_SUFFIX = "_idempotency_key";
 
     private final PaymentRecorder recorder;
+    private final ReversalRecorder reversals;
     private final CurrentUser currentUser;
 
-    PaymentService(PaymentRecorder recorder, CurrentUser currentUser) {
+    PaymentService(PaymentRecorder recorder, ReversalRecorder reversals, CurrentUser currentUser) {
         this.recorder = recorder;
+        this.reversals = reversals;
         this.currentUser = currentUser;
     }
 
-    // Sin transacción: el resultado se registra en el log cuando ya está confirmado o revertido.
     public PaymentView register(long loanId, BigDecimal amount, UUID idempotencyKey) {
-        long cashierId = currentUser.id();
+        return run("Pago", "loan=" + loanId, userId -> recorder.record(
+                loanId, amount.setScale(Amounts.SCALE), idempotencyKey.toString(), userId));
+    }
+
+    public PaymentView prepay(long loanId, BigDecimal amount, UUID idempotencyKey) {
+        return run("Abono", "loan=" + loanId, userId -> recorder.prepay(
+                loanId, amount.setScale(Amounts.SCALE), idempotencyKey.toString(), userId));
+    }
+
+    public PaymentView settle(long loanId, BigDecimal confirmed, UUID idempotencyKey) {
+        return run("Liquidación", "loan=" + loanId, userId -> recorder.settle(
+                loanId, confirmed.setScale(Amounts.SCALE), idempotencyKey.toString(), userId));
+    }
+
+    public PaymentView reverse(long loanId, long paymentId, String reason, UUID idempotencyKey) {
+        return run("Reverso", "loan=" + loanId + " target=" + paymentId, userId -> reversals.reverse(
+                loanId, paymentId, reason, idempotencyKey.toString(), userId));
+    }
+
+    // Sin transacción: el resultado se registra en el log cuando ya está confirmado o revertido.
+    private PaymentView run(String event, String resource, LongFunction<PaymentOutcome> operation) {
+        long userId = currentUser.id();
         try {
-            PaymentRecorder.Result result = record(loanId, amount, idempotencyKey, cashierId);
-            log.info("Pago: result={} user={} loan={} payment={}", result.replayed() ? "REPLAYED" : "REGISTERED",
-                    cashierId, loanId, result.payment().id());
-            return result.payment();
+            PaymentOutcome outcome = translatingRepeatedKey(operation, userId);
+            log.info("{}: result={} user={} {} payment={}", event, outcome.replayed() ? "REPLAYED" : "REGISTERED",
+                    userId, resource, outcome.payment().id());
+            return outcome.payment();
         } catch (RuntimeException ex) {
-            log.warn("Pago rechazado: result={} user={} loan={}",
-                    ex instanceof ApiException api ? api.code() : "ERROR", cashierId, loanId);
+            log.warn("{}: result={} user={} {}", event,
+                    ex instanceof ApiException api ? api.code() : "ERROR", userId, resource);
             throw ex;
         }
     }
 
-    private PaymentRecorder.Result record(long loanId, BigDecimal amount, UUID idempotencyKey, long cashierId) {
+    private static PaymentOutcome translatingRepeatedKey(LongFunction<PaymentOutcome> operation, long userId) {
         try {
-            return recorder.record(loanId, amount.setScale(Amounts.SCALE), idempotencyKey.toString(), cashierId);
+            return operation.apply(userId);
         } catch (DataIntegrityViolationException ex) {
-            // El bloqueo del préstamo no evita que otro préstamo use la misma clave a la vez.
-            if (ex.getCause() instanceof ConstraintViolationException cause
-                    && UNIQUE_KEY.equalsIgnoreCase(cause.getConstraintName())) {
+            // Respaldo del bloqueo de la clave, que ya impide usarla dos veces a la vez.
+            if (ex.getCause() instanceof ConstraintViolationException cause && cause.getConstraintName() != null
+                    && cause.getConstraintName().endsWith(UNIQUE_KEY_SUFFIX)) {
                 throw new ApiException(ErrorCode.IDEMPOTENCY_KEY_REUSED);
             }
             throw ex;

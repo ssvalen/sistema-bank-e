@@ -1,98 +1,57 @@
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import Stack from '@mui/material/Stack';
+import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-import { useEffect, useRef, useState } from 'react';
-import { Facts } from '../shared/Facts';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { useState } from 'react';
+import type { LoanDetail } from '../api/types';
+import { InstallmentCalendar } from '../loans/InstallmentCalendar';
+import { AmountList } from '../shared/AmountList';
 import { formatMoney } from '../shared/format';
 import { AllocationTable } from './AllocationTable';
-import type { PaymentAttempt } from './attemptStore';
+import { BalanceChange } from './BalanceChange';
+import { ConfirmStep, type ConfirmStepControls } from './ConfirmStep';
+import { coveredInstallments } from './paymentText';
 import { RecentPaymentCheck } from './RecentPaymentCheck';
 import { useRecentPayments } from './useRecentPayments';
 
-interface ConfirmPaymentStepProps {
-  attempt: PaymentAttempt;
-  titleId: string;
-  clientName?: string;
-  message: string | null;
-  pending: boolean;
-  onConfirm: () => void;
-  onChangeAmount: () => void;
-  onClose: () => void;
-}
-
-export function ConfirmPaymentStep({
-  attempt,
-  titleId,
-  clientName,
-  message,
-  pending,
-  onConfirm,
-  onChangeAmount,
-  onClose,
-}: ConfirmPaymentStepProps) {
-  const title = useRef<HTMLHeadingElement>(null);
-  const recent = useRecentPayments(attempt.loanId, attempt.amount);
+/** Último paso antes de cobrar: saldo, distribución y avisos. */
+export function ConfirmPaymentStep({ loan, ...controls }: ConfirmStepControls & { loan: LoanDetail }) {
+  const { loanId, amount, preview } = controls.attempt;
+  const recent = useRecentPayments(loanId, amount);
   const [accepted, setAccepted] = useState(false);
-  const { loanId, amount, preview, unresolved } = attempt;
-  const needsAcceptance = !unresolved && !recent.unavailable && recent.matches.length > 0;
-
-  useEffect(() => title.current?.focus(), []);
+  const narrow = useMediaQuery(useTheme().breakpoints.down('md'));
+  const covered = coveredInstallments(controls.attempt);
 
   return (
-    <>
-      <DialogTitle id={titleId} ref={title} tabIndex={-1} sx={{ outline: 'none' }}>
-        Confirmar pago de {formatMoney(amount)}
-      </DialogTitle>
-      <DialogContent>
-        <Stack spacing={2.5}>
-          <Typography>
-            {clientName ? `${clientName}, préstamo ${loanId}.` : `Préstamo ${loanId}.`} Un pago confirmado no se puede
-            corregir ni anular.
+    <ConfirmStep
+      {...controls}
+      title={`Confirmar pago de ${formatMoney(amount)}`}
+      backLabel="Cambiar monto"
+      confirmLabel="Confirmar pago"
+      check={<RecentPaymentCheck recent={recent} accepted={accepted} onAccept={setAccepted} />}
+      checking={recent.checking}
+      blocked={!recent.unavailable && recent.matches.length > 0 && !accepted}
+    >
+      {preview && (
+        <>
+          <BalanceChange before={covered && loan.principalBalance} after={preview.principalBalanceAfter} />
+          <div>
+            <AllocationTable allocations={preview.allocations} totals={preview.allocationTotals} />
+            <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+              Primero la cuota más antigua; en cada una, el interés y luego el capital.
+            </Typography>
+          </div>
+        </>
+      )}
+      <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
+      <Typography>Revise antes de confirmar: solo un supervisor puede revertir un pago.</Typography>
+      {narrow && covered && (
+        <div>
+          <Typography component="h3" variant="h3" sx={{ mb: 1 }}>
+            Cuotas que cubre este pago
           </Typography>
-          {preview && (
-            <>
-              <AllocationTable allocations={preview.allocations} />
-              <Facts
-                items={[
-                  { label: 'Efectivo por recibir', value: formatMoney(amount) },
-                  { label: 'Saldo después del pago', value: formatMoney(preview.principalBalanceAfter) },
-                ]}
-              />
-            </>
-          )}
-          {!unresolved && <RecentPaymentCheck recent={recent} accepted={accepted} onAccept={setAccepted} />}
-          {!pending && message && <Alert severity={unresolved ? 'warning' : 'error'}>{message}</Alert>}
-          {!pending && unresolved && (
-            <Alert severity="info">
-              No se sabe si el pago quedó registrado. Reintentar es seguro: si ya se registró, recibirá el mismo recibo y
-              no se cobrará dos veces.
-            </Alert>
-          )}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        {unresolved ? (
-          <Button onClick={onClose} disabled={pending}>
-            Cerrar
-          </Button>
-        ) : (
-          <Button onClick={onChangeAmount} disabled={pending}>
-            Cambiar monto
-          </Button>
-        )}
-        <Button
-          variant="contained"
-          onClick={onConfirm}
-          loading={pending || (!unresolved && recent.checking)}
-          disabled={needsAcceptance && !accepted}
-        >
-          {!pending && (unresolved || message) ? 'Reintentar pago' : 'Confirmar pago'}
-        </Button>
-      </DialogActions>
-    </>
+          <InstallmentCalendar loan={loan} allocations={covered} />
+        </div>
+      )}
+    </ConfirmStep>
   );
 }

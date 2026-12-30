@@ -1,6 +1,7 @@
 package com.prestamos.loans.application;
 
 import com.prestamos.applications.ClientApplications;
+import com.prestamos.loans.ApprovedLoan;
 import com.prestamos.loans.ClientLoans;
 import com.prestamos.loans.persistence.LoanReference;
 import com.prestamos.loans.persistence.LoanRepository;
@@ -39,9 +40,10 @@ class ClientLoansService implements ClientLoans {
     }
 
     @Override
-    public Map<Long, Long> findLoanIds(Collection<Long> applicationIds) {
+    public Map<Long, ApprovedLoan> findApprovedLoans(Collection<Long> applicationIds) {
         return IdBatches.of(applicationIds)
                 .flatMap(batch -> loans.findReferences(batch).stream())
-                .collect(Collectors.toMap(LoanReference::applicationId, LoanReference::loanId));
+                .collect(Collectors.toMap(LoanReference::applicationId,
+                        loan -> new ApprovedLoan(loan.loanId(), loan.principal(), loan.termMonths())));
     }
 }

@@ -7,6 +7,8 @@ export interface CurrentUser {
   canManage: boolean;
   canPay: boolean;
   canDelete: boolean;
+  /** Asigna solicitudes y administra los modelos de préstamo. */
+  canSupervise: boolean;
 }
 
 export function toCurrentUser({ displayName, roles }: Me): CurrentUser {
@@ -16,6 +18,7 @@ export function toCurrentUser({ displayName, roles }: Me): CurrentUser {
     canManage: roles.includes('OFFICER') || roles.includes('SUPERVISOR'),
     canPay: roles.includes('CASHIER'),
     canDelete: roles.includes('SUPERVISOR'),
+    canSupervise: roles.includes('SUPERVISOR'),
   };
 }
 

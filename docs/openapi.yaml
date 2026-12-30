@@ -71,6 +71,75 @@ paths:
       responses:
         "201": {description: Creada, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
         default: {$ref: "#/components/responses/Error"}
+  /catalog/products:
+    get:
+      summary: Todos los modelos (SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/CatalogProduct"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Crear modelo (SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ProductInput"}}}}
+      responses:
+        "201": {description: Creado, content: {application/json: {schema: {$ref: "#/components/schemas/CatalogProduct"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /catalog/products/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    put:
+      summary: Editar, activar o desactivar modelo (SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ProductUpdate"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/CatalogProduct"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /staff/assignable:
+    get:
+      summary: Personas que pueden recibir solicitudes (SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StaffMember"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/inbox:
+    get:
+      summary: Buzón de solicitudes en proceso (OFFICER, SUPERVISOR)
+      parameters:
+        - {name: assignment, in: query, schema: {type: string, enum: [ALL, UNASSIGNED, ASSIGNED, MINE], default: ALL}}
+        - {name: productId, in: query, schema: {type: integer, format: int64}}
+        - {name: sort, in: query, schema: {type: string, enum: [CREATED, ID, CLIENT, PRODUCT, AMOUNT, ASSIGNEE], default: CREATED}}
+        - {name: direction, in: query, schema: {type: string, enum: [ASC, DESC], default: ASC}}
+        - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/InboxPage"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Ver solicitud (OFFICER, SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/assignments:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Historial de asignaciones (OFFICER, SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Assignment"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/take:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Tomar solicitud (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/VersionInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/reassign:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Asignar o reasignar solicitud (SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Reassignment"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
   /applications/{id}/approve:
     parameters: [{$ref: "#/components/parameters/Id"}]
     post:
@@ -124,6 +193,102 @@ paths:
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentPreview"}}}}
         default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/payments/{paymentId}/reversal:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+      - {name: paymentId, in: path, required: true, schema: {type: integer, format: int64}}
+    post:
+      summary: Revertir el último pago (SUPERVISOR)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ReversalInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/settlement:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Importe para liquidar hoy (CASHIER)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/SettlementQuote"}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Liquidar el préstamo (CASHIER)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/prepayments/preview:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Previsualizar abono a capital (CASHIER)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PrepaymentPreview"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/prepayments:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Registrar abono a capital (CASHIER)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/applicant:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Datos declarados en el portal (OFFICER, SUPERVISOR)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Applicant"}}}}
+        "204": {description: La solicitud la registró el personal y no tiene datos declarados}
+        default: {$ref: "#/components/responses/Error"}
+  /applications/{id}/verify:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Verificar identidad y vincular al cliente (OFFICER, SUPERVISOR)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Verification"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Application"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /public/info:
+    get:
+      summary: Entidad, contacto y disponibilidad del portal (público)
+      security: []
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PortalInfo"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /public/products:
+    get:
+      summary: Modelos activos (público)
+      security: []
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Product"}}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /public/applications:
+    post:
+      summary: Enviar solicitud (público)
+      description: |
+        Repetir la clave con los mismos datos entrega un código nuevo y anula el anterior. Con otros datos: 409 IDEMPOTENCY_KEY_REUSED.
+        Solo para una clave nueva: 503 PORTAL_FULL o 422 PRODUCT_INACTIVE.
+      security: []
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PublicApplicationInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/TrackingCode"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /public/applications/status:
+    post:
+      summary: Consultar estado (público)
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/TrackingCode"}}}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PublicStatus"}}}}
+        default: {$ref: "#/components/responses/Error"}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -162,6 +327,76 @@ components:
         maxAmount: {$ref: "#/components/schemas/Money"}
         minTerm: {type: integer}
         maxTerm: {type: integer}
+    ProductInput:
+      type: object
+      required: [name, annualRate, minAmount, maxAmount, minTerm, maxTerm]
+      properties:
+        name: {type: string, maxLength: 100}
+        annualRate: {type: number, description: Fracción anual, por ejemplo 0.12}
+        minAmount: {$ref: "#/components/schemas/Money"}
+        maxAmount: {$ref: "#/components/schemas/Money"}
+        minTerm: {type: integer, minimum: 1, maximum: 360}
+        maxTerm: {type: integer, minimum: 1, maximum: 360}
+    ProductUpdate:
+      allOf:
+        - {$ref: "#/components/schemas/ProductInput"}
+        - {type: object, required: [active, version], properties: {active: {type: boolean}, version: {type: integer}}}
+    CatalogProduct:
+      allOf:
+        - {$ref: "#/components/schemas/ProductUpdate"}
+        - {type: object, required: [id], properties: {id: {type: integer, format: int64}}}
+    StaffMember:
+      type: object
+      required: [id, displayName]
+      properties:
+        id: {type: integer, format: int64}
+        displayName: {type: string}
+    VersionInput: {type: object, required: [version], properties: {version: {type: integer}}}
+    Reassignment:
+      type: object
+      required: [assigneeId, reason, version]
+      properties:
+        assigneeId: {type: integer, format: int64}
+        reason: {type: string, minLength: 1, maxLength: 500}
+        version: {type: integer}
+    Assignment:
+      type: object
+      required: [assignedTo, assignedBy, assignedAt]
+      properties:
+        assignedFrom: {type: string, description: Ausente si no tenía responsable}
+        assignedTo: {type: string}
+        assignedBy: {type: string}
+        assignedAt: {type: string, format: date-time}
+        reason: {type: string, description: Ausente si la tomó la propia persona}
+    InboxItem:
+      allOf:
+        - {$ref: "#/components/schemas/Application"}
+        - {type: object, required: [clientName], properties: {clientName: {type: string}}}
+    InboxPage:
+      type: object
+      required: [items, page, size, total, counts, products]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/InboxItem"}}
+        page: {type: integer}
+        size: {type: integer}
+        total: {type: integer, format: int64}
+        counts:
+          type: object
+          required: [all, unassigned, assigned, mine]
+          properties:
+            all: {type: integer, format: int64}
+            unassigned: {type: integer, format: int64}
+            assigned: {type: integer, format: int64}
+            mine: {type: integer, format: int64}
+        products:
+          type: array
+          description: Modelos con solicitudes visibles en el buzón, también los desactivados
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: {type: integer, format: int64}
+              name: {type: string}
     ClientInput:
       type: object
       required: [documentType, documentNumber, firstName, lastName, birthDate, address, email, phone]
@@ -213,10 +448,19 @@ components:
       allOf:
         - {$ref: "#/components/schemas/ApplicationInput"}
         - type: object
-          required: [id, clientId, status, version, createdAt]
+          required: [id, verified, status, version, createdAt, productName, annualRate, minAmount, minTerm, maxTerm, assignedToMe]
           properties:
+            productName: {type: string}
+            annualRate: {type: number, description: Tasa con la que se registró}
+            minAmount: {$ref: "#/components/schemas/Money"}
+            minTerm: {type: integer}
+            maxTerm: {type: integer}
+            assignedTo: {type: string, description: Ausente si no tiene responsable}
+            assignedAt: {type: string, format: date-time}
+            assignedToMe: {type: boolean}
+            verified: {type: boolean, description: Falso si vino del portal y aún no tiene cliente}
             id: {type: integer, format: int64}
-            clientId: {type: integer, format: int64}
+            clientId: {type: integer, format: int64, description: Ausente si no está verificada}
             status: {$ref: "#/components/schemas/ApplicationStatus"}
             version: {type: integer}
             createdAt: {type: string, format: date-time}
@@ -224,6 +468,8 @@ components:
             decidedBy: {type: string}
             decidedAt: {type: string, format: date-time}
             loanId: {type: integer, format: int64}
+            approvedAmount: {type: number, description: Solo si está aprobada}
+            approvedTerm: {type: integer, description: Solo si está aprobada}
     Approval:
       type: object
       required: [approvedAmount, approvedTerm, version]
@@ -240,7 +486,7 @@ components:
         version: {type: integer}
     Installment:
       type: object
-      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, totalDue, pendingAmount, status]
+      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, interestWaived, totalDue, pendingAmount, status]
       properties:
         number: {type: integer}
         dueDate: {type: string, format: date}
@@ -248,16 +494,18 @@ components:
         interestDue: {$ref: "#/components/schemas/Money"}
         principalPaid: {$ref: "#/components/schemas/Money"}
         interestPaid: {$ref: "#/components/schemas/Money"}
+        interestWaived: {type: number, description: Interés condonado al liquidar}
         totalDue: {type: number, description: Capital e interés programados}
         pendingAmount: {type: number, description: Capital e interés no pagados}
         status: {type: string, enum: [PENDING, PARTIAL, PAID]}
     LoanSummary:
       type: object
-      required: [id, clientId, principal, annualRate, termMonths, installmentAmount, disbursementDate, status, principalBalance, overdueAmount, dueToday, totalScheduledPending, maxPayable]
+      required: [id, clientId, principal, principalPrepaid, annualRate, termMonths, installmentAmount, disbursementDate, status, principalBalance, overdueAmount, dueToday, totalScheduledPending, maxPayable]
       properties:
         id: {type: integer, format: int64}
         clientId: {type: integer, format: int64}
         principal: {$ref: "#/components/schemas/Money"}
+        principalPrepaid: {type: number, description: Capital abonado sin revertir. 0.00 si no hay abonos}
         annualRate: {type: number}
         termMonths: {type: integer}
         installmentAmount: {$ref: "#/components/schemas/Money"}
@@ -273,7 +521,28 @@ components:
     LoanDetail:
       allOf:
         - {$ref: "#/components/schemas/LoanSummary"}
-        - {type: object, required: [schedule], properties: {schedule: {type: array, items: {$ref: "#/components/schemas/Installment"}}}}
+        - type: object
+          required: [schedule, scheduleTotals]
+          properties:
+            schedule: {type: array, items: {$ref: "#/components/schemas/Installment"}}
+            scheduleTotals: {$ref: "#/components/schemas/ScheduleTotals"}
+    ScheduleTotals:
+      type: object
+      required: [principalDue, interestDue, totalDue, principalPaid, interestPaid, interestWaived, pendingAmount]
+      properties:
+        principalDue: {$ref: "#/components/schemas/Money"}
+        interestDue: {$ref: "#/components/schemas/Money"}
+        totalDue: {$ref: "#/components/schemas/Money"}
+        principalPaid: {$ref: "#/components/schemas/Money"}
+        interestPaid: {$ref: "#/components/schemas/Money"}
+        interestWaived: {$ref: "#/components/schemas/Money"}
+        pendingAmount: {$ref: "#/components/schemas/Money"}
+    AllocationTotals:
+      type: object
+      required: [interest, principal]
+      properties:
+        interest: {$ref: "#/components/schemas/Money"}
+        principal: {$ref: "#/components/schemas/Money"}
     PaymentInput:
       type: object
       required: [amount]
@@ -286,22 +555,111 @@ components:
         installmentNumber: {type: integer}
         interest: {$ref: "#/components/schemas/Money"}
         principal: {$ref: "#/components/schemas/Money"}
+    PrepaymentPreview:
+      type: object
+      required: [amount, before, after, interestSaved]
+      properties:
+        amount: {$ref: "#/components/schemas/Money"}
+        before: {$ref: "#/components/schemas/ScheduleSituation"}
+        after: {$ref: "#/components/schemas/ScheduleSituation"}
+        interestSaved: {$ref: "#/components/schemas/Money"}
+    ScheduleSituation: {type: object, required: [principalBalance, remainingInstallments, lastDueDate, pendingInterest], properties: {principalBalance: {$ref: "#/components/schemas/Money"}, remainingInstallments: {type: integer}, lastDueDate: {type: string, format: date}, pendingInterest: {$ref: "#/components/schemas/Money"}}}
+    PublicApplicationInput:
+      allOf:
+        - {$ref: "#/components/schemas/ClientInput"}
+        - type: object
+          required: [productId, requestedAmount, requestedTerm, purpose, monthlyIncome, occupation]
+          properties:
+            productId: {type: integer, format: int64}
+            requestedAmount: {$ref: "#/components/schemas/Money"}
+            requestedTerm: {type: integer}
+            purpose: {type: string, maxLength: 250}
+            monthlyIncome: {$ref: "#/components/schemas/Money"}
+            occupation: {type: string, maxLength: 100}
+    PortalInfo:
+      type: object
+      required: [entityName, acceptingApplications]
+      properties:
+        entityName: {type: string}
+        contactPhone: {type: string}
+        contactEmail: {type: string}
+        acceptingApplications: {type: boolean}
+    TrackingCode:
+      type: object
+      required: [trackingCode]
+      properties:
+        trackingCode:
+          type: string
+          maxLength: 100
+          description: |
+            26 caracteres de la base 32 de Crockford, sin I, L, O ni U, en grupos de cuatro separados por guion.
+            Al consultar se admiten espacios, guiones y minúsculas.
+          example: 7K3M-9QWX-2ABC-D4EF-5GHJ-6NPR-8T
+    PublicStatus:
+      type: object
+      required: [status]
+      properties: {status: {type: string, enum: [RECEIVED, IN_REVIEW, APPROVED, REJECTED]}}
+    Applicant:
+      allOf:
+        - {$ref: "#/components/schemas/ClientInput"}
+        - type: object
+          required: [verified]
+          properties:
+            verified: {type: boolean}
+            verifiedBy: {type: string}
+            verifiedAt: {type: string, format: date-time}
+            matchingClientId: {type: integer, format: int64, description: Cliente activo con el mismo documento; solo es una sugerencia}
+    Verification:
+      type: object
+      required: [clientId, version]
+      properties:
+        clientId: {type: integer, format: int64}
+        version: {type: integer}
+    ReversalInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 1, maxLength: 500}
+    Reversal:
+      type: object
+      description: Ausente si el pago no se revirtió
+      required: [id, reversedAt, reversedBy, reason, principalBalanceAfter]
+      properties:
+        id: {type: integer, format: int64}
+        reversedAt: {type: string, format: date-time}
+        reversedBy: {type: string}
+        reason: {type: string}
+        principalBalanceAfter: {$ref: "#/components/schemas/Money"}
+    SettlementQuote:
+      type: object
+      required: [amount, date, allocations, allocationTotals, interestWaived]
+      properties:
+        amount: {$ref: "#/components/schemas/Money"}
+        date: {type: string, format: date}
+        allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        allocationTotals: {$ref: "#/components/schemas/AllocationTotals"}
+        interestWaived: {$ref: "#/components/schemas/Money"}
     PaymentPreview:
       type: object
-      required: [amount, maxPayable, allocations, principalBalanceAfter]
+      required: [amount, maxPayable, allocations, allocationTotals, principalBalanceAfter]
       properties:
         amount: {$ref: "#/components/schemas/Money"}
         maxPayable: {$ref: "#/components/schemas/Money"}
         allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        allocationTotals: {$ref: "#/components/schemas/AllocationTotals"}
         principalBalanceAfter: {$ref: "#/components/schemas/Money"}
     Payment:
       type: object
-      required: [id, loanId, amount, paidAt, receivedBy, allocations, principalBalanceAfter]
+      required: [id, loanId, kind, amount, paidAt, receivedBy, allocations, allocationTotals, principalBalanceAfter]
       properties:
         id: {type: integer, format: int64, description: Es también el número de recibo}
         loanId: {type: integer, format: int64}
+        kind: {type: string, enum: [REGULAR, SETTLEMENT, PRINCIPAL]}
+        interestWaived: {type: number, description: Solo en una liquidación}
+        reversal: {$ref: "#/components/schemas/Reversal"}
         amount: {$ref: "#/components/schemas/Money"}
         paidAt: {type: string, format: date-time}
         receivedBy: {type: string}
         allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        allocationTotals: {$ref: "#/components/schemas/AllocationTotals"}
         principalBalanceAfter: {$ref: "#/components/schemas/Money"}

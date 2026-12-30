@@ -1,11 +1,10 @@
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 import EditOutlined from '@mui/icons-material/EditOutlined';
+import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
@@ -14,12 +13,16 @@ import { queries } from '../api/queries';
 import type { Client } from '../api/types';
 import { useCurrentUser } from '../auth/user';
 import { NotFoundPage } from '../layout/MessagePages';
-import { BackLink } from '../shared/BackLink';
 import { LoadError, Loading } from '../shared/Feedback';
 import { DOCUMENT_LABEL } from '../shared/labels';
 import { PageHeader } from '../shared/PageHeader';
+import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
+import { StatusChip } from '../shared/StatusChip';
+import { Trail } from '../shared/Trail';
 import { DeleteClientDialog } from './DeleteClientDialog';
+
+const PARENTS = [{ label: 'Clientes', to: '/clientes' }];
 
 export function ClientLayout() {
   const id = useRouteId();
@@ -31,13 +34,25 @@ function ClientFile({ id }: { id: number }) {
 
   if (hasCode(error, 'NOT_FOUND')) return <NotFoundPage />;
   if (client) return <ClientContent client={client} />;
-  if (error) return <LoadError error={error} onRetry={() => void refetch()} />;
-  return <Loading label="Cargando cliente" rows={6} />;
+  return (
+    <>
+      <Trail parents={PARENTS} current="Cliente" />
+      {error ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : (
+        <Panel>
+          <Loading label="Cargando cliente" rows={6} />
+        </Panel>
+      )}
+    </>
+  );
 }
 
+/** Encabezado, acciones y pestañas de la ficha de un cliente. */
 function ClientContent({ client }: { client: Client }) {
   const { canManage, canDelete } = useCurrentUser();
   const { pathname } = useLocation();
+  const { data: loans } = useQuery(queries.clientLoans(client.id));
   const [deleting, setDeleting] = useState(false);
 
   const base = `/clientes/${client.id}`;
@@ -49,11 +64,11 @@ function ClientContent({ client }: { client: Client }) {
   const current = tabs.find((tab) => tab.path === pathname.replace(/\/$/, ''));
 
   return (
-    <Stack spacing={2.5}>
-      <BackLink to="/clientes">Clientes</BackLink>
+    <>
       <PageHeader
         title={`${client.firstName} ${client.lastName}`}
         documentTitle="Ficha de cliente"
+        parents={PARENTS}
         actions={
           (canManage || canDelete) && (
             <>
@@ -76,9 +91,12 @@ function ClientContent({ client }: { client: Client }) {
           )
         }
       >
-        <Typography color="textSecondary">
+        <b>
           {DOCUMENT_LABEL[client.documentType]} {client.documentNumber}
-        </Typography>
+        </b>
+        {loans?.some((loan) => loan.paymentCondition === 'OVERDUE') && (
+          <StatusChip tone="overdue" icon={WarningAmberOutlined} label="Con préstamo en atraso" />
+        )}
       </PageHeader>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={current?.path ?? false} aria-label="Secciones del cliente">
@@ -95,10 +113,15 @@ function ClientContent({ client }: { client: Client }) {
           ))}
         </Tabs>
       </Box>
-      <Box role="tabpanel" id="panel-cliente" aria-labelledby={current && `pestana-${current.label}`}>
+      <Box
+        role="tabpanel"
+        id="panel-cliente"
+        aria-labelledby={current && `pestana-${current.label}`}
+        sx={{ minWidth: 0 }}
+      >
         <Outlet context={client} />
       </Box>
       {deleting && <DeleteClientDialog client={client} onClose={() => setDeleting(false)} />}
-    </Stack>
+    </>
   );
 }

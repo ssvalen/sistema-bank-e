@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = ValidBirthDate.Validator.class)
-@interface ValidBirthDate {
+public @interface ValidBirthDate {
 
     String message() default "Debe ser mayor de 18 años";
 

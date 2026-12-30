@@ -1,9 +1,11 @@
 package com.prestamos.clients.application;
 
 import com.prestamos.clients.ClientDirectory;
+import com.prestamos.clients.domain.DocumentType;
 import com.prestamos.clients.persistence.ClientRepository;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,12 @@ class ActiveClientDirectory implements ClientDirectory {
     @Transactional(readOnly = true)
     public boolean isActive(long clientId) {
         return clients.existsByIdAndDeletedAtIsNull(clientId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> findActive(DocumentType documentType, String documentNumber) {
+        return clients.findActiveId(documentType, documentNumber);
     }
 
     @Override

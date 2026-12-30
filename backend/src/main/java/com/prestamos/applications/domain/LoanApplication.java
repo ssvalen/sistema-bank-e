@@ -11,7 +11,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Solicitud de préstamo de un cliente, que admite una sola decisión y guarda quién la tomó y cuándo */
+/** Solicitud de préstamo con las condiciones del modelo y una sola decisión, sin cliente si aún no se verificó */
 @Entity
 @Table(name = "loan_application")
 public class LoanApplication {
@@ -20,9 +20,17 @@ public class LoanApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private long clientId;
+    private Long clientId;
 
     private long productId;
+
+    private BigDecimal annualRate;
+
+    private BigDecimal minAmount;
+
+    private int minTerm;
+
+    private int maxTerm;
 
     private BigDecimal requestedAmount;
 
@@ -39,6 +47,10 @@ public class LoanApplication {
     @Enumerated(EnumType.STRING)
     private ApplicationStatus status;
 
+    private Long assignedTo;
+
+    private Instant assignedAt;
+
     private String decisionNote;
 
     private Long decidedBy;
@@ -54,9 +66,14 @@ public class LoanApplication {
 
     protected LoanApplication() {}
 
-    public LoanApplication(NewApplication data, long createdBy, Instant createdAt) {
+    // Conserva las condiciones del modelo: un cambio posterior no la afecta.
+    public LoanApplication(NewApplication data, LoanProduct product, long createdBy, Instant createdAt) {
         clientId = data.clientId();
-        productId = data.productId();
+        productId = product.id();
+        annualRate = product.annualRate();
+        minAmount = product.minAmount();
+        minTerm = product.minTerm();
+        maxTerm = product.maxTerm();
         requestedAmount = data.requestedAmount();
         requestedTerm = data.requestedTerm();
         purpose = data.purpose();
@@ -68,7 +85,32 @@ public class LoanApplication {
         this.createdAt = createdAt;
     }
 
+    public boolean isAssignedTo(long userId) {
+        return assignedTo != null && assignedTo == userId;
+    }
+
+    public void assign(long userId, Instant at) {
+        requireInProcess();
+        assignedTo = userId;
+        assignedAt = at;
+    }
+
+    public boolean isVerified() {
+        return clientId != null;
+    }
+
+    public void verify(long clientId) {
+        requireInProcess();
+        if (isVerified()) {
+            throw new IllegalStateException("La solicitud ya tiene cliente");
+        }
+        this.clientId = clientId;
+    }
+
     public void approve(String comment, long userId, Instant at) {
+        if (!isVerified()) {
+            throw new IllegalStateException("La solicitud no tiene cliente");
+        }
         decide(ApplicationStatus.APPROVED, comment, userId, at);
     }
 
@@ -77,25 +119,45 @@ public class LoanApplication {
     }
 
     private void decide(ApplicationStatus decision, String note, long userId, Instant at) {
-        if (status != ApplicationStatus.IN_PROCESS) {
-            throw new IllegalStateException("La solicitud ya fue decidida");
-        }
+        requireInProcess();
         status = decision;
         decisionNote = note;
         decidedBy = userId;
         decidedAt = at;
     }
 
+    private void requireInProcess() {
+        if (status != ApplicationStatus.IN_PROCESS) {
+            throw new IllegalStateException("La solicitud ya fue decidida");
+        }
+    }
+
     public long id() {
         return id;
     }
 
-    public long clientId() {
+    public Long clientId() {
         return clientId;
     }
 
     public long productId() {
         return productId;
+    }
+
+    public BigDecimal annualRate() {
+        return annualRate;
+    }
+
+    public BigDecimal minAmount() {
+        return minAmount;
+    }
+
+    public int minTerm() {
+        return minTerm;
+    }
+
+    public int maxTerm() {
+        return maxTerm;
     }
 
     public BigDecimal requestedAmount() {
@@ -124,6 +186,14 @@ public class LoanApplication {
 
     public ApplicationStatus status() {
         return status;
+    }
+
+    public Long assignedTo() {
+        return assignedTo;
+    }
+
+    public Instant assignedAt() {
+        return assignedAt;
     }
 
     public String decisionNote() {
