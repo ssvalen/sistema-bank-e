@@ -44,19 +44,16 @@ class SubmissionRecorder {
     private final ProductRepository products;
     private final StaffDirectory staff;
     private final PortalSettings settings;
-    private final PrivacyNotice notice;
     private final PlatformTransactionManager transactions;
     private final Clock clock;
 
     SubmissionRecorder(ApplicationRepository applications, ApplicantRepository applicants, ProductRepository products,
-            StaffDirectory staff, PortalSettings settings, PrivacyNotice notice,
-            PlatformTransactionManager transactions, Clock clock) {
+            StaffDirectory staff, PortalSettings settings, PlatformTransactionManager transactions, Clock clock) {
         this.applications = applications;
         this.applicants = applicants;
         this.products = products;
         this.staff = staff;
         this.settings = settings;
-        this.notice = notice;
         this.transactions = transactions;
         this.clock = clock;
     }
@@ -108,7 +105,7 @@ class SubmissionRecorder {
     }
 
     // Nunca consulta clientes: ni la respuesta ni su tiempo dependen de que el documento exista.
-    // La clave va primero para poder repetir un envío aunque el portal, el aviso o el modelo hayan cambiado.
+    // La clave va primero para poder repetir un envío aunque el portal o el modelo hayan cambiado.
     // Queda bloqueada hasta el final: un segundo envío simultáneo no debe encontrar el portal lleno por el primero.
     private PortalReceipt save(Submission submission) {
         TrackingCode code = TrackingCode.generate();
@@ -123,9 +120,6 @@ class SubmissionRecorder {
         }
         if (!hasRoom()) {
             throw new ApiException(ErrorCode.PORTAL_FULL);
-        }
-        if (!notice.version().equals(submission.privacyVersion())) {
-            throw new ApiException(ErrorCode.PRIVACY_NOTICE_CHANGED);
         }
         long id = create(submission.application());
         applicants.saveAndFlush(new Applicant(id, code, submission));

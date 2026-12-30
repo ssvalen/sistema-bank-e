@@ -36,9 +36,6 @@ public class Applicant implements ClientData {
     @JdbcTypeCode(SqlTypes.CHAR)
     private String requestHash;
 
-    @Column(updatable = false)
-    private String privacyVersion;
-
     @Enumerated(EnumType.STRING)
     @Column(updatable = false)
     private DocumentType documentType;
@@ -79,7 +76,6 @@ public class Applicant implements ClientData {
         trackingHash = code.hash();
         submissionHash = submission.keyHash();
         requestHash = submission.contentHash();
-        privacyVersion = submission.privacyVersion();
         documentType = declared.documentType();
         documentNumber = declared.documentNumber();
         firstName = declared.firstName();

@@ -6,8 +6,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Envío del portal con su clave, los datos declarados y la versión aceptada del aviso de privacidad */
-public record Submission(UUID key, NewApplication application, ClientData declared, String privacyVersion) {
+/** Envío del portal con su clave y los datos declarados */
+public record Submission(UUID key, NewApplication application, ClientData declared) {
 
     public String keyHash() {
         return Sha256.hex(key.toString());
@@ -19,7 +19,7 @@ public record Submission(UUID key, NewApplication application, ClientData declar
                         declared.lastName(), declared.birthDate(), declared.address(), declared.email(),
                         declared.phone(), declared.nit(), application.productId(),
                         plain(application.requestedAmount()), application.requestedTerm(), application.purpose(),
-                        plain(application.monthlyIncome()), application.occupation(), privacyVersion)
+                        plain(application.monthlyIncome()), application.occupation())
                 .map(Submission::delimited)
                 .collect(Collectors.joining()));
     }

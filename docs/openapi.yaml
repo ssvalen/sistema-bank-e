@@ -256,7 +256,7 @@ paths:
         default: {$ref: "#/components/responses/Error"}
   /public/info:
     get:
-      summary: Entidad, contacto y aviso de privacidad (público)
+      summary: Entidad, contacto y disponibilidad del portal (público)
       security: []
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PortalInfo"}}}}
@@ -273,7 +273,7 @@ paths:
       summary: Enviar solicitud (público)
       description: |
         Repetir la clave con los mismos datos entrega un código nuevo y anula el anterior. Con otros datos: 409 IDEMPOTENCY_KEY_REUSED.
-        Solo para una clave nueva: 503 PORTAL_FULL, 409 PRIVACY_NOTICE_CHANGED o 422 PRODUCT_INACTIVE.
+        Solo para una clave nueva: 503 PORTAL_FULL o 422 PRODUCT_INACTIVE.
       security: []
       parameters:
         - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
@@ -568,7 +568,7 @@ components:
       allOf:
         - {$ref: "#/components/schemas/ClientInput"}
         - type: object
-          required: [productId, requestedAmount, requestedTerm, purpose, monthlyIncome, occupation, privacyVersion]
+          required: [productId, requestedAmount, requestedTerm, purpose, monthlyIncome, occupation]
           properties:
             productId: {type: integer, format: int64}
             requestedAmount: {$ref: "#/components/schemas/Money"}
@@ -576,22 +576,14 @@ components:
             purpose: {type: string, maxLength: 250}
             monthlyIncome: {$ref: "#/components/schemas/Money"}
             occupation: {type: string, maxLength: 100}
-            privacyVersion: {type: string, maxLength: 20, description: Versión del aviso de privacidad aceptada}
     PortalInfo:
       type: object
-      required: [entityName, acceptingApplications, privacyNotice]
+      required: [entityName, acceptingApplications]
       properties:
         entityName: {type: string}
         contactPhone: {type: string}
         contactEmail: {type: string}
         acceptingApplications: {type: boolean}
-        privacyNotice: {$ref: "#/components/schemas/PrivacyNotice"}
-    PrivacyNotice:
-      type: object
-      required: [version, text]
-      properties:
-        version: {type: string, maxLength: 20}
-        text: {type: string, description: Párrafos separados por una línea en blanco}
     TrackingCode:
       type: object
       required: [trackingCode]

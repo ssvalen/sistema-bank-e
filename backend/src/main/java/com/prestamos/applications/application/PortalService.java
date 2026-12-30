@@ -25,21 +25,19 @@ public class PortalService {
     private final ClientDirectory clients;
     private final StaffDirectory staff;
     private final PortalSettings settings;
-    private final PrivacyNotice notice;
 
     PortalService(SubmissionRecorder recorder, ApplicantRepository applicants, ApplicationAccess access,
-            ClientDirectory clients, StaffDirectory staff, PortalSettings settings, PrivacyNotice notice) {
+            ClientDirectory clients, StaffDirectory staff, PortalSettings settings) {
         this.recorder = recorder;
         this.applicants = applicants;
         this.access = access;
         this.clients = clients;
         this.staff = staff;
         this.settings = settings;
-        this.notice = notice;
     }
 
     public PortalInfo info() {
-        return new PortalInfo(settings, recorder.hasRoom(), notice);
+        return new PortalInfo(settings, recorder.hasRoom());
     }
 
     public PortalReceipt submit(Submission submission) {
