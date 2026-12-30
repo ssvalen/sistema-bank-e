@@ -42,6 +42,14 @@ class LoanPaymentsService implements LoanPayments {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public PayableLoan lockWithClient(long loanId) {
+        clients.lockOwnerOf(loans.findApplicationId(loanId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)));
+        return lock(loanId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public void update(long loanId, List<InstallmentState> installments) {
         loans.findById(loanId).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)).update(installments);
     }
