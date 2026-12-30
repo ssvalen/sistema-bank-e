@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Obtiene solicitudes que no son de un cliente dado de baja y las bloquea en el orden acordado */
+/** Obtiene solicitudes que no son de un cliente dado de baja y las bloquea siempre en el mismo orden */
 @Component
 class ApplicationAccess {
 
@@ -36,7 +36,7 @@ class ApplicationAccess {
             clients.lockActive(clientId);
         }
         LoanApplication application = lockApplication(id);
-        // La verificaron mientras se esperaba el bloqueo: falta el del cliente y ya no se puede pedir en orden.
+        // La verificaron mientras se esperaba el bloqueo. Falta bloquear al cliente y ya no se puede hacer en orden.
         if (!Objects.equals(application.clientId(), clientId)) {
             throw new ApiException(ErrorCode.VERSION_CONFLICT);
         }

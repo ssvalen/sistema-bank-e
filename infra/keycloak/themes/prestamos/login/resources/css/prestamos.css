@@ -237,6 +237,6 @@ html.login-pf, html.login-pf body {
   }
 }
 
-/* PatternFly separa las acciones con márgenes negativos: aquí el botón se alinea con los campos. */
+/* PatternFly separa las acciones con márgenes negativos y aquí el botón se alinea con los campos. */
 .pf-v5-c-form__actions { margin: 0; }
 .pf-v5-c-form__actions > * { margin-inline: 0; }

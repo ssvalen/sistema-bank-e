@@ -5,7 +5,7 @@ import { useRequest } from './request';
 import { LABELS, requestRules } from './requestForm';
 import { FieldRow, Step } from './Step';
 
-/** Paso 3: cómo comunicarse con la persona y cuánto gana. */
+/** Tercer paso, con el contacto de la persona y cuánto gana. */
 export function ContactStep({ products }: { products: Product[] }) {
   const { form } = useRequest();
   const { control, getValues } = form;

@@ -13,7 +13,7 @@ import { useRequest } from './request';
 import { findProduct } from './requestForm';
 import { SubmitProblem } from './SubmitProblem';
 
-/** Paso 4: revisar y enviar. Con un envío en duda solo permite repetirlo igual. */
+/** Cuarto paso, para revisar y enviar. Con un envío en duda solo permite repetirlo igual. */
 export function ReviewStep({ products }: { products: Product[] }) {
   const { form, advance, doubtful, sending, submit } = useRequest();
   const values = form.getValues();

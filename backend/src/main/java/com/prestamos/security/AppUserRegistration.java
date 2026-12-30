@@ -14,7 +14,7 @@ class AppUserRegistration {
         this.users = users;
     }
 
-    // Transacción propia: ni un fallo aquí ni una reversión de quien llama afectan al otro.
+    // Usa una transacción propia para que un fallo aquí no afecte a quien llama, ni al revés.
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public long register(String keycloakSub, String displayName, boolean canDecide) {
         users.insertIfAbsent(keycloakSub, displayName, canDecide);

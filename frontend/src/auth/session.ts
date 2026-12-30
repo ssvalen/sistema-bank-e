@@ -110,7 +110,7 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
   }
 
   return {
-    /** StrictMode monta dos veces: todas las llamadas comparten la misma inicialización. */
+    /** StrictMode monta dos veces y todas las llamadas comparten la misma inicialización. */
     start(): Promise<void> {
       started ??= open();
       return started;
@@ -174,7 +174,7 @@ export function createSession(keycloak: KeycloakClient, isReachable: () => Promi
   };
 }
 
-// Keycloak responde 400 cuando la sesión ya no existe; otro fallo puede ser pasajero.
+// Keycloak responde 400 cuando la sesión ya no existe. Otro fallo puede ser pasajero.
 function isRejection(error: unknown): boolean {
   return (error as { response?: Response } | null)?.response?.status === 400;
 }

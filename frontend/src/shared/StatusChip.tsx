@@ -82,7 +82,7 @@ export function ProductStatusChip({ active }: { active: boolean }) {
 
 type LoanStatusProps = { loan: Pick<LoanSummary, 'status' | 'paymentCondition'> };
 
-/** Un préstamo activo se resume por su condición de pago; uno pagado, por su estado. */
+/** Un préstamo activo se resume por su condición de pago y uno pagado, por su estado. */
 export function LoanConditionChip({ loan }: LoanStatusProps) {
   if (loan.status === 'PAID_OFF' || !loan.paymentCondition) {
     return loan.status === 'PAID_OFF' ? (

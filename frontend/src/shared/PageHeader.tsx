@@ -8,14 +8,12 @@ interface PageHeaderProps {
   title: string;
   documentTitle?: string;
   parents?: Crumb[];
-  /** Nombre corto en la ruta; por defecto, el título. */
+  /** Nombre corto en la ruta. Por defecto es el título. */
   crumb?: string;
-  /** Datos que acompañan al título. */
   children?: ReactNode;
   actions?: ReactNode;
 }
 
-/** Título de la página, su ruta y sus acciones. */
 export function PageHeader({
   title,
   documentTitle = title,

@@ -43,7 +43,7 @@ public class IdempotencyLock {
             return;
         }
         if (result != null && result == TIMED_OUT) {
-            // Sin reintento: quien llama ya esperó y puede repetir la petición con la misma clave.
+            // Sin reintento, porque quien llama ya esperó y puede repetir la petición con la misma clave.
             throw new ApiException(ErrorCode.VERSION_CONFLICT);
         }
         if (result != null && result == DEADLOCK_VICTIM) {

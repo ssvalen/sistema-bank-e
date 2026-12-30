@@ -19,7 +19,7 @@ export interface PaymentAttempt {
   paymentId?: number;
   /** Se conserva al reintentar con los mismos datos. */
   key: string;
-  /** Identificador de quien lo envió: solo esa persona puede reintentar. */
+  /** Identificador de quien lo envió. Solo esa persona puede reintentar. */
   sub: string;
   sentAt: number;
   /** Se envió y no se sabe si quedó registrado. */
@@ -85,7 +85,7 @@ export function createAttemptStore() {
     isSaved: () => saved,
     put: (attempt: PaymentAttempt) => update([...others(attempt), attempt]),
     remove: (attempt: PaymentAttempt) => update(others(attempt)),
-    /** La salida es para volver a iniciar sesión: con el intento guardado no hace falta advertir. */
+    /** La salida es para volver a iniciar sesión. Con el intento guardado no hace falta advertir. */
     leaveForLogin() {
       leaving = true;
     },
@@ -108,7 +108,7 @@ function load(): PaymentAttempt[] {
 
 const isId = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
 
-// El contenido pudo alterarse desde el navegador: lo que no tiene el formato exacto se descarta.
+// El contenido pudo alterarse desde el navegador, por eso se descarta lo que no tiene el formato exacto.
 function parse(value: unknown): PaymentAttempt[] {
   if (typeof value !== 'object' || value === null) return [];
   const { operation, loanId, amount, paymentId, key, sentAt, sub } = value as Record<string, unknown>;

@@ -66,7 +66,7 @@ public class LoanApplication {
 
     protected LoanApplication() {}
 
-    // Conserva las condiciones del modelo: un cambio posterior no la afecta.
+    // Conserva las condiciones del modelo para que un cambio posterior no la afecte.
     public LoanApplication(NewApplication data, LoanProduct product, long createdBy, Instant createdAt) {
         clientId = data.clientId();
         productId = product.id();

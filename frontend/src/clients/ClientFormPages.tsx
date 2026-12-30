@@ -90,7 +90,7 @@ function EditClient({ id }: { id: number }) {
   );
 }
 
-// La versión se fija al abrir el formulario: una recarga en segundo plano no debe ocultar un conflicto.
+// La versión se fija al abrir el formulario para que una recarga en segundo plano no oculte un conflicto.
 function EditForm({ initial, onSaved }: { initial: Client; onSaved: (client: Client) => void }) {
   const queryClient = useQueryClient();
   const [client, setClient] = useState(initial);

@@ -21,7 +21,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
             """)
     Optional<Long> findActiveId(DocumentType type, String number);
 
-    // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
+    // Devuelve solo el id porque la entidad se lee después del bloqueo, con su estado actual.
     @Query(nativeQuery = true, value = """
             SELECT id FROM client WITH (UPDLOCK, ROWLOCK) WHERE id = :id AND deleted_at IS NULL
             """)

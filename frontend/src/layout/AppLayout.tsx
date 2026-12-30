@@ -27,7 +27,7 @@ export function AppLayout() {
   );
 }
 
-/** Marco común: barra lateral, barra superior y contenido de la página. */
+/** Marco común con la barra lateral, la barra superior y el contenido de la página. */
 function Frame() {
   const { breakpoints } = useTheme();
   const wide = useMediaQuery(breakpoints.up('lg'), { noSsr: true });

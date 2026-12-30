@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Calcula el cronograma con el método francés, la última cuota absorbe el residuo del redondeo */
+/** Calcula el cronograma con el método francés y deja el residuo del redondeo en la última cuota */
 public final class FrenchAmortizationCalculator implements AmortizationCalculator {
 
     private static final MathContext PRECISION = MathContext.DECIMAL128;

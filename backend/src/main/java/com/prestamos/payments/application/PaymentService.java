@@ -51,7 +51,7 @@ public class PaymentService {
                 loanId, paymentId, reason, idempotencyKey.toString(), userId));
     }
 
-    // Sin transacción: el resultado se registra en el log cuando ya está confirmado o revertido.
+    // Sin transacción, para registrar el resultado en el log cuando ya está confirmado o revertido.
     private PaymentView run(String event, String resource, LongFunction<PaymentOutcome> operation) {
         long userId = currentUser.id();
         try {

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 public class InboxReader {
 
     // Las relaciones con otros módulos se resuelven aquí para paginar y ordenar en la base de datos.
-    // Sin cliente, deletedAt también es nulo: solo se excluyen las de clientes dados de baja.
+    // Sin cliente, deletedAt también es nulo, por lo que solo se excluyen las de clientes dados de baja.
     private static final String VISIBLE = """
             FROM LoanApplication a
             LEFT JOIN Client c ON c.id = a.clientId

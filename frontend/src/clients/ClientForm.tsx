@@ -63,7 +63,6 @@ interface ClientFormProps {
   onReload?: () => void;
 }
 
-/** Formulario de alta y edición de un cliente. */
 export function ClientForm({ defaultValues, submitLabel, cancelTo, save, onSaved, onReload }: ClientFormProps) {
   const { control, handleSubmit, setError, getValues, setFocus, trigger, formState } = useForm<ClientFormValues>({
     defaultValues,

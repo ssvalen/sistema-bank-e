@@ -242,7 +242,7 @@ const SCROLLING: SxProps<Theme> = {
   '& th:first-of-type': { zIndex: 3 },
 };
 
-// Un contenedor con desplazamiento impide que el encabezado quede fijo en la página: solo se usa si la tabla no cabe.
+// Un contenedor con desplazamiento impide fijar el encabezado en la página y solo se usa si la tabla no cabe.
 function useOverflow() {
   const container = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);

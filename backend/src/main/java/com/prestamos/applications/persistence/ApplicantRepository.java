@@ -13,7 +13,7 @@ public interface ApplicantRepository extends Repository<Applicant, Long> {
 
     Optional<Applicant> findById(long applicationId);
 
-    // Bloquea también una clave que aún no existe: la repetición espera a que termine el primer envío.
+    // Bloquea también una clave que aún no existe para que la repetición espere a que termine el primer envío.
     // Sin la conversión, el parámetro llegaría como NVARCHAR y se bloquearía más que esa clave.
     @Query(nativeQuery = true, value = """
             SELECT application_id FROM applicant WITH (UPDLOCK, HOLDLOCK)

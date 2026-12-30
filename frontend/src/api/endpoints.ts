@@ -103,7 +103,7 @@ export const api = {
     submit(`/loans/${loanId}/payments/${paymentId}/reversal`, { reason }, key),
 };
 
-/** Operación con dinero: la clave permite repetirla sin duplicarla. */
+/** Operación con dinero. La clave permite repetirla sin duplicarla. */
 function submit(path: string, body: object, key: string): Promise<Payment> {
   return request<Payment>(path, { method: 'POST', body, headers: { 'Idempotency-Key': key } });
 }

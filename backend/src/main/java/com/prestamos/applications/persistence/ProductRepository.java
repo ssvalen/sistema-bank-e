@@ -18,7 +18,7 @@ public interface ProductRepository extends Repository<LoanProduct, Long> {
 
     List<LoanProduct> findByActiveTrueOrderById();
 
-    // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
+    // Devuelve solo el id porque la entidad se lee después del bloqueo, con su estado actual.
     @Query(nativeQuery = true, value = "SELECT id FROM loan_product WITH (UPDLOCK, ROWLOCK) WHERE id = :id")
     Optional<Long> lock(long id);
 

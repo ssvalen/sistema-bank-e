@@ -125,7 +125,6 @@ function LoanItem({ loan }: { loan: LoanSummary }) {
   );
 }
 
-/** Todos los préstamos de un cliente. */
 export function ClientLoansTab() {
   const client = useOutletContext<Client>();
   const { data, error, refetch } = useQuery(queries.clientLoans(client.id));
