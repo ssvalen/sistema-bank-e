@@ -16,7 +16,7 @@ export interface CalendarInstallment {
   label: string;
 }
 
-/** La próxima cuota es la que está en curso solo si todavía se puede cobrar: si no, la de este período ya se pagó. */
+/** La próxima cuota es la que está en curso solo si todavía se puede cobrar. Si no, la de este período ya se pagó. */
 export function isCurrent(installment: Installment, loan: LoanDetail): boolean {
   return installment.number === loan.nextInstallment?.number && loan.maxPayable > loan.overdueAmount;
 }
@@ -25,7 +25,7 @@ export function isCurrent(installment: Installment, loan: LoanDetail): boolean {
 export interface CalendarEffect {
   /** Cuotas que cubre un cobro. */
   allocations?: Allocation[];
-  /** Vencimiento de la última cuota que deja un abono: las posteriores desaparecen. */
+  /** Vencimiento de la última cuota que deja un abono. Las posteriores desaparecen. */
   lastDueDate?: string;
 }
 
@@ -81,7 +81,7 @@ function coverageLabel({ principal, interest }: Allocation, { pendingAmount }: I
     : 'la cubre este pago';
 }
 
-/** Números de cuota en texto: "1", "2 y 3" o "3 a 5". Un pago siempre cubre cuotas seguidas. */
+/** Números de cuota en texto, como "1", "2 y 3" o "3 a 5". Un pago siempre cubre cuotas seguidas. */
 export function installmentRange(allocations: Allocation[]): string {
   const numbers = allocations.map(({ installmentNumber }) => installmentNumber).sort((a, b) => a - b);
   const [first, last] = [numbers[0], numbers[numbers.length - 1]];

@@ -34,7 +34,7 @@ interface ReversalDialogProps {
   onClose: () => void;
 }
 
-/** Reverso del último pago vigente: motivo y confirmación. No se puede deshacer. */
+/** Reverso del último pago vigente, con motivo y confirmación. No se puede deshacer. */
 export function ReversalDialog({ loan, payment, payments, clientName, onClose }: ReversalDialogProps) {
   const titleId = useId();
   const notify = useNotify();
@@ -198,7 +198,7 @@ interface ReversalConflictProps {
   onClose: () => void;
 }
 
-/** Otra persona se adelantó: el historial ya se volvió a pedir. */
+/** Otra persona se adelantó y el historial ya se volvió a pedir. */
 function ReversalConflict({ paymentId, alreadyReversed, last, onClose }: ReversalConflictProps) {
   const titleId = useId();
   useFocusRecovery();

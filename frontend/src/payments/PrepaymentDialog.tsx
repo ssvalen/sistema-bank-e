@@ -38,7 +38,7 @@ interface PrepaymentDialogProps {
   onPay: () => void;
 }
 
-/** Abono a capital: monto, efecto en el cronograma y recibo. */
+/** Abono a capital, con el monto, el efecto en el cronograma y el recibo. */
 export function PrepaymentDialog({ loan, clientName, step, onStep, onClose, onSettle, onPay }: PrepaymentDialogProps) {
   const titleId = useId();
   const { attempt, pending, previewPrepayment, confirm, discard, refresh } = usePayment(loan.id);

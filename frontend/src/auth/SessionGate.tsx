@@ -14,7 +14,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const store = use(AttemptStoreContext);
 
   useEffect(() => {
-    // La ida a Keycloak conserva lo guardado: el navegador no debe preguntar si se quiere salir.
+    // La ida a Keycloak conserva lo guardado y el navegador no debe preguntar si se quiere salir.
     store?.leaveForLogin();
     session
       .start()

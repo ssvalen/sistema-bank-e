@@ -25,7 +25,7 @@ interface RetryPaymentDialogProps {
   onClose: () => void;
 }
 
-/** Repite el envío con la misma clave y los mismos datos, sin previsualizar: pudo haberse aplicado ya. */
+/** Repite el envío con la misma clave y los mismos datos, sin previsualizar porque pudo haberse aplicado ya. */
 export function RetryPaymentDialog({ attempt, onClose }: RetryPaymentDialogProps) {
   const { loanId, operation, reason } = attempt;
   const titleId = useId();

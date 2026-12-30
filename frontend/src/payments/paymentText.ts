@@ -36,10 +36,10 @@ const RECEIPT_NAME: Record<PaymentKind, string> = {
 export const receiptName = ({ kind }: Pick<Payment, 'kind'>) => RECEIPT_NAME[kind];
 
 interface OperationText {
-  /** Con artículo: "un pago". */
+  /** Con artículo, como "un pago". */
   one: string;
   retry: string;
-  /** "Reintentar pago de Q500.00". */
+  /** Por ejemplo, "Reintentar pago de Q500.00". */
   subject: (attempt: PaymentAttempt) => string;
   unknown: string;
   safeRetry: string;

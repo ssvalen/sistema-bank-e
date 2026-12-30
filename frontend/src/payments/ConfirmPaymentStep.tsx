@@ -13,7 +13,7 @@ import { coveredInstallments } from './paymentText';
 import { RecentPaymentCheck } from './RecentPaymentCheck';
 import { useRecentPayments } from './useRecentPayments';
 
-/** Último paso antes de cobrar: saldo, distribución y avisos. */
+/** Último paso antes de cobrar, con el saldo, la distribución y los avisos. */
 export function ConfirmPaymentStep({ loan, ...controls }: ConfirmStepControls & { loan: LoanDetail }) {
   const { loanId, amount, preview } = controls.attempt;
   const recent = useRecentPayments(loanId, amount);

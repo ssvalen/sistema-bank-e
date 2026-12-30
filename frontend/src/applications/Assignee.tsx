@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router';
 import type { Application } from '../api/types';
 
-/** Persona responsable de una solicitud. */
 export function Assignee({ application }: { application: Application }) {
   if (application.assignedToMe) {
     return (
