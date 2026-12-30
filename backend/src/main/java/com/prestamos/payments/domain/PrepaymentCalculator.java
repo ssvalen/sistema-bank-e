@@ -43,7 +43,7 @@ public final class PrepaymentCalculator {
     }
 
     /**
-     * El interés nunca alcanza la cuota: en cada número el saldo nuevo no supera al anterior, y el cronograma
+     * El interés nunca alcanza la cuota porque en cada número el saldo nuevo no supera al anterior y el cronograma
      * anterior ya pagaba capital en todas sus cuotas. Por eso tampoco hacen falta más cuotas que antes.
      */
     private static List<InstallmentPlan> shorten(List<PendingInstallment> later, BigDecimal newBalance,

@@ -24,7 +24,7 @@ import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Registra, verifica y decide solicitudes, al aprobar abre el préstamo en la misma transacción */
+/** Registra, verifica y decide solicitudes, y al aprobar abre el préstamo en la misma transacción */
 @Service
 @RetryOnDeadlock
 public class ApplicationService {
@@ -70,7 +70,7 @@ public class ApplicationService {
     public ApplicationDetails create(NewApplication data, long userId) {
         clients.lockActive(data.clientId());
         LoanProduct product = products.findById(data.productId())
-                .orElseThrow(() -> ApiException.invalidField("productId", "El producto no existe"));
+                .orElseThrow(() -> ApiException.invalidField("productId", "El modelo no existe"));
         if (!product.active()) {
             throw new ApiException(ErrorCode.PRODUCT_INACTIVE);
         }

@@ -52,7 +52,7 @@ const PRODUCTS: Section = {
 const COUNTS: InboxSearch = { assignment: 'ALL', sort: 'CREATED', direction: 'ASC', page: 0, size: 1 };
 
 interface SideMenuProps {
-  /** Muestra solo los iconos; el nombre queda para lectores de pantalla y al pasar o enfocar. */
+  /** Muestra solo los iconos. El nombre queda para lectores de pantalla y al pasar o enfocar. */
   compact: boolean;
   toggleLabel: string;
   onToggle: () => void;

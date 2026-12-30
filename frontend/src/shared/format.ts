@@ -30,7 +30,7 @@ export function formatRate(fraction: number): string {
   return percent.format(fraction);
 }
 
-/** Fecha de negocio `aaaa-mm-dd`: se reordena como texto para no aplicar zona horaria. */
+/** Fecha de negocio `aaaa-mm-dd`, que se reordena como texto para no aplicar zona horaria. */
 export function formatDate(date: string): string {
   const [year, month, day] = date.split('-');
   return `${day}/${month}/${year}`;
@@ -45,7 +45,7 @@ export function formatInstantDay(value: string): string {
   return formatDate(isoDay.format(new Date(value)));
 }
 
-/** Antigüedad en días de calendario de Guatemala: "Hoy" o "Hace 3 días". */
+/** Antigüedad en días de calendario de Guatemala, como "Hoy" o "Hace 3 días". */
 export function formatAge(value: string): string {
   const days = Math.round((Date.parse(today()) - Date.parse(isoDay.format(new Date(value)))) / 86_400_000);
   if (days <= 0) return 'Hoy';

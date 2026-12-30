@@ -22,7 +22,7 @@ interface DateInputProps<T extends FieldValues> {
   maxDate?: string;
 }
 
-/** El formulario guarda la fecha como texto `aaaa-mm-dd`; una fecha incompleta queda como `invalid`. */
+/** El formulario guarda la fecha como texto `aaaa-mm-dd` y una fecha incompleta queda como `invalid`. */
 export function DateInput<T extends FieldValues>({
   control,
   name,

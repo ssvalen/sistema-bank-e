@@ -11,7 +11,7 @@ import { useRequest } from './request';
 import { LABELS, requestRules } from './requestForm';
 import { FieldRow, Step } from './Step';
 
-/** Paso 2: identidad de la persona. Nunca indica si ya es cliente. */
+/** Segundo paso, con la identidad de la persona. Nunca indica si ya es cliente. */
 export function PersonStep({ products }: { products: Product[] }) {
   const { form } = useRequest();
   const { control, getValues } = form;

@@ -34,7 +34,7 @@ interface SettlementDialogProps {
   onClose: () => void;
 }
 
-/** Liquidación: importe del servidor, confirmación y recibo. No tiene campo de monto. */
+/** Liquidación con el importe del servidor, la confirmación y el recibo. No tiene campo de monto. */
 export function SettlementDialog({ loan, clientName, step, onStep, onClose }: SettlementDialogProps) {
   const titleId = useId();
   const { attempt, pending, prepareSettlement, confirm, discard } = usePayment(loan.id);
@@ -62,7 +62,7 @@ export function SettlementDialog({ loan, clientName, step, onStep, onClose }: Se
         setMessage(paymentErrorMessage(failure, 'SETTLEMENT'));
         return;
       }
-      // El importe pudo cambiar: se pide otra vez y hay que confirmarlo de nuevo.
+      // El importe pudo cambiar, así que se pide otra vez y hay que confirmarlo de nuevo.
       const changed = hasCode(failure, 'SETTLEMENT_AMOUNT_CHANGED');
       setPreviousAmount(changed && attempt ? attempt.amount : null);
       setMessage(changed ? null : paymentErrorMessage(failure, 'SETTLEMENT'));
@@ -241,8 +241,8 @@ function ConfirmSettlementStep({ loan, ...controls }: ConfirmStepControls & { lo
       )}
       <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
       <Typography>
-        El préstamo quedará <b>pagado</b> y no tendrá más cuotas. Cuente el efectivo antes de confirmar: solo un
-        supervisor puede revertir la operación.
+        El préstamo quedará <b>pagado</b> y no tendrá más cuotas. Cuente el efectivo antes de confirmar, porque solo
+        un supervisor puede revertir la operación.
       </Typography>
     </ConfirmStep>
   );

@@ -36,10 +36,10 @@ const RECEIPT_NAME: Record<PaymentKind, string> = {
 export const receiptName = ({ kind }: Pick<Payment, 'kind'>) => RECEIPT_NAME[kind];
 
 interface OperationText {
-  /** Con artículo: "un pago". */
+  /** Con artículo, como "un pago". */
   one: string;
   retry: string;
-  /** "Reintentar pago de Q500.00". */
+  /** Por ejemplo, "Reintentar pago de Q500.00". */
   subject: (attempt: PaymentAttempt) => string;
   unknown: string;
   safeRetry: string;
@@ -51,7 +51,7 @@ interface OperationText {
 }
 
 const NOT_TWICE = 'no se cobrará dos veces.';
-const sameReceipt = `Reintentar es seguro: si ya se registró, recibirá el mismo recibo y ${NOT_TWICE}`;
+const sameReceipt = `Reintentar es seguro. Si ya se registró, recibirá el mismo recibo y ${NOT_TWICE}`;
 const withAmount = (noun: string) => (attempt: PaymentAttempt) => `${noun} de ${formatMoney(attempt.amount)}`;
 
 const OPERATION_TEXT: Record<Operation, OperationText> = {
@@ -60,19 +60,19 @@ const OPERATION_TEXT: Record<Operation, OperationText> = {
     retry: 'Reintentar pago',
     subject: withAmount('pago'),
     unknown: `No se sabe si el pago quedó registrado. ${sameReceipt}`,
-    safeRetry: `Puede reintentar sin riesgo: si ya quedó registrado, ${NOT_TWICE}`,
+    safeRetry: `Puede reintentar sin riesgo. Si ya quedó registrado, ${NOT_TWICE}`,
     resend: `Se enviará el mismo pago. Si ya quedó registrado, recibirá su recibo y ${NOT_TWICE}`,
     rejected: 'El pago no quedó registrado.',
     discard: 'Descartar intento de pago',
     discardWarning:
-      'El pago pudo haber quedado registrado. Revise el historial de pagos antes de cobrar de nuevo: un intento nuevo se registrará como otro pago.',
+      'El pago pudo haber quedado registrado. Revise el historial de pagos antes de cobrar de nuevo, porque un intento nuevo se registrará como otro pago.',
   },
   SETTLEMENT: {
     one: 'una liquidación',
     retry: 'Reintentar liquidación',
     subject: withAmount('liquidación'),
     unknown: `No se sabe si la liquidación quedó registrada. ${sameReceipt}`,
-    safeRetry: `Puede reintentar sin riesgo: si ya quedó registrada, ${NOT_TWICE}`,
+    safeRetry: `Puede reintentar sin riesgo. Si ya quedó registrada, ${NOT_TWICE}`,
     resend: `Se enviará la misma liquidación. Si ya quedó registrada, recibirá su recibo y ${NOT_TWICE}`,
     rejected: 'La liquidación no quedó registrada.',
     discard: 'Descartar intento de liquidación',
@@ -84,20 +84,20 @@ const OPERATION_TEXT: Record<Operation, OperationText> = {
     retry: 'Reintentar abono',
     subject: withAmount('abono a capital'),
     unknown: `No se sabe si el abono quedó registrado. ${sameReceipt}`,
-    safeRetry: `Puede reintentar sin riesgo: si ya quedó registrado, ${NOT_TWICE}`,
+    safeRetry: `Puede reintentar sin riesgo. Si ya quedó registrado, ${NOT_TWICE}`,
     resend: `Se enviará el mismo abono. Si ya quedó registrado, recibirá su recibo y ${NOT_TWICE}`,
     rejected: 'El abono no quedó registrado.',
     discard: 'Descartar intento de abono',
     discardWarning:
-      'El abono pudo haber quedado registrado. Revise el historial de pagos antes de cobrar de nuevo: un intento nuevo se registrará como otro abono.',
+      'El abono pudo haber quedado registrado. Revise el historial de pagos antes de cobrar de nuevo, porque un intento nuevo se registrará como otro abono.',
   },
   REVERSAL: {
     one: 'un reverso',
     retry: 'Reintentar reverso',
     subject: ({ paymentId }) => `reverso del recibo ${paymentId}`,
     unknown:
-      'No se sabe si el reverso quedó registrado. Reintentar es seguro: si ya se registró, no se hará dos veces.',
-    safeRetry: 'Puede reintentar sin riesgo: si ya quedó registrado, no se hará dos veces.',
+      'No se sabe si el reverso quedó registrado. Reintentar es seguro. Si ya se registró, no se hará dos veces.',
+    safeRetry: 'Puede reintentar sin riesgo. Si ya quedó registrado, no se hará dos veces.',
     resend: 'Se enviará el mismo reverso. Si ya quedó registrado, no se hará dos veces.',
     rejected: 'Este reverso no quedó registrado.',
     discard: 'Descartar intento de reverso',

@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import type { ReactNode } from 'react';
 
 interface FactsProps {
-  /** `wide` da más ancho a un valor largo: toda la fila o, con `double`, dos columnas. */
+  /** `wide` da más ancho a un valor largo. Ocupa toda la fila o, con `double`, dos columnas. */
   items: { label: string; value: ReactNode; wide?: boolean | 'double' }[];
 }
 

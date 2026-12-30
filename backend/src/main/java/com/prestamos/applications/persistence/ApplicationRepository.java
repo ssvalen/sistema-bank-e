@@ -26,7 +26,7 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
     @Query("SELECT a.id FROM LoanApplication a WHERE a.clientId = :clientId ORDER BY a.id")
     List<Long> findIdsByClient(long clientId);
 
-    // No carga la entidad: se lee después de bloquear al cliente, con su estado actual.
+    // No carga la entidad porque se lee después de bloquear al cliente, con su estado actual.
     @Query("SELECT a.clientId FROM LoanApplication a WHERE a.id = :id")
     Optional<Long> findClientId(long id);
 
@@ -37,7 +37,7 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
             """)
     Optional<ApplicationOwner> findOwner(long id);
 
-    // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
+    // Devuelve solo el id porque la entidad se lee después del bloqueo, con su estado actual.
     @Query(nativeQuery = true, value = "SELECT id FROM loan_application WITH (UPDLOCK, ROWLOCK) WHERE id = :id")
     Optional<Long> lock(long id);
 

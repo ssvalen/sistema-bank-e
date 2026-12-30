@@ -2,7 +2,7 @@ import type { LoanDetail, Payment } from '../api/types';
 import { installmentRange } from '../loans/installments';
 import { formatMoney } from '../shared/format';
 
-/** Último pago vigente: el de mayor número sin reverso, aunque otro tenga una fecha posterior. */
+/** Último pago vigente. Es el de mayor número sin reverso, aunque otro tenga una fecha posterior. */
 export function lastValidPayment(payments: Payment[]): Payment | undefined {
   return payments
     .filter(({ reversal }) => !reversal)

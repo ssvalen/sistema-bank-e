@@ -30,7 +30,7 @@ interface PaymentDialogProps {
   onClose: () => void;
 }
 
-/** Cobro en efectivo: monto, confirmación y recibo. */
+/** Cobro en efectivo, con el monto, la confirmación y el recibo. */
 export function PaymentDialog({ loan, clientName, step, onStep, onClose }: PaymentDialogProps) {
   const titleId = useId();
   const { attempt, pending, preview, confirm, discard } = usePayment(loan.id);

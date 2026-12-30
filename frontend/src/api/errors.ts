@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-/** No llegó una respuesta utilizable: la operación pudo haberse ejecutado. */
+/** No llegó una respuesta utilizable y la operación pudo haberse ejecutado. */
 export class NoResponseError extends Error {}
 
 /** La petición no se envió porque no hay una sesión vigente. */

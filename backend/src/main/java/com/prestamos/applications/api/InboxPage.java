@@ -16,6 +16,6 @@ record InboxPage(List<Item> items, int page, int size, long total, Inbox.Counts 
         return new InboxPage(items, page.page(), page.size(), inbox.total(), inbox.counts(), inbox.products());
     }
 
-    /** Solicitud del buzón, que añade el nombre del cliente */
+    /** Solicitud del buzón con el nombre del cliente */
     record Item(@JsonUnwrapped ApplicationResponse application, String clientName) {}
 }

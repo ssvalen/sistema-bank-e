@@ -29,7 +29,7 @@ class ActiveSessionAuthentication implements AuthenticationManager {
         List<GrantedAuthority> current = sessions
                 .currentAuthorities(((BearerTokenAuthenticationToken) request).getToken(), jwt.getSubject())
                 .orElseThrow(() -> new InvalidBearerTokenException("La sesión terminó"));
-        // Un rol retirado deja de servir en el acto; uno nuevo espera al siguiente token.
+        // Un rol retirado deja de servir en el acto y uno nuevo espera al siguiente token.
         List<GrantedAuthority> effective = ClientRoles.authorities(jwt.getClaims()).stream()
                 .filter(current::contains)
                 .toList();

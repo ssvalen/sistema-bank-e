@@ -38,7 +38,7 @@ interface PrepaymentDialogProps {
   onPay: () => void;
 }
 
-/** Abono a capital: monto, efecto en el cronograma y recibo. */
+/** Abono a capital, con el monto, el efecto en el cronograma y el recibo. */
 export function PrepaymentDialog({ loan, clientName, step, onStep, onClose, onSettle, onPay }: PrepaymentDialogProps) {
   const titleId = useId();
   const { attempt, pending, previewPrepayment, confirm, discard, refresh } = usePayment(loan.id);
@@ -141,7 +141,7 @@ export function PrepaymentDialog({ loan, clientName, step, onStep, onClose, onSe
             {message && <Alert severity="error">{message}</Alert>}
             {exceeds && settlementBlock(loan) === null && (
               <Alert severity="info">
-                Para pagar todo el saldo, use la liquidación: no cobra el interés de las cuotas siguientes.
+                Para pagar todo el saldo use la liquidación, que no cobra el interés de las cuotas siguientes.
                 <Box sx={{ mt: 1 }}>
                   <Button variant="outlined" size="small" onClick={onSettle}>
                     Ir a liquidar
@@ -169,7 +169,7 @@ const COMPARISON = [
   { name: 'Pago', effect: 'Paga las cuotas que tocan. El plazo no cambia.' },
   {
     name: 'Abono a capital',
-    effect: 'Baja el saldo y quita cuotas del final. No paga ninguna cuota: la próxima se paga igual.',
+    effect: 'Baja el saldo y quita cuotas del final. No paga ninguna cuota y la próxima se paga igual.',
     current: true,
   },
   { name: 'Liquidación', effect: 'Paga todo hoy y termina el préstamo.' },
@@ -226,7 +226,7 @@ function PrepaymentNotAllowed({ loan, onClose, onPay }: NotAllowedProps) {
       <DialogContent>
         <Typography>
           Mientras usted preparaba el abono, el préstamo cambió. No se registró nada. Para abonar deben cumplirse las
-          tres condiciones:
+          tres condiciones siguientes.
         </Typography>
         <Box component="ul" sx={{ display: 'grid', gap: 1, m: 0, mt: 1.5, p: 0, listStyle: 'none' }}>
           <Condition met={noOverdue}>No hay cuotas vencidas</Condition>

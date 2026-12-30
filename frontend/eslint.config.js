@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -23,7 +23,7 @@ export default defineConfig([
         'error',
         {
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'Prohibido por SEGURIDAD_OWASP.md (A05).',
+          message: 'Prohibido porque permite inyectar HTML en la página.',
         },
       ],
     },

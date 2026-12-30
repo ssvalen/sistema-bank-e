@@ -15,7 +15,7 @@ const RESULT: Record<PublicStatus, { title: string; text: string; step: number; 
   },
   IN_REVIEW: {
     title: 'Su solicitud está en revisión',
-    text: 'Una persona está revisando su solicitud.',
+    text: 'Todavía no hay una decisión.',
     step: 1,
     last: 'Decisión',
   },
@@ -47,7 +47,7 @@ export function StatusResult({ status, info, onAnother }: StatusResultProps) {
             Qué sigue
           </Typography>
           <Typography>
-            Comuníquese con nosotros para conocer los siguientes pasos: <ContactOptions {...info} />.
+            Para conocer los siguientes pasos, comuníquese con nosotros por medio de <ContactOptions {...info} />.
           </Typography>
         </section>
       )}
