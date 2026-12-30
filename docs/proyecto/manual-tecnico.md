@@ -17,6 +17,7 @@ docker compose ps                    # estado de los servicios
 | `http://localhost:3000` | Aplicación del personal |
 | `http://localhost:3000/solicitar` | Portal público |
 | `http://localhost:8081/admin` | Consola de Keycloak |
+| `http://localhost:8082` | Swagger de la API, opcional |
 | `localhost,1433` | SQL Server, base `loans` |
 
 Los usuarios de demostración son `officer`, `cashier` y `supervisor`, con las contraseñas `DEMO_*_PASSWORD` del archivo `.env`. Se debe ingresar con `localhost`, porque Keycloak rechaza `127.0.0.1`.
@@ -26,6 +27,7 @@ Los usuarios de demostración son `officer`, `cashier` y `supervisor`, con las c
 | Ver registros | `docker compose logs -f backend` |
 | Detener y reanudar | `docker compose stop` y `docker compose start` |
 | Aplicar un cambio | `docker compose up --build -d` |
+| Ver el Swagger | `docker compose --profile docs up -d swagger` |
 | Eliminar los contenedores y conservar los datos | `docker compose down` |
 | Eliminar también todos los datos | `docker compose down -v` |
 
@@ -39,6 +41,7 @@ Los usuarios de demostración son `officer`, `cashier` y `supervisor`, con las c
 | `keycloak` | Identidad y sesiones | `keycloak/keycloak:26.8.4` |
 | `backend` | API | Propia, sobre `eclipse-temurin:17.0.21.1_2-jre-resolute` |
 | `frontend` | Nginx con la interfaz | Propia, sobre `nginx-unprivileged:1.30.6-alpine3.24` |
+| `swagger` | Documentación de la API, opcional | `swaggerapi/swagger-ui:v5.36.0` |
 
 Cada servicio espera a que el anterior esté disponible, y el backend aplica las migraciones al iniciar. Los datos se guardan en los volúmenes `db-data` y `keycloak-data`. Las redes están separadas, de modo que Nginx solo alcanza al backend y Keycloak no tiene acceso a SQL Server.
 
@@ -82,7 +85,16 @@ Para usar otro dominio se cambian las direcciones del cliente `loans-web`, `KC_H
 
 ## 4. API
 
-La especificación en formato Swagger (OpenAPI 3) está en `docs/openapi.yaml`, con los campos, ejemplos y errores de cada operación. Esta sección resume los endpoints.
+La API está documentada en Swagger, con los campos, ejemplos y errores de cada operación. Se inicia con el siguiente comando y se consulta en `http://localhost:8082`.
+
+```bash
+docker compose --profile docs up -d swagger
+docker compose --profile docs stop swagger
+```
+
+![Swagger de la API](manual-tecnico/swagger.png)
+
+El servicio es independiente de la aplicación y solo permite consultar. No arranca con el resto del sistema y las peticiones de prueba están deshabilitadas. Su contenido proviene de `docs/openapi.yaml`, que también se puede importar en Postman. Esta sección resume los endpoints.
 
 La ruta base es `/api/v1`. El personal se autentica con `Authorization: Bearer <token>` y el portal no usa sesión. Los importes llevan dos decimales y la tasa es una fracción, por lo que `0.12` equivale al 12 %. Al modificar un recurso se devuelve su `version`. En las tablas, O es oficial, C es cajero y S es supervisor.
 
@@ -247,7 +259,7 @@ ALTER USER loans_migrator WITH LOGIN = loans_migrator;
 
 **Base de datos.** Los cambios se agregan como un script nuevo en `backend/src/main/resources/db/migration`, con el número siguiente. Un script ya aplicado no se modifica, porque Flyway detiene el arranque. Una tabla nueva debe incluir los permisos de `loans_app`.
 
-**Endpoints.** Se definen en `docs/openapi.yaml`, se crean en el controlador del módulo y se autorizan en `SecurityConfig`. Una ruta sin autorización declarada responde con un 403.
+**Endpoints.** Se definen en `docs/openapi.yaml`, de donde los toma Swagger, se crean en el controlador del módulo y se autorizan en `SecurityConfig`. Una ruta sin autorización declarada responde con un 403.
 
 **Dependencias.** Spring Boot fija casi todas las versiones del backend desde `backend/pom.xml`. En el frontend se cambian en `package.json` y se ejecuta `pnpm install`.
 

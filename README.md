@@ -49,6 +49,7 @@ El primer arranque tarda varios minutos. Abra **http://localhost:3000**. No use 
 | Portal: consultar una solicitud | http://localhost:3000/seguimiento |
 | Consola de Keycloak | http://localhost:8081/admin |
 | API, a través de Nginx | http://localhost:3000/api/v1 |
+| Swagger de la API, opcional. Se inicia con `docker compose --profile docs up -d swagger` | http://localhost:8082 |
 | SQL Server | `localhost,1433`, base `loans` |
 
 Los puertos solo se abren en el propio equipo.

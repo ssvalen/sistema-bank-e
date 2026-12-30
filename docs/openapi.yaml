@@ -63,7 +63,7 @@ paths:
         "400": {$ref: "#/components/responses/Invalid"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
-        "409": {description: "DUPLICATE_DOCUMENT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "DUPLICATE_DOCUMENT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {DUPLICATE_DOCUMENT: {value: {title: "Ya existe un cliente con ese documento", status: 409, detail: "Ya existe un cliente con ese documento", code: DUPLICATE_DOCUMENT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /clients/{id}:
@@ -88,7 +88,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "DUPLICATE_DOCUMENT, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "DUPLICATE_DOCUMENT, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {DUPLICATE_DOCUMENT: {value: {title: "Ya existe un cliente con ese documento", status: 409, detail: "Ya existe un cliente con ese documento", code: DUPLICATE_DOCUMENT}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
     delete:
@@ -99,7 +99,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "CLIENT_HAS_BALANCE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "CLIENT_HAS_BALANCE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {CLIENT_HAS_BALANCE: {value: {title: "El cliente tiene saldo pendiente", status: 409, detail: "El cliente tiene saldo pendiente", code: CLIENT_HAS_BALANCE}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /clients/{id}/deletion-preview:
@@ -139,7 +139,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "422": {description: "OUT_OF_PRODUCT_LIMITS, PRODUCT_INACTIVE, TOO_MANY_OPEN_APPLICATIONS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "422": {description: "OUT_OF_PRODUCT_LIMITS, PRODUCT_INACTIVE, TOO_MANY_OPEN_APPLICATIONS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {OUT_OF_PRODUCT_LIMITS: {value: {title: "Fuera de los límites del producto", status: 422, detail: "Fuera de los límites del producto", code: OUT_OF_PRODUCT_LIMITS}}, PRODUCT_INACTIVE: {value: {title: "El modelo está desactivado y no admite solicitudes nuevas", status: 422, detail: "El modelo está desactivado y no admite solicitudes nuevas", code: PRODUCT_INACTIVE}}, TOO_MANY_OPEN_APPLICATIONS: {value: {title: "El cliente tiene demasiadas solicitudes en proceso", status: 422, detail: "El cliente tiene demasiadas solicitudes en proceso", code: TOO_MANY_OPEN_APPLICATIONS}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /catalog/products:
@@ -161,7 +161,7 @@ paths:
         "400": {$ref: "#/components/responses/Invalid"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
-        "409": {description: "DUPLICATE_PRODUCT_NAME", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "DUPLICATE_PRODUCT_NAME", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {DUPLICATE_PRODUCT_NAME: {value: {title: "Ya existe un modelo con ese nombre", status: 409, detail: "Ya existe un modelo con ese nombre", code: DUPLICATE_PRODUCT_NAME}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /catalog/products/{id}:
@@ -176,7 +176,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "DUPLICATE_PRODUCT_NAME, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "DUPLICATE_PRODUCT_NAME, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {DUPLICATE_PRODUCT_NAME: {value: {title: "Ya existe un modelo con ese nombre", status: 409, detail: "Ya existe un modelo con ese nombre", code: DUPLICATE_PRODUCT_NAME}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /staff/assignable:
@@ -243,7 +243,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "APPLICATION_ALREADY_ASSIGNED, APPLICATION_ALREADY_DECIDED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "APPLICATION_ALREADY_ASSIGNED, APPLICATION_ALREADY_DECIDED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {APPLICATION_ALREADY_ASSIGNED: {value: {title: "La solicitud ya tiene responsable", status: 409, detail: "La solicitud ya tiene responsable", code: APPLICATION_ALREADY_ASSIGNED}}, APPLICATION_ALREADY_DECIDED: {value: {title: "La solicitud ya fue decidida", status: 409, detail: "La solicitud ya fue decidida", code: APPLICATION_ALREADY_DECIDED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /applications/{id}/reassign:
@@ -258,7 +258,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "APPLICATION_ALREADY_DECIDED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "APPLICATION_ALREADY_DECIDED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {APPLICATION_ALREADY_DECIDED: {value: {title: "La solicitud ya fue decidida", status: 409, detail: "La solicitud ya fue decidida", code: APPLICATION_ALREADY_DECIDED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /applications/{id}/approve:
@@ -273,8 +273,8 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "APPLICANT_NOT_VERIFIED, OUT_OF_PRODUCT_LIMITS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {APPLICATION_ALREADY_DECIDED: {value: {title: "La solicitud ya fue decidida", status: 409, detail: "La solicitud ya fue decidida", code: APPLICATION_ALREADY_DECIDED}}, NOT_ASSIGNEE: {value: {title: "Solo puede decidir la solicitud quien la tiene asignada", status: 409, detail: "Solo puede decidir la solicitud quien la tiene asignada", code: NOT_ASSIGNEE}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
+        "422": {description: "APPLICANT_NOT_VERIFIED, OUT_OF_PRODUCT_LIMITS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {APPLICANT_NOT_VERIFIED: {value: {title: "Verifique la identidad del solicitante antes de aprobar", status: 422, detail: "Verifique la identidad del solicitante antes de aprobar", code: APPLICANT_NOT_VERIFIED}}, OUT_OF_PRODUCT_LIMITS: {value: {title: "Fuera de los límites del producto", status: 422, detail: "Fuera de los límites del producto", code: OUT_OF_PRODUCT_LIMITS}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /applications/{id}/reject:
@@ -289,7 +289,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {APPLICATION_ALREADY_DECIDED: {value: {title: "La solicitud ya fue decidida", status: 409, detail: "La solicitud ya fue decidida", code: APPLICATION_ALREADY_DECIDED}}, NOT_ASSIGNEE: {value: {title: "Solo puede decidir la solicitud quien la tiene asignada", status: 409, detail: "Solo puede decidir la solicitud quien la tiene asignada", code: NOT_ASSIGNEE}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /clients/{id}/loans:
@@ -336,12 +336,12 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
       responses:
         "201": {description: Registrado, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
-        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REQUIRED: {value: {title: "Falta la cabecera Idempotency-Key", status: 400, detail: "Falta la cabecera Idempotency-Key", code: IDEMPOTENCY_KEY_REQUIRED}}, VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "IDEMPOTENCY_KEY_REUSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "LOAN_NOT_ACTIVE, PAYMENT_EXCEEDS_MAXIMUM", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "IDEMPOTENCY_KEY_REUSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REUSED: {value: {title: "La clave de idempotencia ya se usó en otro pago", status: 409, detail: "La clave de idempotencia ya se usó en otro pago", code: IDEMPOTENCY_KEY_REUSED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, PAYMENT_EXCEEDS_MAXIMUM", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, PAYMENT_EXCEEDS_MAXIMUM: {value: {title: "El pago supera el máximo aceptado", status: 422, detail: "El pago supera el máximo aceptado", code: PAYMENT_EXCEEDS_MAXIMUM}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /loans/{id}/payments/preview:
@@ -356,7 +356,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "422": {description: "LOAN_NOT_ACTIVE, PAYMENT_EXCEEDS_MAXIMUM", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, PAYMENT_EXCEEDS_MAXIMUM", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, PAYMENT_EXCEEDS_MAXIMUM: {value: {title: "El pago supera el máximo aceptado", status: 422, detail: "El pago supera el máximo aceptado", code: PAYMENT_EXCEEDS_MAXIMUM}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /loans/{id}/payments/{paymentId}/reversal:
@@ -371,11 +371,11 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ReversalInput"}}}}
       responses:
         "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
-        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REQUIRED: {value: {title: "Falta la cabecera Idempotency-Key", status: 400, detail: "Falta la cabecera Idempotency-Key", code: IDEMPOTENCY_KEY_REQUIRED}}, VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "IDEMPOTENCY_KEY_REUSED, NOT_LAST_PAYMENT, PAYMENT_ALREADY_REVERSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "IDEMPOTENCY_KEY_REUSED, NOT_LAST_PAYMENT, PAYMENT_ALREADY_REVERSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REUSED: {value: {title: "La clave de idempotencia ya se usó en otro pago", status: 409, detail: "La clave de idempotencia ya se usó en otro pago", code: IDEMPOTENCY_KEY_REUSED}}, NOT_LAST_PAYMENT: {value: {title: "Solo se puede revertir el último pago vigente", status: 409, detail: "Solo se puede revertir el último pago vigente", code: NOT_LAST_PAYMENT}}, PAYMENT_ALREADY_REVERSED: {value: {title: "El pago ya fue revertido", status: 409, detail: "El pago ya fue revertido", code: PAYMENT_ALREADY_REVERSED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /loans/{id}/settlement:
@@ -388,7 +388,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "422": {description: "LOAN_NOT_ACTIVE, SETTLEMENT_NOT_APPLICABLE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, SETTLEMENT_NOT_APPLICABLE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, SETTLEMENT_NOT_APPLICABLE: {value: {title: "No hay cuotas posteriores que liquidar", status: 422, detail: "No hay cuotas posteriores que liquidar", code: SETTLEMENT_NOT_APPLICABLE}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
     post:
@@ -399,12 +399,12 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
       responses:
         "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
-        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REQUIRED: {value: {title: "Falta la cabecera Idempotency-Key", status: 400, detail: "Falta la cabecera Idempotency-Key", code: IDEMPOTENCY_KEY_REQUIRED}}, VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "IDEMPOTENCY_KEY_REUSED, SETTLEMENT_AMOUNT_CHANGED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "LOAN_NOT_ACTIVE, SETTLEMENT_NOT_APPLICABLE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "IDEMPOTENCY_KEY_REUSED, SETTLEMENT_AMOUNT_CHANGED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REUSED: {value: {title: "La clave de idempotencia ya se usó en otro pago", status: 409, detail: "La clave de idempotencia ya se usó en otro pago", code: IDEMPOTENCY_KEY_REUSED}}, SETTLEMENT_AMOUNT_CHANGED: {value: {title: "El importe para liquidar cambió", status: 409, detail: "El importe para liquidar cambió", code: SETTLEMENT_AMOUNT_CHANGED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, SETTLEMENT_NOT_APPLICABLE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, SETTLEMENT_NOT_APPLICABLE: {value: {title: "No hay cuotas posteriores que liquidar", status: 422, detail: "No hay cuotas posteriores que liquidar", code: SETTLEMENT_NOT_APPLICABLE}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /loans/{id}/prepayments/preview:
@@ -419,7 +419,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "422": {description: "LOAN_NOT_ACTIVE, PREPAYMENT_EXCEEDS_BALANCE, PREPAYMENT_NOT_ALLOWED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, PREPAYMENT_EXCEEDS_BALANCE, PREPAYMENT_NOT_ALLOWED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, PREPAYMENT_EXCEEDS_BALANCE: {value: {title: "El abono debe ser menor que el saldo pendiente", status: 422, detail: "El abono debe ser menor que el saldo pendiente", code: PREPAYMENT_EXCEEDS_BALANCE}}, PREPAYMENT_NOT_ALLOWED: {value: {title: "El préstamo no admite un abono a capital ahora", status: 422, detail: "El préstamo no admite un abono a capital ahora", code: PREPAYMENT_NOT_ALLOWED}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /loans/{id}/prepayments:
@@ -432,12 +432,12 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
       responses:
         "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
-        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REQUIRED: {value: {title: "Falta la cabecera Idempotency-Key", status: 400, detail: "Falta la cabecera Idempotency-Key", code: IDEMPOTENCY_KEY_REQUIRED}}, VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "IDEMPOTENCY_KEY_REUSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "LOAN_NOT_ACTIVE, PREPAYMENT_EXCEEDS_BALANCE, PREPAYMENT_NOT_ALLOWED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "IDEMPOTENCY_KEY_REUSED, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REUSED: {value: {title: "La clave de idempotencia ya se usó en otro pago", status: 409, detail: "La clave de idempotencia ya se usó en otro pago", code: IDEMPOTENCY_KEY_REUSED}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
+        "422": {description: "LOAN_NOT_ACTIVE, PREPAYMENT_EXCEEDS_BALANCE, PREPAYMENT_NOT_ALLOWED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {LOAN_NOT_ACTIVE: {value: {title: "El préstamo no está activo", status: 422, detail: "El préstamo no está activo", code: LOAN_NOT_ACTIVE}}, PREPAYMENT_EXCEEDS_BALANCE: {value: {title: "El abono debe ser menor que el saldo pendiente", status: 422, detail: "El abono debe ser menor que el saldo pendiente", code: PREPAYMENT_EXCEEDS_BALANCE}}, PREPAYMENT_NOT_ALLOWED: {value: {title: "El préstamo no admite un abono a capital ahora", status: 422, detail: "El préstamo no admite un abono a capital ahora", code: PREPAYMENT_NOT_ALLOWED}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /applications/{id}/applicant:
@@ -465,8 +465,8 @@ paths:
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
-        "409": {description: "ALREADY_VERIFIED, APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "TOO_MANY_OPEN_APPLICATIONS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "409": {description: "ALREADY_VERIFIED, APPLICATION_ALREADY_DECIDED, NOT_ASSIGNEE, VERSION_CONFLICT", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {ALREADY_VERIFIED: {value: {title: "La solicitud ya está vinculada a un cliente", status: 409, detail: "La solicitud ya está vinculada a un cliente", code: ALREADY_VERIFIED}}, APPLICATION_ALREADY_DECIDED: {value: {title: "La solicitud ya fue decidida", status: 409, detail: "La solicitud ya fue decidida", code: APPLICATION_ALREADY_DECIDED}}, NOT_ASSIGNEE: {value: {title: "Solo puede decidir la solicitud quien la tiene asignada", status: 409, detail: "Solo puede decidir la solicitud quien la tiene asignada", code: NOT_ASSIGNEE}}, VERSION_CONFLICT: {value: {title: "Otro usuario modificó el registro", status: 409, detail: "Otro usuario modificó el registro", code: VERSION_CONFLICT}}}}}}
+        "422": {description: "TOO_MANY_OPEN_APPLICATIONS", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {TOO_MANY_OPEN_APPLICATIONS: {value: {title: "El cliente tiene demasiadas solicitudes en proceso", status: 422, detail: "El cliente tiene demasiadas solicitudes en proceso", code: TOO_MANY_OPEN_APPLICATIONS}}}}}}
         "503": {$ref: "#/components/responses/IdentityUnavailable"}
         default: {$ref: "#/components/responses/Error"}
   /public/info:
@@ -498,11 +498,11 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PublicApplicationInput"}}}}
       responses:
         "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/TrackingCode"}}}}
-        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "409": {description: "IDEMPOTENCY_KEY_REUSED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-        "422": {description: "OUT_OF_PRODUCT_LIMITS, PRODUCT_INACTIVE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "400": {description: "IDEMPOTENCY_KEY_REQUIRED, VALIDATION_ERROR", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REQUIRED: {value: {title: "Falta la cabecera Idempotency-Key", status: 400, detail: "Falta la cabecera Idempotency-Key", code: IDEMPOTENCY_KEY_REQUIRED}}, VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
+        "409": {description: "IDEMPOTENCY_KEY_REUSED", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDEMPOTENCY_KEY_REUSED: {value: {title: "La clave de idempotencia ya se usó en otro pago", status: 409, detail: "La clave de idempotencia ya se usó en otro pago", code: IDEMPOTENCY_KEY_REUSED}}}}}}
+        "422": {description: "OUT_OF_PRODUCT_LIMITS, PRODUCT_INACTIVE", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {OUT_OF_PRODUCT_LIMITS: {value: {title: "Fuera de los límites del producto", status: 422, detail: "Fuera de los límites del producto", code: OUT_OF_PRODUCT_LIMITS}}, PRODUCT_INACTIVE: {value: {title: "El modelo está desactivado y no admite solicitudes nuevas", status: 422, detail: "El modelo está desactivado y no admite solicitudes nuevas", code: PRODUCT_INACTIVE}}}}}}
         "429": {description: "Límite de peticiones por IP, sin cuerpo JSON"}
-        "503": {description: "PORTAL_FULL, o INTERNAL_ERROR si el envío quedó sin confirmar", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+        "503": {description: "PORTAL_FULL, o INTERNAL_ERROR si el envío quedó sin confirmar", content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {PORTAL_FULL: {value: {title: "Por ahora no se reciben más solicitudes. Intente más tarde", status: 503, detail: "Por ahora no se reciben más solicitudes. Intente más tarde", code: PORTAL_FULL}}, INTERNAL_ERROR: {value: {title: "No se pudo confirmar el resultado", status: 503, detail: "No se pudo confirmar el envío a tiempo. Repítalo con la misma clave", code: INTERNAL_ERROR}}}}}}
         default: {$ref: "#/components/responses/Error"}
   /public/applications/status:
     post:
@@ -522,18 +522,17 @@ components:
   parameters:
     Id: {name: id, in: path, required: true, schema: {type: integer, format: int64}}
   responses:
-    Invalid: {description: VALIDATION_ERROR, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-    Unauthenticated: {description: UNAUTHENTICATED, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-    Forbidden: {description: FORBIDDEN, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-    NotFound: {description: NOT_FOUND, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-    IdentityUnavailable: {description: IDENTITY_UNAVAILABLE, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
-    Error: {description: Otro error, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}}
+    Invalid: {description: VALIDATION_ERROR, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {VALIDATION_ERROR: {value: {title: "La petición no es válida", status: 400, detail: "La petición no es válida", code: VALIDATION_ERROR, errors: [{field: version, message: Es obligatorio}]}}}}}}
+    Unauthenticated: {description: UNAUTHENTICATED, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {UNAUTHENTICATED: {value: {title: "Debe iniciar sesión", status: 401, detail: "Debe iniciar sesión", code: UNAUTHENTICATED}}}}}}
+    Forbidden: {description: FORBIDDEN, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {FORBIDDEN: {value: {title: "No tiene permiso para esta operación", status: 403, detail: "No tiene permiso para esta operación", code: FORBIDDEN}}}}}}
+    NotFound: {description: NOT_FOUND, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {NOT_FOUND: {value: {title: "El recurso no existe", status: 404, detail: "El recurso no existe", code: NOT_FOUND}}}}}}
+    IdentityUnavailable: {description: IDENTITY_UNAVAILABLE, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {IDENTITY_UNAVAILABLE: {value: {title: "No se pudo comprobar la sesión. Intente de nuevo", status: 503, detail: "No se pudo comprobar la sesión. Intente de nuevo", code: IDENTITY_UNAVAILABLE}}}}}}
+    Error: {description: Otro error, content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}, examples: {INTERNAL_ERROR: {value: {title: "Error interno del servidor", status: 500, detail: "Error interno del servidor", code: INTERNAL_ERROR}}}}}}
   schemas:
     Money: {type: number, description: Importe con dos decimales}
     Role: {type: string, enum: [OFFICER, CASHIER, SUPERVISOR]}
     ApplicationStatus: {type: string, enum: [IN_PROCESS, APPROVED, REJECTED]}
     Problem:
-      example: {title: La petición no es válida, status: 400, detail: La petición no es válida, code: VALIDATION_ERROR, errors: [{field: amount, message: Debe ser al menos 0.01}]}
       type: object
       required: [status, code]
       properties:
