@@ -1,6 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { api, type ClientSearch, type InboxSearch } from './endpoints';
-import { hasCode } from './errors';
 
 export const queries = {
   me: () => queryOptions({ queryKey: ['me'], queryFn: api.me, staleTime: Infinity }),
@@ -41,11 +40,7 @@ export const queries = {
   applicant: (id: number) =>
     queryOptions({
       queryKey: [...queries.allApplications, id, 'applicant'],
-      queryFn: () =>
-        api.applicant(id).catch((error: unknown) => {
-          if (hasCode(error, 'NOT_FOUND')) return null;
-          throw error;
-        }),
+      queryFn: async () => (await api.applicant(id)) ?? null,
     }),
   staff: () => queryOptions({ queryKey: ['staff'], queryFn: api.staff }),
   allClientLoans: ['clients', 'loans'] as const,
