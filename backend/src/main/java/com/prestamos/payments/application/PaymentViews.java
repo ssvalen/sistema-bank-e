@@ -37,6 +37,6 @@ class PaymentViews {
                 .sorted(Comparator.comparing(Allocation::installmentNumber))
                 .toList();
         return new PaymentView(payment.id(), payment.loanId(), payment.amount(), payment.paidAt(), cashier,
-                allocations, payment.principalBalanceAfter());
+                allocations, AllocationTotals.of(allocations), payment.principalBalanceAfter());
     }
 }
