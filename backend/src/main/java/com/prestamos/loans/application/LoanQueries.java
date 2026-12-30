@@ -50,8 +50,9 @@ public class LoanQueries {
     public LoanDetail find(long loanId) {
         Loan loan = loans.findWithInstallments(loanId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
-        return new LoanDetail(summary(loan, clients.requireOwner(loan)),
-                loan.installments().stream().map(InstallmentView::of).toList());
+        LoanSummary summary = summary(loan, clients.requireOwner(loan));
+        List<InstallmentView> schedule = loan.installments().stream().map(InstallmentView::of).toList();
+        return new LoanDetail(summary, schedule, ScheduleTotals.of(schedule));
     }
 
     private LoanSummary summary(Loan loan, long clientId) {

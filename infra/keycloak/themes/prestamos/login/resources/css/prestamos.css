@@ -1,0 +1,242 @@
+@font-face {
+  font-family: "Hanken Grotesk Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+
+html.login-pf, html.login-pf body {
+  height: 100%;
+  background: #f3f6fa;
+  color: #0f1e36;
+  font-family: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+}
+
+.login-pf .pf-v5-c-login {
+  display: block;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.login-pf .pf-v5-c-login__container {
+  display: grid;
+  grid-template-areas: none;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+}
+
+.login-pf .pf-v5-c-login__header {
+  grid-area: auto;
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 48px;
+  background: #102647 url("../img/calendario.svg") no-repeat left 48px top 48px / min(420px, 100% - 96px) auto;
+}
+
+.login-pf #kc-header-wrapper {
+  padding: 0;
+  color: #fff;
+  font-size: 2.25rem;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+.login-pf .pf-v5-c-login__main {
+  grid-area: auto;
+  align-self: center;
+  justify-self: center;
+  width: min(400px, 100% - 48px);
+  margin: 48px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.login-pf .pf-v5-c-login__main-header {
+  padding: 0 0 24px;
+  border: 0;
+}
+
+.login-pf .pf-v5-c-title {
+  color: #0f1e36;
+  font-family: inherit;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.login-pf .pf-v5-c-login__main-body {
+  padding: 0;
+}
+
+.login-pf .pf-v5-c-form {
+  display: grid;
+  gap: 20px;
+}
+
+.login-pf .pf-v5-c-form__label-text {
+  color: #0f1e36;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.login-pf .pf-v5-c-form__group-label {
+  padding-bottom: 6px;
+}
+
+.login-pf .pf-v5-c-form-control {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: none;
+}
+
+.login-pf .pf-v5-c-form-control::before,
+.login-pf .pf-v5-c-form-control::after,
+.login-pf .pf-v5-c-button::after {
+  border: 0;
+}
+
+.login-pf .pf-v5-c-form-control > input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #74859d;
+  border-radius: 6px;
+  outline: 0;
+  background: #fff;
+  color: #0f1e36;
+  font: 400 1rem "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-error > input {
+  border: 2px solid #a3261d;
+}
+
+.login-pf .pf-v5-c-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.login-pf .pf-v5-c-input-group__item.pf-m-fill {
+  flex: 1;
+}
+
+.login-pf .pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #74859d;
+  border-radius: 6px;
+  background: #fff;
+  color: #21508f;
+  cursor: pointer;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: #21508f;
+  color: #fff;
+  font: 600 1rem "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary:hover {
+  background: #183d70;
+}
+
+.login-pf .pf-v5-c-form__helper-text,
+.login-pf .pf-v5-c-helper-text__item.pf-m-error,
+.login-pf .pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text {
+  margin-top: 6px;
+  color: #a3261d;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.login-pf .pf-v5-c-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.login-pf .pf-v5-c-check__input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #21508f;
+}
+
+.login-pf .pf-v5-c-check__label {
+  color: #0f1e36;
+  font-size: 0.9375rem;
+}
+
+.login-pf .pf-v5-c-form__actions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.login-pf .pf-v5-c-button.pf-m-secondary {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #74859d;
+  border-radius: 6px;
+  background: #fff;
+  color: #21508f;
+  font: 600 1rem "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.login-pf .pf-v5-c-form-control > input:focus-visible,
+.login-pf .pf-v5-c-button:focus-visible {
+  outline: 3px solid #1273c4;
+  outline-offset: 2px;
+}
+
+@media (max-width: 899px) {
+  .login-pf .pf-v5-c-login__container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-pf .pf-v5-c-login__header {
+    padding: 128px 24px 24px;
+    background-position: left 24px top 24px;
+    background-size: 240px auto;
+  }
+
+  .login-pf #kc-header-wrapper {
+    font-size: 1.5rem;
+  }
+
+  .login-pf .pf-v5-c-login__main {
+    align-self: start;
+    margin: 32px 0;
+  }
+}
+
+/* PatternFly separa las acciones con márgenes negativos: aquí el botón se alinea con los campos. */
+.pf-v5-c-form__actions { margin: 0; }
+.pf-v5-c-form__actions > * { margin-inline: 0; }
