@@ -193,6 +193,33 @@ paths:
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentPreview"}}}}
         default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/payments/{paymentId}/reversal:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+      - {name: paymentId, in: path, required: true, schema: {type: integer, format: int64}}
+    post:
+      summary: Revertir el último pago (SUPERVISOR)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ReversalInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
+  /loans/{id}/settlement:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Importe para liquidar hoy (CASHIER)
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/SettlementQuote"}}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      summary: Liquidar el préstamo (CASHIER)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PaymentInput"}}}}
+      responses:
+        "201": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Payment"}}}}
+        default: {$ref: "#/components/responses/Error"}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -389,7 +416,7 @@ components:
         version: {type: integer}
     Installment:
       type: object
-      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, totalDue, pendingAmount, status]
+      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, interestWaived, totalDue, pendingAmount, status]
       properties:
         number: {type: integer}
         dueDate: {type: string, format: date}
@@ -397,6 +424,7 @@ components:
         interestDue: {$ref: "#/components/schemas/Money"}
         principalPaid: {$ref: "#/components/schemas/Money"}
         interestPaid: {$ref: "#/components/schemas/Money"}
+        interestWaived: {type: number, description: Interés condonado al liquidar}
         totalDue: {type: number, description: Capital e interés programados}
         pendingAmount: {type: number, description: Capital e interés no pagados}
         status: {type: string, enum: [PENDING, PARTIAL, PAID]}
@@ -429,13 +457,14 @@ components:
             scheduleTotals: {$ref: "#/components/schemas/ScheduleTotals"}
     ScheduleTotals:
       type: object
-      required: [principalDue, interestDue, totalDue, principalPaid, interestPaid, pendingAmount]
+      required: [principalDue, interestDue, totalDue, principalPaid, interestPaid, interestWaived, pendingAmount]
       properties:
         principalDue: {$ref: "#/components/schemas/Money"}
         interestDue: {$ref: "#/components/schemas/Money"}
         totalDue: {$ref: "#/components/schemas/Money"}
         principalPaid: {$ref: "#/components/schemas/Money"}
         interestPaid: {$ref: "#/components/schemas/Money"}
+        interestWaived: {$ref: "#/components/schemas/Money"}
         pendingAmount: {$ref: "#/components/schemas/Money"}
     AllocationTotals:
       type: object
@@ -455,6 +484,30 @@ components:
         installmentNumber: {type: integer}
         interest: {$ref: "#/components/schemas/Money"}
         principal: {$ref: "#/components/schemas/Money"}
+    ReversalInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 1, maxLength: 500}
+    Reversal:
+      type: object
+      description: Ausente si el pago no se revirtió
+      required: [id, reversedAt, reversedBy, reason, principalBalanceAfter]
+      properties:
+        id: {type: integer, format: int64}
+        reversedAt: {type: string, format: date-time}
+        reversedBy: {type: string}
+        reason: {type: string}
+        principalBalanceAfter: {$ref: "#/components/schemas/Money"}
+    SettlementQuote:
+      type: object
+      required: [amount, date, allocations, allocationTotals, interestWaived]
+      properties:
+        amount: {$ref: "#/components/schemas/Money"}
+        date: {type: string, format: date}
+        allocations: {type: array, items: {$ref: "#/components/schemas/Allocation"}}
+        allocationTotals: {$ref: "#/components/schemas/AllocationTotals"}
+        interestWaived: {$ref: "#/components/schemas/Money"}
     PaymentPreview:
       type: object
       required: [amount, maxPayable, allocations, allocationTotals, principalBalanceAfter]
@@ -466,10 +519,13 @@ components:
         principalBalanceAfter: {$ref: "#/components/schemas/Money"}
     Payment:
       type: object
-      required: [id, loanId, amount, paidAt, receivedBy, allocations, allocationTotals, principalBalanceAfter]
+      required: [id, loanId, kind, amount, paidAt, receivedBy, allocations, allocationTotals, principalBalanceAfter]
       properties:
         id: {type: integer, format: int64, description: Es también el número de recibo}
         loanId: {type: integer, format: int64}
+        kind: {type: string, enum: [REGULAR, SETTLEMENT]}
+        interestWaived: {type: number, description: Solo en una liquidación}
+        reversal: {$ref: "#/components/schemas/Reversal"}
         amount: {$ref: "#/components/schemas/Money"}
         paidAt: {type: string, format: date-time}
         receivedBy: {type: string}
