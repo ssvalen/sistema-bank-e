@@ -15,6 +15,15 @@ public interface LoanRepository extends Repository<Loan, Long> {
 
     Optional<Loan> findById(long id);
 
+    void flush();
+
+    /** Cuotas que dejaron de estar vigentes después de esa versión. */
+    @Query("SELECT i FROM Installment i WHERE i.loan.id = :loanId AND i.versionTo = :version ORDER BY i.number")
+    List<Installment> findClosedAfter(long loanId, int version);
+
+    @Query("SELECT i FROM Installment i WHERE i.id IN :ids")
+    List<Installment> findInstallments(Collection<Long> ids);
+
     @Query("SELECT l FROM Loan l JOIN FETCH l.installments WHERE l.id = :id")
     Optional<Loan> findWithInstallments(long id);
 

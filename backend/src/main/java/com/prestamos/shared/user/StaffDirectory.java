@@ -12,5 +12,8 @@ public interface StaffDirectory {
 
     boolean canDecide(long userId);
 
+    /** Usuario del sistema que figura como autor de lo enviado por el portal público. */
+    long publicPortalId();
+
     Map<Long, String> displayNames(Collection<Long> userIds);
 }

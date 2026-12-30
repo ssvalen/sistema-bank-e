@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = ValidDocument.Validator.class)
-@interface ValidDocument {
+public @interface ValidDocument {
 
     String message() default "Valor no válido";
 

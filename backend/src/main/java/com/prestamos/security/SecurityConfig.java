@@ -17,6 +17,7 @@ import org.springframework.boot.security.oauth2.server.resource.autoconfigure.se
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -29,13 +30,33 @@ import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
-/** Define los roles por endpoint según el contrato OpenAPI y deniega todo lo que no está aquí */
+/** Define las rutas públicas y los roles de las demás según el contrato, y deniega todo lo que no está aquí */
 @Configuration
 @Import({SecurityProblemWriter.class, IdentityClient.class, SessionIntrospection.class, SigningKeys.class})
 public class SecurityConfig {
 
     private static final String API = "/api/v1";
+
+    // Aparte de la API: sin sesión, y sin leer un token aunque llegue.
+    @Bean
+    @Order(1)
+    SecurityFilterChain publicPortal(HttpSecurity http) throws Exception {
+        PathPatternRequestMatcher.Builder path = PathPatternRequestMatcher.withDefaults();
+        return http
+                .securityMatcher(new OrRequestMatcher(
+                        path.matcher(GET, API + "/public/products"),
+                        path.matcher(POST, API + "/public/applications"),
+                        path.matcher(POST, API + "/public/applications/status")))
+                .csrf(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .build();
+    }
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, SecurityProblemWriter problems, JwtDecoder decoder,
@@ -98,6 +119,8 @@ public class SecurityConfig {
         allow(requests, GET, "/applications/{id}/assignments", OFFICER, SUPERVISOR);
         allow(requests, POST, "/applications/{id}/take", OFFICER, SUPERVISOR);
         allow(requests, POST, "/applications/{id}/reassign", SUPERVISOR);
+        allow(requests, GET, "/applications/{id}/applicant", OFFICER, SUPERVISOR);
+        allow(requests, POST, "/applications/{id}/verify", OFFICER, SUPERVISOR);
         allow(requests, POST, "/applications/{id}/approve", OFFICER, SUPERVISOR);
         allow(requests, POST, "/applications/{id}/reject", OFFICER, SUPERVISOR);
 
@@ -109,6 +132,8 @@ public class SecurityConfig {
         allow(requests, POST, "/loans/{id}/payments/{paymentId}/reversal", SUPERVISOR);
         allow(requests, GET, "/loans/{id}/settlement", CASHIER);
         allow(requests, POST, "/loans/{id}/settlement", CASHIER);
+        allow(requests, POST, "/loans/{id}/prepayments", CASHIER);
+        allow(requests, POST, "/loans/{id}/prepayments/preview", CASHIER);
 
         requests.anyRequest().denyAll();
     }

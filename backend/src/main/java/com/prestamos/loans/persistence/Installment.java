@@ -46,9 +46,14 @@ public class Installment {
     @Enumerated(EnumType.STRING)
     private InstallmentStatus status;
 
+    private int versionFrom;
+
+    // Última versión del cronograma que incluye la cuota, nula mientras está vigente.
+    private Integer versionTo;
+
     protected Installment() {}
 
-    Installment(Loan loan, InstallmentPlan plan) {
+    Installment(Loan loan, InstallmentPlan plan, int versionFrom) {
         this.loan = loan;
         this.number = plan.number();
         this.dueDate = plan.dueDate();
@@ -58,6 +63,14 @@ public class Installment {
         this.interestPaid = Amounts.ZERO;
         this.interestWaived = Amounts.ZERO;
         this.status = InstallmentStatus.PENDING;
+        this.versionFrom = versionFrom;
+    }
+
+    void close(int lastVersion) {
+        if (status != InstallmentStatus.PENDING) {
+            throw new IllegalStateException("Solo se cierra una cuota sin nada cobrado");
+        }
+        versionTo = lastVersion;
     }
 
     void update(InstallmentState state) {
@@ -87,6 +100,10 @@ public class Installment {
 
     public InstallmentStatus status() {
         return status;
+    }
+
+    public InstallmentPlan plan() {
+        return new InstallmentPlan(number, dueDate, principalDue, interestDue);
     }
 
     public InstallmentState state() {

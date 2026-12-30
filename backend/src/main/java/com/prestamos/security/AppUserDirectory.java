@@ -13,6 +13,9 @@ import org.springframework.stereotype.Service;
 @Service
 class AppUserDirectory implements UserDirectory, StaffDirectory {
 
+    // No es un identificador posible en Keycloak, que usa UUID.
+    private static final String PUBLIC_PORTAL = "system:public-portal";
+
     private final AppUserRepository users;
 
     AppUserDirectory(AppUserRepository users) {
@@ -36,6 +39,11 @@ class AppUserDirectory implements UserDirectory, StaffDirectory {
     @Override
     public boolean canDecide(long userId) {
         return users.existsByIdAndCanDecideTrue(userId);
+    }
+
+    @Override
+    public long publicPortalId() {
+        return users.findByKeycloakSub(PUBLIC_PORTAL).orElseThrow().id();
     }
 
     @Override

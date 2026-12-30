@@ -19,6 +19,7 @@ public enum ErrorCode {
     DUPLICATE_PRODUCT_NAME(HttpStatus.CONFLICT, "Ya existe un modelo con ese nombre"),
     APPLICATION_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "La solicitud ya tiene responsable"),
     NOT_ASSIGNEE(HttpStatus.CONFLICT, "Solo puede decidir la solicitud quien la tiene asignada"),
+    ALREADY_VERIFIED(HttpStatus.CONFLICT, "La solicitud ya está vinculada a un cliente"),
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "La clave de idempotencia ya se usó en otro pago"),
     PAYMENT_ALREADY_REVERSED(HttpStatus.CONFLICT, "El pago ya fue revertido"),
     NOT_LAST_PAYMENT(HttpStatus.CONFLICT, "Solo se puede revertir el último pago vigente"),
@@ -27,9 +28,12 @@ public enum ErrorCode {
     OUT_OF_PRODUCT_LIMITS(HttpStatus.UNPROCESSABLE_CONTENT, "Fuera de los límites del producto"),
     TOO_MANY_OPEN_APPLICATIONS(HttpStatus.UNPROCESSABLE_CONTENT, "El cliente tiene demasiadas solicitudes en proceso"),
     PRODUCT_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El modelo está desactivado y no admite solicitudes nuevas"),
+    APPLICANT_NOT_VERIFIED(HttpStatus.UNPROCESSABLE_CONTENT, "Verifique la identidad del solicitante antes de aprobar"),
     PAYMENT_EXCEEDS_MAXIMUM(HttpStatus.UNPROCESSABLE_CONTENT, "El pago supera el máximo aceptado"),
     LOAN_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no está activo"),
     SETTLEMENT_NOT_APPLICABLE(HttpStatus.UNPROCESSABLE_CONTENT, "No hay cuotas posteriores que liquidar"),
+    PREPAYMENT_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no admite un abono a capital ahora"),
+    PREPAYMENT_EXCEEDS_BALANCE(HttpStatus.UNPROCESSABLE_CONTENT, "El abono debe ser menor que el saldo pendiente"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
     IDENTITY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "No se pudo comprobar la sesión. Intente de nuevo");
 

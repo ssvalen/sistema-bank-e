@@ -4,7 +4,9 @@ import com.prestamos.loans.LoanPayments;
 import com.prestamos.loans.PayableLoan;
 import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.InstallmentLedger;
+import com.prestamos.payments.persistence.IdempotencyLock;
 import com.prestamos.payments.persistence.Payment;
+import com.prestamos.payments.persistence.PaymentKind;
 import com.prestamos.payments.persistence.PaymentRepository;
 import com.prestamos.payments.persistence.PaymentReversal;
 import com.prestamos.payments.persistence.ReversalRepository;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class ReversalRecorder {
 
+    private final IdempotencyLock keys;
     private final LoanPayments loans;
     private final PaymentRepository payments;
     private final ReversalRepository reversals;
@@ -31,8 +34,9 @@ class ReversalRecorder {
     private final PaymentViews views;
     private final Clock clock;
 
-    ReversalRecorder(LoanPayments loans, PaymentRepository payments, ReversalRepository reversals,
-            PaymentPlanner planner, PaymentViews views, Clock clock) {
+    ReversalRecorder(IdempotencyLock keys, LoanPayments loans, PaymentRepository payments,
+            ReversalRepository reversals, PaymentPlanner planner, PaymentViews views, Clock clock) {
+        this.keys = keys;
         this.loans = loans;
         this.payments = payments;
         this.reversals = reversals;
@@ -44,6 +48,7 @@ class ReversalRecorder {
     @RetryOnDeadlock
     @Transactional
     public PaymentOutcome reverse(long loanId, long paymentId, String reason, String idempotencyKey, long userId) {
+        keys.acquire(idempotencyKey);
         PayableLoan loan = loans.lockWithClient(loanId);
         String hash = RequestHash.reversal(loanId, paymentId, reason);
         Optional<PaymentReversal> original = reversals.findByIdempotencyKey(idempotencyKey);
@@ -64,11 +69,21 @@ class ReversalRecorder {
         }
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
-        List<InstallmentState> after =
-                InstallmentLedger.revert(loan.installments(), PaymentViews.allocations(payment, loan));
+        List<InstallmentState> after = restore(payment, loan);
         PaymentReversal reversal = reversals.save(new PaymentReversal(paymentId, reason, idempotencyKey, hash,
                 planner.principalBalance(after, LocalDate.ofInstant(now, clock.getZone())), now, userId));
-        loans.update(loanId, after);
         return new PaymentOutcome(views.of(payment, reversal, loan), false);
+    }
+
+    // Solo un abono cambió el cronograma: los demás pagos se descuentan de las mismas cuotas.
+    private List<InstallmentState> restore(Payment payment, PayableLoan loan) {
+        if (payment.kind() == PaymentKind.PRINCIPAL) {
+            long later = payments.countLater(loan.id(), PaymentKind.PRINCIPAL, payment.id());
+            return loans.revertPrepayment(loan.id(), payment.amount(), Math.toIntExact(later));
+        }
+        List<InstallmentState> after =
+                InstallmentLedger.revert(loan.installments(), views.of(payment, null, loan).allocations());
+        loans.update(loan.id(), after);
+        return after;
     }
 }
