@@ -37,12 +37,14 @@ WHEN NOT MATCHED THEN
         s.annual_rate, s.min_amount, s.min_term, s.max_term, DATEADD(DAY, -s.days_ago, @nine_today), @portal, 0)
 OUTPUT s.demo_key, INSERTED.id INTO @received;
 
--- Nadie conoce los códigos de seguimiento de estas solicitudes.
-INSERT INTO applicant (application_id, tracking_hash, document_type, document_number, first_name, last_name,
-    birth_date, address, email, phone)
+-- Los resúmenes son aleatorios: nadie conoce los códigos de seguimiento ni las claves de envío.
+INSERT INTO applicant (application_id, tracking_hash, submission_hash, request_hash, privacy_version, document_type,
+    document_number, first_name, last_name, birth_date, address, email, phone)
 SELECT i.application_id,
     LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(36), NEWID())), 2)),
-    'DPI', r.document_number, r.first_name, r.last_name, r.birth_date, r.address, r.email, r.phone
+    LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(36), NEWID())), 2)),
+    LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(36), NEWID())), 2)),
+    'demo', 'DPI', r.document_number, r.first_name, r.last_name, r.birth_date, r.address, r.email, r.phone
 FROM @request r
 JOIN @received i ON i.demo_key = r.demo_key;
 

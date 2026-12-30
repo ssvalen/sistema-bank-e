@@ -25,6 +25,9 @@ CREATE INDEX ix_loan_application_assignee
 CREATE TABLE applicant (
     application_id BIGINT NOT NULL,
     tracking_hash CHAR(64) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    submission_hash CHAR(64) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    request_hash CHAR(64) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    privacy_version VARCHAR(20) NOT NULL,
     document_type VARCHAR(10) NOT NULL,
     document_number VARCHAR(20) COLLATE Latin1_General_100_CI_AI NOT NULL,
     first_name NVARCHAR(100) COLLATE Latin1_General_100_CI_AI NOT NULL,
@@ -38,9 +41,13 @@ CREATE TABLE applicant (
     verified_at DATETIME2 NULL,
     CONSTRAINT pk_applicant PRIMARY KEY (application_id),
     CONSTRAINT uq_applicant_tracking_hash UNIQUE (tracking_hash),
+    CONSTRAINT uq_applicant_submission_hash UNIQUE (submission_hash),
     CONSTRAINT fk_applicant_application FOREIGN KEY (application_id) REFERENCES loan_application (id),
     CONSTRAINT fk_applicant_verified_by FOREIGN KEY (verified_by) REFERENCES app_user (id),
     CONSTRAINT ck_applicant_tracking_hash CHECK (tracking_hash NOT LIKE '%[^0-9a-f]%'),
+    CONSTRAINT ck_applicant_submission_hash CHECK (submission_hash NOT LIKE '%[^0-9a-f]%'),
+    CONSTRAINT ck_applicant_request_hash CHECK (request_hash NOT LIKE '%[^0-9a-f]%'),
+    CONSTRAINT ck_applicant_privacy_version CHECK (LEN(TRIM(privacy_version)) > 0),
     CONSTRAINT ck_applicant_document CHECK (
         (document_type = 'DPI'
             AND LEN(document_number) = 13
@@ -65,6 +72,6 @@ CREATE TABLE applicant (
 IF USER_ID(N'loans_app') IS NOT NULL
 BEGIN
     GRANT INSERT, DELETE ON applicant TO loans_app;
-    -- Los datos declarados no se corrigen.
-    GRANT UPDATE ON applicant (verified_by, verified_at) TO loans_app;
+    -- Los datos declarados no se corrigen. Un envío repetido recibe otro código de seguimiento.
+    GRANT UPDATE ON applicant (tracking_hash, verified_by, verified_at) TO loans_app;
 END;
