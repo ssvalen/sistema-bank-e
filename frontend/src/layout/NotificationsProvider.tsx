@@ -4,7 +4,9 @@ import Snackbar from '@mui/material/Snackbar';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { NotifyContext, type Notification } from '../shared/notifications';
+import { color } from '../theme';
 
+/** Muestra un aviso breve al pie de la pantalla. */
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<Notification | null>(null);
   const [open, setOpen] = useState(false);
@@ -27,14 +29,21 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           severity={current?.severity ?? 'success'}
           variant="filled"
           role="status"
+          sx={{
+            alignItems: 'center',
+            bgcolor: current?.severity === 'error' ? color.red700 : color.indigo950,
+            boxShadow: '0 16px 44px rgb(15 30 54 / 0.24)',
+            fontWeight: 550,
+            '& .MuiAlert-action': { pt: 0, alignItems: 'center' },
+          }}
           onClose={current?.link ? undefined : () => setOpen(false)}
           action={
             current?.link && (
               <Button
                 component={Link}
                 to={current.link.to}
-                color="inherit"
                 size="small"
+                sx={{ color: color.sky200, '&:hover': { bgcolor: 'rgb(255 255 255 / 0.12)' } }}
                 onClick={() => setOpen(false)}
               >
                 {current.link.label}

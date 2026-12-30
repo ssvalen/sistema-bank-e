@@ -1,67 +1,154 @@
-import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useOutletContext } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link as RouterLink, useOutletContext } from 'react-router';
 import { queries } from '../api/queries';
 import type { Client, LoanSummary } from '../api/types';
-import { Facts } from '../shared/Facts';
 import { Empty, LoadError, Loading } from '../shared/Feedback';
-import { formatDate, formatMoney, formatMonths, formatRate } from '../shared/format';
-import { LoanStatusChips } from '../shared/StatusChip';
+import { formatDate, formatMoney } from '../shared/format';
+import { Panel } from '../shared/Panel';
+import { ResponsiveTable, type Column } from '../shared/ResponsiveTable';
+import { LoanConditionChip, LoanStatusChips } from '../shared/StatusChip';
+import { color } from '../theme';
+import { PrincipalBar } from './PrincipalBar';
+import { formatProgress } from './progress';
 
+const muted = { color: color.gray500 };
+
+const COLUMNS: Column<LoanSummary>[] = [
+  { header: 'Préstamo', sortBy: ({ id }) => id, render: (loan) => <LoanLink loan={loan}>{loan.id}</LoanLink> },
+  { header: 'Estado', render: (loan) => <LoanStatusChips loan={loan} /> },
+  {
+    header: 'Capital aprobado',
+    numeric: true,
+    sortBy: ({ principal }) => principal,
+    render: ({ principal }) => formatMoney(principal),
+  },
+  {
+    header: 'Saldo pendiente',
+    numeric: true,
+    sortBy: ({ principalBalance }) => principalBalance,
+    render: ({ principalBalance }) => <b>{formatMoney(principalBalance)}</b>,
+  },
+  {
+    header: 'Capital pagado',
+    render: (loan) => (
+      <Box sx={{ width: 100 }}>
+        {formatProgress(loan)}
+        <PrincipalBar loan={loan} height={6} />
+      </Box>
+    ),
+  },
+  {
+    header: 'Importe vencido',
+    numeric: true,
+    sortBy: ({ overdueAmount }) => overdueAmount,
+    render: ({ overdueAmount }) => <Overdue amount={overdueAmount} />,
+  },
+  {
+    header: 'Próxima cuota',
+    numeric: true,
+    render: ({ nextInstallment }) =>
+      nextInstallment ? (
+        <>
+          {formatMoney(nextInstallment.pendingAmount)}
+          <Box sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>{formatDate(nextInstallment.dueDate)}</Box>
+        </>
+      ) : (
+        <Box component="span" sx={muted}>
+          Ninguna
+        </Box>
+      ),
+  },
+  {
+    header: 'Desembolso',
+    sortBy: ({ disbursementDate }) => disbursementDate,
+    render: ({ disbursementDate }) => formatDate(disbursementDate),
+  },
+];
+
+function LoanLink({ loan, children }: { loan: LoanSummary; children: ReactNode }) {
+  return (
+    <Link
+      component={RouterLink}
+      to={`/prestamos/${loan.id}`}
+      aria-label={`Ver cronograma y pagos del préstamo ${loan.id}`}
+      sx={{ fontWeight: 600 }}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Overdue({ amount }: { amount: number }) {
+  return (
+    <Box component="span" sx={amount > 0 ? { color: 'error.main', fontWeight: 600 } : muted}>
+      {formatMoney(amount)}
+    </Box>
+  );
+}
+
+function LoanItem({ loan }: { loan: LoanSummary }) {
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gap: 0.5,
+        '& > div': { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 },
+      }}
+    >
+      <div>
+        <LoanLink loan={loan}>Préstamo {loan.id}</LoanLink>
+        <LoanConditionChip loan={loan} />
+      </div>
+      <div>
+        <Box component="span" sx={{ color: 'text.secondary' }}>
+          Saldo pendiente
+        </Box>
+        <b>{formatMoney(loan.principalBalance)}</b>
+      </div>
+      {loan.overdueAmount > 0 && (
+        <div>
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            Importe vencido
+          </Box>
+          <Overdue amount={loan.overdueAmount} />
+        </div>
+      )}
+      <PrincipalBar loan={loan} height={10} />
+      <Box component="span" sx={{ color: 'text.secondary' }}>
+        {formatProgress(loan)} de {formatMoney(loan.principal)} pagado
+      </Box>
+    </Box>
+  );
+}
+
+/** Todos los préstamos de un cliente. */
 export function ClientLoansTab() {
   const client = useOutletContext<Client>();
   const { data, error, refetch } = useQuery(queries.clientLoans(client.id));
 
   if (error) return <LoadError error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Loading label="Cargando préstamos" />;
-  if (data.length === 0) {
-    return <Empty title="Este cliente no tiene préstamos">Se crean al aprobar una solicitud.</Empty>;
-  }
   return (
-    <Stack component="ul" aria-label="Préstamos" spacing={2} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-      {data.map((loan) => (
-        <li key={loan.id}>
-          <LoanCard loan={loan} />
-        </li>
-      ))}
-    </Stack>
-  );
-}
-
-function LoanCard({ loan }: { loan: LoanSummary }) {
-  return (
-    <Paper component="article" variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-      <Stack spacing={2}>
-        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-          <Typography component="h2" variant="h2" sx={{ mr: 1 }}>
-            Préstamo {loan.id}
-          </Typography>
-          <LoanStatusChips loan={loan} />
-        </Stack>
-        <Facts
-          items={[
-            { label: 'Saldo pendiente', value: formatMoney(loan.principalBalance) },
-            { label: 'Importe vencido', value: formatMoney(loan.overdueAmount) },
-            { label: 'Capital', value: formatMoney(loan.principal) },
-            { label: 'Cuota mensual', value: formatMoney(loan.installmentAmount) },
-            { label: 'Tasa anual', value: formatRate(loan.annualRate) },
-            { label: 'Plazo', value: formatMonths(loan.termMonths) },
-            { label: 'Fecha de desembolso', value: formatDate(loan.disbursementDate) },
-          ]}
+    <Panel label="Préstamos del cliente">
+      {!data ? (
+        <Loading label="Cargando préstamos" />
+      ) : data.length === 0 ? (
+        <Empty icon={CalendarMonthOutlined} title="Este cliente no tiene préstamos">
+          Se crean al aprobar una solicitud.
+        </Empty>
+      ) : (
+        <ResponsiveTable
+          label="Préstamos"
+          columns={COLUMNS}
+          rows={data}
+          rowKey={({ id }) => id}
+          initialSort={{ header: 'Desembolso', direction: 'desc' }}
+          summary={(loan) => <LoanItem loan={loan} />}
         />
-        <Button
-          component={Link}
-          to={`/prestamos/${loan.id}`}
-          variant="outlined"
-          sx={{ alignSelf: 'flex-start' }}
-          aria-label={`Ver cronograma y pagos del préstamo ${loan.id}`}
-        >
-          Ver cronograma y pagos
-        </Button>
-      </Stack>
-    </Paper>
+      )}
+    </Panel>
   );
 }
