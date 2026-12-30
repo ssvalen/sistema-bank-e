@@ -30,6 +30,8 @@ public enum ErrorCode {
     PAYMENT_EXCEEDS_MAXIMUM(HttpStatus.UNPROCESSABLE_CONTENT, "El pago supera el máximo aceptado"),
     LOAN_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no está activo"),
     SETTLEMENT_NOT_APPLICABLE(HttpStatus.UNPROCESSABLE_CONTENT, "No hay cuotas posteriores que liquidar"),
+    PREPAYMENT_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no admite un abono a capital ahora"),
+    PREPAYMENT_EXCEEDS_BALANCE(HttpStatus.UNPROCESSABLE_CONTENT, "El abono debe ser menor que el saldo pendiente"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
     IDENTITY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "No se pudo comprobar la sesión. Intente de nuevo");
 

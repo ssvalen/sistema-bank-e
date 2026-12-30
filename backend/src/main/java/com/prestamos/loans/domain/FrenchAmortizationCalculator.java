@@ -12,7 +12,6 @@ import java.util.Objects;
 public final class FrenchAmortizationCalculator implements AmortizationCalculator {
 
     private static final MathContext PRECISION = MathContext.DECIMAL128;
-    private static final BigDecimal MONTHS_PER_YEAR = BigDecimal.valueOf(12);
     private static final int RATE_SCALE = 6;
 
     @Override
@@ -29,8 +28,7 @@ public final class FrenchAmortizationCalculator implements AmortizationCalculato
         BigDecimal balance = principal.setScale(Amounts.SCALE);
         List<InstallmentPlan> schedule = new ArrayList<>();
         for (int number = 1; number <= termMonths; number++) {
-            BigDecimal interest = balance.multiply(annualRate)
-                    .divide(MONTHS_PER_YEAR, Amounts.SCALE, RoundingMode.HALF_UP);
+            BigDecimal interest = MonthlyInterest.of(balance, annualRate);
             boolean last = number == termMonths;
             BigDecimal principalDue = last ? balance : payment.subtract(interest);
             if (principalDue.signum() <= 0 || !last && principalDue.compareTo(balance) >= 0) {
@@ -45,7 +43,7 @@ public final class FrenchAmortizationCalculator implements AmortizationCalculato
     }
 
     private static BigDecimal payment(BigDecimal principal, BigDecimal annualRate, int termMonths) {
-        BigDecimal monthlyRate = annualRate.divide(MONTHS_PER_YEAR, PRECISION);
+        BigDecimal monthlyRate = annualRate.divide(MonthlyInterest.MONTHS_PER_YEAR, PRECISION);
         BigDecimal growth = BigDecimal.ONE.add(monthlyRate).pow(termMonths, PRECISION);
         // Equivale a P * i / (1 - (1 + i)^-n) sin potencias negativas.
         return principal.multiply(monthlyRate).multiply(growth)

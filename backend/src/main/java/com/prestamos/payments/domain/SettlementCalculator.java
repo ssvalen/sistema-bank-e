@@ -31,17 +31,6 @@ public final class SettlementCalculator {
                 waive(InstallmentLedger.apply(installments, allocations), later)));
     }
 
-    /**
-     * Interés que condonó una liquidación hecha en esa fecha, aunque después se revirtiera. Las cuotas
-     * posteriores a la cuota en curso no se adelantan, así que se condona todo su interés programado.
-     */
-    public BigDecimal interestWaived(List<InstallmentState> installments, LocalDate date) {
-        return interest(PaymentWindow.of(installments.stream()
-                .map(i -> new InstallmentState(i.number(), i.dueDate(), i.principalDue(), i.interestDue(),
-                        Amounts.ZERO, Amounts.ZERO))
-                .toList(), date).later());
-    }
-
     private static List<InstallmentState> waive(List<InstallmentState> installments, List<PendingInstallment> later) {
         Map<Integer, BigDecimal> waived = later.stream()
                 .collect(Collectors.toMap(PendingInstallment::number, PendingInstallment::interest));
