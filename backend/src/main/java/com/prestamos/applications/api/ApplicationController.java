@@ -37,13 +37,22 @@ class ApplicationController {
 
     @GetMapping("/clients/{id}/applications")
     List<ApplicationResponse> list(@PathVariable long id, @RequestParam(required = false) ApplicationStatus status) {
-        return applications.list(id, status).stream().map(ApplicationResponse::from).toList();
+        long userId = currentUser.id();
+        return applications.list(id, status).stream()
+                .map(details -> ApplicationResponse.from(details, userId))
+                .toList();
     }
 
     @PostMapping("/clients/{id}/applications")
     @ResponseStatus(HttpStatus.CREATED)
     ApplicationResponse create(@PathVariable long id, @Valid @RequestBody ApplicationInput input) {
-        return ApplicationResponse.from(applications.create(input.forClient(id), currentUser.id()));
+        long userId = currentUser.id();
+        return ApplicationResponse.from(applications.create(input.forClient(id), userId), userId);
+    }
+
+    @GetMapping("/applications/{id}")
+    ApplicationResponse get(@PathVariable long id) {
+        return ApplicationResponse.from(applications.get(id), currentUser.id());
     }
 
     @PostMapping("/applications/{id}/approve")
@@ -61,7 +70,7 @@ class ApplicationController {
     private ApplicationResponse decide(String event, long id, LongFunction<ApplicationDetails> decision) {
         long userId = currentUser.id();
         try {
-            ApplicationResponse response = ApplicationResponse.from(decision.apply(userId));
+            ApplicationResponse response = ApplicationResponse.from(decision.apply(userId), userId);
             log.info("{} de solicitud: result={} user={} application={} loan={}",
                     event, response.status(), userId, id, response.loanId());
             return response;

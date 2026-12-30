@@ -11,7 +11,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Solicitud de préstamo de un cliente, que admite una sola decisión y guarda quién la tomó y cuándo */
+/** Solicitud de préstamo de un cliente, con las condiciones del modelo, su responsable y una sola decisión */
 @Entity
 @Table(name = "loan_application")
 public class LoanApplication {
@@ -47,6 +47,10 @@ public class LoanApplication {
     @Enumerated(EnumType.STRING)
     private ApplicationStatus status;
 
+    private Long assignedTo;
+
+    private Instant assignedAt;
+
     private String decisionNote;
 
     private Long decidedBy;
@@ -81,6 +85,16 @@ public class LoanApplication {
         this.createdAt = createdAt;
     }
 
+    public boolean isAssignedTo(long userId) {
+        return assignedTo != null && assignedTo == userId;
+    }
+
+    public void assign(long userId, Instant at) {
+        requireInProcess();
+        assignedTo = userId;
+        assignedAt = at;
+    }
+
     public void approve(String comment, long userId, Instant at) {
         decide(ApplicationStatus.APPROVED, comment, userId, at);
     }
@@ -90,13 +104,17 @@ public class LoanApplication {
     }
 
     private void decide(ApplicationStatus decision, String note, long userId, Instant at) {
-        if (status != ApplicationStatus.IN_PROCESS) {
-            throw new IllegalStateException("La solicitud ya fue decidida");
-        }
+        requireInProcess();
         status = decision;
         decisionNote = note;
         decidedBy = userId;
         decidedAt = at;
+    }
+
+    private void requireInProcess() {
+        if (status != ApplicationStatus.IN_PROCESS) {
+            throw new IllegalStateException("La solicitud ya fue decidida");
+        }
     }
 
     public long id() {
@@ -109,6 +127,22 @@ public class LoanApplication {
 
     public long productId() {
         return productId;
+    }
+
+    public BigDecimal annualRate() {
+        return annualRate;
+    }
+
+    public BigDecimal minAmount() {
+        return minAmount;
+    }
+
+    public int minTerm() {
+        return minTerm;
+    }
+
+    public int maxTerm() {
+        return maxTerm;
     }
 
     public BigDecimal requestedAmount() {
@@ -137,6 +171,14 @@ public class LoanApplication {
 
     public ApplicationStatus status() {
         return status;
+    }
+
+    public Long assignedTo() {
+        return assignedTo;
+    }
+
+    public Instant assignedAt() {
+        return assignedAt;
     }
 
     public String decisionNote() {

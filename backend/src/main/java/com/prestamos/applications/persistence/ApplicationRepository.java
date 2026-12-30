@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-/** Consulta y borra las solicitudes de un cliente */
+/** Consulta, bloquea y borra las solicitudes de un cliente */
 public interface ApplicationRepository extends JpaRepository<LoanApplication, Long> {
 
     @Query("""
@@ -26,6 +26,10 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
     // No carga la entidad: se lee después de bloquear al cliente, con su estado actual.
     @Query("SELECT a.clientId FROM LoanApplication a WHERE a.id = :id")
     Optional<Long> findClientId(long id);
+
+    // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
+    @Query(nativeQuery = true, value = "SELECT id FROM loan_application WITH (UPDLOCK, ROWLOCK) WHERE id = :id")
+    Optional<Long> lock(long id);
 
     @Modifying
     @Query("DELETE FROM LoanApplication a WHERE a.clientId = :clientId")
