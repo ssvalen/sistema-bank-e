@@ -41,12 +41,11 @@ public class LoanProduct {
 
     protected LoanProduct() {}
 
-    public LoanProduct(ProductData data) {
-        set(data);
-        active = true;
+    public LoanProduct(ProductData data, long userId, Instant at) {
+        update(data, true, userId, at);
     }
 
-    public void update(ProductData data, boolean active, long userId, Instant at) {
+    public final void update(ProductData data, boolean active, long userId, Instant at) {
         set(data);
         this.active = active;
         updatedBy = userId;
@@ -60,6 +59,10 @@ public class LoanProduct {
         maxAmount = data.maxAmount();
         minTerm = data.minTerm();
         maxTerm = data.maxTerm();
+    }
+
+    public ProductTerms terms() {
+        return new ProductTerms(annualRate, minAmount, maxAmount, minTerm, maxTerm, active);
     }
 
     public boolean allowsAmount(BigDecimal amount) {
