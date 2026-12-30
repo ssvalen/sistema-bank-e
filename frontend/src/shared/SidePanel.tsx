@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import Typography from '@mui/material/Typography';
-import { useEffect, type ReactNode, type Ref } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import { color, SIDE_PANEL_WIDTH } from '../theme';
-import { recoverFocus } from './pageTitle';
+import { useFocusRecovery } from './pageTitle';
 
 interface SidePanelProps {
   titleId: string;
@@ -17,7 +17,7 @@ interface SidePanelProps {
 /** Panel modal a la derecha. En teléfono ocupa toda la pantalla. */
 export function SidePanel({ titleId, children, onClose, beside = false, className }: SidePanelProps) {
   // Al terminar una operación puede haber desaparecido el botón que abrió el panel.
-  useEffect(() => () => queueMicrotask(recoverFocus), []);
+  useFocusRecovery();
 
   return (
     <Drawer

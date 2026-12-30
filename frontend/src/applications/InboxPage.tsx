@@ -68,7 +68,7 @@ function Inbox() {
     filters.map(({ value }) => value),
   );
   const { data, error, isFetching, refetch } = useQuery(queries.inbox(search));
-  const { take, takingId, problem } = useTake(({ id }) => void navigate(`/solicitudes/${id}`));
+  const { take, takingId, problem } = useTake(({ id }) => void navigate(`/solicitudes/${id}`, { state: { taken: true } }));
   const [assigning, setAssigning] = useState<InboxItem | null>(null);
   const [changedId, setChangedId] = useState<number | null>(null);
 

@@ -3,8 +3,8 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Link as RouterLink } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link as RouterLink, useLocation } from 'react-router';
 import { hasCode } from '../api/errors';
 import { queries } from '../api/queries';
 import type { Application } from '../api/types';
@@ -16,6 +16,7 @@ import { Facts } from '../shared/Facts';
 import { LoadError, Loading } from '../shared/Feedback';
 import { formatInstant, formatMoney, formatMonths, formatRate } from '../shared/format';
 import { PageHeader } from '../shared/PageHeader';
+import { recoverFocus, useFocusRecovery } from '../shared/pageTitle';
 import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
 import { ApplicationStatusChip } from '../shared/StatusChip';
@@ -68,6 +69,14 @@ function ApplicationContent({ application }: { application: Application }) {
   const [panel, setPanel] = useState<OpenPanel | null>(null);
   const inProcess = application.status === 'IN_PROCESS';
   const free = !application.assignedTo;
+  // Los botones cambian con la persona responsable.
+  useFocusRecovery(application.assignedTo);
+  // Al tomarla en el buzón, el botón que tenía el foco quedó en la otra página.
+  const { state } = useLocation();
+  const taken = Boolean((state as { taken?: boolean } | null)?.taken);
+  useEffect(() => {
+    if (taken) recoverFocus();
+  }, [taken]);
   const open = (action: OpenPanel['action']) => setPanel({ action, application });
 
   return (
