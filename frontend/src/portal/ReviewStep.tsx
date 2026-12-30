@@ -8,20 +8,13 @@ import { AmountList } from '../shared/AmountList';
 import { parseAmount } from '../shared/amount';
 import { formatDate, formatMoney, formatMonths, formatRate } from '../shared/format';
 import { DOCUMENT_LABEL } from '../shared/labels';
-import type { PrivacyNotice } from './portalApi';
 import { PortalHeading } from './PortalHeading';
-import { PrivacyConsent } from './PrivacyConsent';
 import { useRequest } from './request';
 import { findProduct } from './requestForm';
 import { SubmitProblem } from './SubmitProblem';
 
-interface ReviewStepProps {
-  products: Product[];
-  notice: PrivacyNotice;
-}
-
-/** Paso 4: revisar, aceptar el aviso y enviar. Con un envío en duda solo permite repetirlo igual. */
-export function ReviewStep({ products, notice }: ReviewStepProps) {
+/** Paso 4: revisar y enviar. Con un envío en duda solo permite repetirlo igual. */
+export function ReviewStep({ products }: { products: Product[] }) {
   const { form, advance, doubtful, sending, submit } = useRequest();
   const values = form.getValues();
   const product = findProduct(products, values.productId);
@@ -80,12 +73,9 @@ export function ReviewStep({ products, notice }: ReviewStepProps) {
           />
         </ReviewSection>
         {!doubtful && (
-          <>
-            <PrivacyConsent notice={notice} />
-            <Typography>
-              Al enviar verá un código de seguimiento. <b>Se muestra una sola vez</b>, así que tenga dónde guardarlo.
-            </Typography>
-          </>
+          <Typography>
+            Al enviar verá un código de seguimiento. <b>Se muestra una sola vez</b>, así que tenga dónde guardarlo.
+          </Typography>
         )}
         <Box sx={{ display: 'flex', gap: 1.5, '& > *': { flex: { xs: 1, sm: 'none' } } }}>
           {!doubtful && (

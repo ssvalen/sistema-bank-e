@@ -10,11 +10,10 @@ export interface Submission {
   input: PublicApplicationInput;
 }
 
-export type Problem = 'unknown' | 'rate' | 'full' | 'privacy' | 'product' | 'data' | 'size' | 'consent' | 'other';
+export type Problem = 'unknown' | 'rate' | 'full' | 'product' | 'data' | 'size' | 'other';
 
 export function problemOf(error: unknown): Problem {
   if (hasCode(error, 'PORTAL_FULL')) return 'full';
-  if (hasCode(error, 'PRIVACY_NOTICE_CHANGED')) return 'privacy';
   if (hasCode(error, 'PRODUCT_INACTIVE')) return 'product';
   if (hasCode(error, 'OUT_OF_PRODUCT_LIMITS')) return 'data';
   if (isOutcomeUnknown(error)) return 'unknown';
@@ -40,11 +39,6 @@ export interface RequestState {
   sending: boolean;
   /** Es un objeto nuevo en cada intento, para anunciar también el que se repite. */
   problem: { kind: Problem } | null;
-  /** Versión del aviso que la persona aceptó. */
-  accepted: string | null;
-  accept: (version: string | null) => void;
-  /** Versión que el servidor ya no admite. */
-  outdated: string | null;
   submit: () => void;
   /** Código recibido. Solo existe aquí y se borra al terminar. */
   trackingCode: string | null;
