@@ -17,7 +17,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = {})
-@interface AsciiEmail {
+public @interface AsciiEmail {
 
     String message() default "Debe ser un correo válido, sin tildes, ñ ni caracteres especiales";
 

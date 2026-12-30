@@ -6,10 +6,14 @@ import org.springframework.data.domain.Sort.Direction;
 public enum InboxSort {
     CREATED("a.createdAt"),
     ID("a.id"),
-    CLIENT("c.firstName", "c.lastName"),
+    CLIENT(InboxSort.FIRST_NAME, InboxSort.LAST_NAME),
     PRODUCT("p.name"),
     AMOUNT("a.requestedAmount"),
     ASSIGNEE("u.displayName");
+
+    // El nombre del cliente o, sin él, el que declaró el solicitante.
+    static final String FIRST_NAME = "COALESCE(c.firstName, d.firstName)";
+    static final String LAST_NAME = "COALESCE(c.lastName, d.lastName)";
 
     private final String[] paths;
 

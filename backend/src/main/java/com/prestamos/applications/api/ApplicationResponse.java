@@ -8,8 +8,9 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /** Solicitud tal como la recibe la interfaz, con su responsable, su decisión y el préstamo que originó */
-record ApplicationResponse(long id, long clientId, long productId, String productName, BigDecimal annualRate,
-                           BigDecimal minAmount, int minTerm, int maxTerm, BigDecimal requestedAmount,
+record ApplicationResponse(long id, Long clientId, boolean verified, long productId, String productName,
+                           BigDecimal annualRate, BigDecimal minAmount, int minTerm, int maxTerm,
+                           BigDecimal requestedAmount,
                            int requestedTerm, String purpose, BigDecimal monthlyIncome, String occupation,
                            String notes, ApplicationStatus status, int version, Instant createdAt,
                            String assignedTo, Instant assignedAt, boolean assignedToMe, String decisionNote,
@@ -19,7 +20,8 @@ record ApplicationResponse(long id, long clientId, long productId, String produc
     static ApplicationResponse from(ApplicationDetails details, long userId) {
         LoanApplication application = details.application();
         ApprovedLoan loan = details.loan();
-        return new ApplicationResponse(application.id(), application.clientId(), application.productId(),
+        return new ApplicationResponse(application.id(), application.clientId(), application.isVerified(),
+                application.productId(),
                 details.productName(), application.annualRate(), application.minAmount(), application.minTerm(),
                 application.maxTerm(), application.requestedAmount(), application.requestedTerm(),
                 application.purpose(), application.monthlyIncome(), application.occupation(), application.notes(),

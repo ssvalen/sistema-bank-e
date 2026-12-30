@@ -27,6 +27,13 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
     @Query("SELECT a.clientId FROM LoanApplication a WHERE a.id = :id")
     Optional<Long> findClientId(long id);
 
+    // Distingue una solicitud sin cliente de una que no existe.
+    @Query("""
+            SELECT new com.prestamos.applications.persistence.ApplicationOwner(a.clientId)
+            FROM LoanApplication a WHERE a.id = :id
+            """)
+    Optional<ApplicationOwner> findOwner(long id);
+
     // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
     @Query(nativeQuery = true, value = "SELECT id FROM loan_application WITH (UPDLOCK, ROWLOCK) WHERE id = :id")
     Optional<Long> lock(long id);
