@@ -1,5 +1,6 @@
 package com.prestamos.applications.application;
 
+import com.prestamos.applications.domain.Applicant;
 import com.prestamos.applications.domain.ApplicationStatus;
 import com.prestamos.applications.domain.LoanApplication;
 import com.prestamos.applications.domain.LoanProduct;
@@ -110,7 +111,7 @@ public class ApplicationService {
 
     // La vinculación es definitiva, por eso se comprueba con el cliente y la solicitud bloqueados.
     @Transactional
-    public ApplicationDetails verify(long id, int version, long clientId, long userId) {
+    public VerifiedApplication verify(long id, int version, long clientId, long userId) {
         LoanApplication application = access.lockToLink(id, clientId);
         requireAssignee(application, userId, "Solo puede verificar la solicitud quien la tiene asignada");
         if (application.isVerified()) {
@@ -118,10 +119,13 @@ public class ApplicationService {
         }
         ApplicationAccess.requireVersion(application, version);
         requireRoomForAnother(clientId);
+        Applicant applicant = applicants.findById(id).orElseThrow();
+        boolean documentMatches = clients.findActive(applicant.documentType(), applicant.documentNumber())
+                .filter(match -> match == clientId).isPresent();
         application.verify(clientId);
-        applicants.findById(id).orElseThrow().verify(userId, now());
+        applicant.verify(userId, now());
         applications.flush();
-        return describer.describe(application);
+        return new VerifiedApplication(describer.describe(application), documentMatches);
     }
 
     private LoanApplication lockToDecide(long id, int version, long userId) {

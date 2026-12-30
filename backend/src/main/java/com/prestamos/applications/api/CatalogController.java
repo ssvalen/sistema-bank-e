@@ -1,6 +1,7 @@
 package com.prestamos.applications.api;
 
 import com.prestamos.applications.application.CatalogService;
+import com.prestamos.applications.application.ProductChange;
 import com.prestamos.applications.domain.LoanProduct;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.user.CurrentUser;
@@ -43,7 +44,7 @@ class CatalogController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     CatalogProduct create(@Valid @RequestBody ProductInput input) {
-        return change("Alta", null, userId -> catalog.create(input));
+        return change("Alta", null, userId -> catalog.create(input, userId));
     }
 
     @PutMapping("/{id}")
@@ -53,13 +54,14 @@ class CatalogController {
     }
 
     // Se registra aquí, con la transacción ya confirmada o revertida.
-    private CatalogProduct change(String event, Long id, LongFunction<LoanProduct> operation) {
+    private CatalogProduct change(String event, Long id, LongFunction<ProductChange> operation) {
         long userId = currentUser.id();
         try {
-            CatalogProduct product = CatalogProduct.from(operation.apply(userId));
-            log.info("{} de modelo: result=OK user={} product={} active={} version={}",
-                    event, userId, product.id(), product.active(), product.version());
-            return product;
+            ProductChange change = operation.apply(userId);
+            LoanProduct product = change.product();
+            log.info("{} de modelo: result=OK user={} product={} version={} before={} after={}",
+                    event, userId, product.id(), product.version(), change.before(), product.terms());
+            return CatalogProduct.from(product);
         } catch (RuntimeException ex) {
             log.warn("{} de modelo: result={} user={} product={}",
                     event, ex instanceof ApiException api ? api.code() : "ERROR", userId, id);

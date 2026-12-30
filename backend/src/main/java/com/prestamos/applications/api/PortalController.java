@@ -6,6 +6,7 @@ import com.prestamos.applications.application.PortalService;
 import com.prestamos.applications.domain.PublicStatus;
 import com.prestamos.applications.domain.TrackingCode;
 import com.prestamos.shared.error.ApiException;
+import com.prestamos.shared.error.OutcomeUnknownException;
 import com.prestamos.shared.web.IdempotencyKey;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -58,7 +59,8 @@ class PortalController {
                     receipt.replayed() ? "REPLAYED" : "RECEIVED", receipt.applicationId());
             return new TrackingCodeMessage(receipt.code().formatted());
         } catch (RuntimeException ex) {
-            log.warn("Solicitud del portal: result={}", ex instanceof ApiException api ? api.code() : "ERROR");
+            log.warn("Solicitud del portal: result={}", ex instanceof ApiException api ? api.code()
+                    : ex instanceof OutcomeUnknownException ? "TIMEOUT" : "ERROR");
             throw ex;
         }
     }
