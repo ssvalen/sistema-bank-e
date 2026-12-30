@@ -1,6 +1,5 @@
 import { createElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
-import { ClientListPage } from './clients/ClientListPage';
 import { AppLayout } from './layout/AppLayout';
 import { lazyPage } from './layout/lazyPage';
 import { NotFoundPage, RouteErrorPage } from './layout/MessagePages';
@@ -21,7 +20,7 @@ export const routes: RouteObject[] = [
     ErrorBoundary: RouteErrorPage,
     children: [
       { index: true, element: createElement(Navigate, { to: '/clientes', replace: true }) },
-      { path: 'clientes', Component: ClientListPage, ErrorBoundary: PageErrorBoundary },
+      page('clientes', () => import('./clients/ClientListPage').then((module) => module.ClientListPage)),
       page('clientes/nuevo', () => clientForms().then((module) => module.NewClientPage)),
       page('clientes/:id/editar', () => clientForms().then((module) => module.EditClientPage)),
       {
@@ -38,6 +37,11 @@ export const routes: RouteObject[] = [
           page('prestamos', () => import('./loans/ClientLoansTab').then((module) => module.ClientLoansTab)),
         ],
       },
+      page('solicitudes', () => import('./applications/InboxPage').then((module) => module.InboxPage)),
+      page('solicitudes/:id', () =>
+        import('./applications/ApplicationPage').then((module) => module.ApplicationPage),
+      ),
+      page('modelos', () => import('./products/ProductsPage').then((module) => module.ProductsPage)),
       page('prestamos/:id', () => import('./loans/LoanPage').then((module) => module.LoanPage)),
       { path: '*', Component: NotFoundPage },
     ],

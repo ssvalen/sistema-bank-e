@@ -1,4 +1,6 @@
+import InboxOutlined from '@mui/icons-material/InboxOutlined';
 import KeyOutlined from '@mui/icons-material/KeyOutlined';
+import LayersOutlined from '@mui/icons-material/LayersOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import PeopleOutlined from '@mui/icons-material/PeopleOutlined';
 import PersonOutlined from '@mui/icons-material/PersonOutlined';
@@ -8,8 +10,11 @@ import ButtonBase, { type ButtonBaseProps } from '@mui/material/ButtonBase';
 import CircularProgress from '@mui/material/CircularProgress';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import type { ElementType } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, type ElementType } from 'react';
 import { Link, useLocation } from 'react-router';
+import type { InboxSearch } from '../api/endpoints';
+import { queries } from '../api/queries';
 import { session } from '../auth/session';
 import { useCurrentUser } from '../auth/user';
 import type { IconComponent } from '../shared/icon';
@@ -17,7 +22,34 @@ import { ROLE_LABEL } from '../shared/labels';
 import { color, TOP_BAR_HEIGHT } from '../theme';
 import { BrandMark } from './BrandMark';
 
-const SECTIONS = [{ to: '/clientes', label: 'Clientes', icon: PeopleOutlined, pages: /^\/(clientes|prestamos)(\/|$)/ }];
+interface Section {
+  to: string;
+  label: string;
+  icon: IconComponent;
+  pages: RegExp;
+}
+
+const CLIENTS: Section = {
+  to: '/clientes',
+  label: 'Clientes',
+  icon: PeopleOutlined,
+  pages: /^\/(clientes|prestamos)(\/|$)/,
+};
+const INBOX: Section = {
+  to: '/solicitudes',
+  label: 'Solicitudes',
+  icon: InboxOutlined,
+  pages: /^\/solicitudes(\/|$)/,
+};
+const PRODUCTS: Section = {
+  to: '/modelos',
+  label: 'Modelos de préstamo',
+  icon: LayersOutlined,
+  pages: /^\/modelos(\/|$)/,
+};
+
+// Solo interesan los contadores, que cubren todo el buzón.
+const COUNTS: InboxSearch = { assignment: 'ALL', sort: 'CREATED', direction: 'ASC', page: 0, size: 1 };
 
 interface SideMenuProps {
   /** Muestra solo los iconos; el nombre queda para lectores de pantalla y al pasar o enfocar. */
@@ -32,6 +64,17 @@ interface SideMenuProps {
 export function SideMenu({ compact, toggleLabel, onToggle, onNavigate, password }: SideMenuProps) {
   const user = useCurrentUser();
   const { pathname } = useLocation();
+  const { data: inbox } = useQuery({ ...queries.inbox(COUNTS), enabled: user.canManage });
+  // Cada rol ve lo que le toca atender, lo suyo o lo que falta por asignar.
+  const waiting =
+    inbox &&
+    (user.canSupervise
+      ? { value: inbox.counts.unassigned, meaning: 'sin asignar' }
+      : { value: inbox.counts.mine, meaning: 'asignadas a usted' });
+  const groups = [
+    { title: 'Operación', sections: user.canManage ? [CLIENTS, INBOX] : [CLIENTS] },
+    ...(user.canSupervise ? [{ title: 'Administración', sections: [PRODUCTS] }] : []),
+  ];
   const roles = user.roles.map((role) => ROLE_LABEL[role]).join(', ');
 
   return (
@@ -97,22 +140,27 @@ export function SideMenu({ compact, toggleLabel, onToggle, onNavigate, password 
       </Box>
 
       <Box component="nav" aria-label="Secciones">
-        {!compact && (
-          <Typography variant="body2" sx={{ px: 1.25, pt: 1.5, pb: 0.5, color: color.indigo300, fontWeight: 600 }}>
-            Operación
-          </Typography>
-        )}
-        {SECTIONS.map(({ to, label, icon, pages }) => (
-          <MenuEntry
-            key={to}
-            component={Link}
-            to={to}
-            icon={icon}
-            label={label}
-            compact={compact}
-            aria-current={pathname === to ? 'page' : pages.test(pathname) ? 'true' : undefined}
-            onClick={onNavigate}
-          />
+        {groups.map(({ title, sections }) => (
+          <Fragment key={title}>
+            {!compact && (
+              <Typography variant="body2" sx={{ px: 1.25, pt: 1.5, pb: 0.5, color: color.indigo300, fontWeight: 600 }}>
+                {title}
+              </Typography>
+            )}
+            {sections.map((section) => (
+              <MenuEntry
+                key={section.to}
+                component={Link}
+                to={section.to}
+                icon={section.icon}
+                label={section.label}
+                count={section === INBOX ? waiting : undefined}
+                compact={compact}
+                aria-current={pathname === section.to ? 'page' : section.pages.test(pathname) ? 'true' : undefined}
+                onClick={onNavigate}
+              />
+            ))}
+          </Fragment>
         ))}
       </Box>
 
@@ -164,16 +212,20 @@ interface MenuEntryProps extends ButtonBaseProps {
   label: string;
   compact: boolean;
   busy?: boolean;
+  /** Cantidad pendiente y lo que significa. */
+  count?: { value: number; meaning: string };
   component?: ElementType;
   to?: string;
 }
 
-function MenuEntry({ icon: Icon, label, compact, busy, ...props }: MenuEntryProps) {
+function MenuEntry({ icon: Icon, label, compact, busy, count, ...props }: MenuEntryProps) {
+  const pending = count && count.value > 0 ? count : undefined;
+  const fullLabel = pending ? `${label}, ${pending.value} ${pending.meaning}` : label;
   return (
-    <Tooltip title={compact && !props.disabled ? label : ''} placement="right">
+    <Tooltip title={compact && !props.disabled ? fullLabel : ''} placement="right">
       <ButtonBase
         {...props}
-        aria-label={compact ? label : undefined}
+        aria-label={compact || pending ? fullLabel : undefined}
         sx={{
           display: 'flex',
           justifyContent: compact ? 'center' : 'flex-start',
@@ -192,6 +244,11 @@ function MenuEntry({ icon: Icon, label, compact, busy, ...props }: MenuEntryProp
       >
         {busy ? <CircularProgress size={20} color="inherit" aria-hidden="true" /> : <Icon fontSize="small" />}
         {!compact && label}
+        {!compact && pending && (
+          <Box component="span" sx={{ ml: 'auto', fontSize: '0.8125rem', fontWeight: 650 }}>
+            {pending.value}
+          </Box>
+        )}
       </ButtonBase>
     </Tooltip>
   );

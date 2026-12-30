@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useEffect, type ReactNode } from 'react';
+import { PAGE_TITLE_ID } from './pageTitle';
 import { Trail, type Crumb } from './Trail';
 
 interface PageHeaderProps {
@@ -39,7 +40,7 @@ export function PageHeader({
     >
       <Trail parents={parents} current={crumb} />
       <Box sx={{ minWidth: 0 }}>
-        <Typography component="h1" variant="h1" sx={{ overflowWrap: 'anywhere' }}>
+        <Typography component="h1" variant="h1" id={PAGE_TITLE_ID} tabIndex={-1} sx={{ overflowWrap: 'anywhere' }}>
           {title}
         </Typography>
         {children && (

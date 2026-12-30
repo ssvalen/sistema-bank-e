@@ -62,7 +62,8 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
   const { attempt } = usePayment(loan.id);
   const [step, setStep] = useState<PaymentStep | null>(null);
   // Un pago propio sin confirmar se resuelve desde el aviso general antes de cobrar otro.
-  const canStart = canPay && loan.status === 'ACTIVE' && !attempt?.unresolved;
+  // El botón se conserva mientras se cobra para devolverle el foco al cerrar.
+  const canStart = canPay && loan.status === 'ACTIVE' && (step !== null || !attempt?.unresolved);
   const charging = step === 'amount' || step === 'confirm';
   const hiddenWhileCharging = { display: { md: charging ? 'none' : 'block' } };
 

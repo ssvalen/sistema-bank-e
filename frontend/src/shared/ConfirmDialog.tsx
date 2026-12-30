@@ -17,6 +17,8 @@ interface ConfirmDialogProps {
   blocked?: boolean;
   disabled?: boolean;
   error?: string;
+  /** `error` para lo que no se puede deshacer. */
+  color?: 'error' | 'primary';
 }
 
 export function ConfirmDialog({
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   blocked = false,
   disabled = false,
   error,
+  color = 'error',
 }: ConfirmDialogProps) {
   const titleId = useId();
   return (
@@ -47,7 +50,7 @@ export function ConfirmDialog({
           {blocked ? 'Cerrar' : 'Cancelar'}
         </Button>
         {!blocked && (
-          <Button variant="contained" color="error" onClick={onConfirm} loading={pending} disabled={disabled}>
+          <Button variant="contained" color={color} onClick={onConfirm} loading={pending} disabled={disabled}>
             {confirmLabel}
           </Button>
         )}

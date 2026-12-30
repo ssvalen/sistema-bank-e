@@ -25,6 +25,8 @@ export interface Column<T> {
   numeric?: boolean;
   /** Valor con el que se ordena. Sin él, la columna no se puede ordenar. */
   sortBy?: (row: T) => string | number;
+  /** El servidor ordena por esta columna. Requiere `onSort` en la tabla. */
+  sortable?: boolean;
   /** Celda del pie. Los importes llegan sumados del servidor. */
   total?: ReactNode;
 }
@@ -52,6 +54,9 @@ interface ResponsiveTableProps<T> {
   listTotals?: ReactNode;
   dense?: boolean;
   initialSort?: Sort;
+  /** Orden que aplica el servidor. Las filas llegan ya ordenadas. */
+  sort?: Sort;
+  onSort?: (sort: Sort) => void;
   /** Divide las filas en páginas de este tamaño. */
   pageSize?: number;
 }
@@ -67,9 +72,10 @@ const TONE: Record<'overdue' | 'current' | 'none', SxProps<Theme>> = {
 };
 
 /** Tabla en escritorio y lista en pantallas angostas, con el mismo orden y las mismas páginas. */
-export function ResponsiveTable<T>({ initialSort, pageSize, ...props }: ResponsiveTableProps<T>) {
+export function ResponsiveTable<T>({ initialSort, pageSize, sort: given, onSort, ...props }: ResponsiveTableProps<T>) {
   const narrow = useMediaQuery(useTheme().breakpoints.down('md'));
-  const [sort, setSort] = useState(initialSort);
+  const [own, setOwn] = useState(initialSort);
+  const sort = onSort ? given : own;
   const [page, setPage] = useState(0);
   const { columns, rows } = props;
   const size = pageSize ?? rows.length;
@@ -99,7 +105,8 @@ export function ResponsiveTable<T>({ initialSort, pageSize, ...props }: Responsi
           rows={visible}
           sort={sort}
           onSort={(next) => {
-            setSort(next);
+            if (onSort) return onSort(next);
+            setOwn(next);
             setPage(0);
           }}
         />
@@ -128,7 +135,7 @@ function RowList<T>({ label, rows, rowKey, tone, summary }: ResponsiveTableProps
               bgcolor: rowTone && (rowTone === 'overdue' ? color.red50 : color.sky100),
               boxShadow: rowTone === 'current' ? `inset 0 1px ${color.indigo700}, inset 0 -1px ${color.indigo700}` : undefined,
               '&:last-of-type': { borderBottom: 0 },
-              '& a': { display: 'inline-block', py: 0.25 },
+              '& a:not(.MuiButton-root)': { display: 'inline-block', py: 0.25 },
             }}
           >
             {summary(row)}
@@ -157,7 +164,7 @@ function DataTable<T>({ label, columns, rows, rowKey, tone, dense = false, sort,
       <Table size="small" aria-label={label} sx={{ borderCollapse: 'separate' }}>
         <TableHead>
           <TableRow>
-            {columns.map(({ header, numeric, sortBy, hideHeader }) => {
+            {columns.map(({ header, numeric, sortBy, sortable, hideHeader }) => {
               const active = sort?.header === header;
               const direction = active ? sort.direction : 'asc';
               return (
@@ -167,7 +174,7 @@ function DataTable<T>({ label, columns, rows, rowKey, tone, dense = false, sort,
                   sortDirection={active && direction}
                   sx={{ position: 'sticky', top: overflows ? 0 : TOP_BAR_HEIGHT, zIndex: 2 }}
                 >
-                  {sortBy ? (
+                  {sortBy || sortable ? (
                     <TableSortLabel
                       active={active}
                       direction={direction}

@@ -1,11 +1,7 @@
 import Check from '@mui/icons-material/Check';
-import DensitySmall from '@mui/icons-material/DensitySmall';
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import type { Installment, LoanDetail } from '../api/types';
@@ -13,6 +9,7 @@ import type { ClientListContext } from '../clients/clientList';
 import { AmountList } from '../shared/AmountList';
 import { formatDate, formatMoney } from '../shared/format';
 import { INSTALLMENT_STATUS_LABEL } from '../shared/labels';
+import { FilterGroup, DenseButton, ListTools } from '../shared/ListTools';
 import { Panel } from '../shared/Panel';
 import { ResponsiveTable, type Column } from '../shared/ResponsiveTable';
 import { color } from '../theme';
@@ -32,7 +29,7 @@ const AMOUNTS = [
 
 /** Cronograma completo, con filtro por estado y los totales que entrega el servidor. */
 export function ScheduleTable({ loan }: { loan: LoanDetail }) {
-  const { dense, setDense } = useOutletContext<ClientListContext>();
+  const { dense } = useOutletContext<ClientListContext>();
   const [filter, setFilter] = useState<Filter>('ALL');
   const rows: Record<Filter, Installment[]> = {
     ALL: loan.schedule,
@@ -59,45 +56,22 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
 
   return (
     <Panel title="Cronograma">
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 1.5,
-          px: { xs: 2, lg: 2.25 },
-          py: 1.25,
-          borderBottom: 1,
-          borderColor: 'divider',
-        }}
-      >
-        <ToggleButtonGroup
-          exclusive
+      <ListTools>
+        <FilterGroup
+          label="Filtrar cuotas"
           value={shown}
-          aria-label="Filtrar cuotas"
-          onChange={(_, next: Filter | null) => next && setFilter(next)}
-          sx={{ width: { xs: '100%', md: 'auto' } }}
-        >
-          <ToggleButton value="ALL">Todas ({rows.ALL.length})</ToggleButton>
-          {rows.OVERDUE.length > 0 && <ToggleButton value="OVERDUE">Vencidas ({rows.OVERDUE.length})</ToggleButton>}
-          <ToggleButton value="PENDING" disabled={rows.PENDING.length === 0}>
-            Por pagar ({rows.PENDING.length})
-          </ToggleButton>
-          <ToggleButton value="PAID" disabled={rows.PAID.length === 0}>
-            Pagadas ({rows.PAID.length})
-          </ToggleButton>
-        </ToggleButtonGroup>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DensitySmall />}
-          aria-pressed={dense}
-          onClick={() => setDense(!dense)}
-          sx={{ display: { xs: 'none', md: 'inline-flex' }, '&[aria-pressed=true]': { bgcolor: color.indigo100 } }}
-        >
-          Vista compacta
-        </Button>
-      </Box>
+          onChange={setFilter}
+          options={[
+            { value: 'ALL', label: 'Todas', count: rows.ALL.length },
+            ...(rows.OVERDUE.length > 0
+              ? [{ value: 'OVERDUE' as const, label: 'Vencidas', count: rows.OVERDUE.length }]
+              : []),
+            { value: 'PENDING', label: 'Por pagar', count: rows.PENDING.length, disabled: rows.PENDING.length === 0 },
+            { value: 'PAID', label: 'Pagadas', count: rows.PAID.length, disabled: rows.PAID.length === 0 },
+          ]}
+        />
+        <DenseButton />
+      </ListTools>
       <ResponsiveTable
         label="Cronograma de cuotas"
         columns={columns}
