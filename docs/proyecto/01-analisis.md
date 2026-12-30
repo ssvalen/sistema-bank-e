@@ -1,146 +1,149 @@
 # Análisis del proyecto
 
-## Qué es el sistema
+## Descripción del sistema
 
-Es una aplicación web para administrar préstamos personales de principio a fin. Permite registrar clientes, recibir solicitudes de préstamo, aprobarlas o rechazarlas, calcular las cuotas, cobrarlas y saber en todo momento cuánto debe cada cliente.
+El sistema es una aplicación web para administrar préstamos personales durante todo su ciclo de vida. Permite registrar clientes, recibir solicitudes, aprobarlas o rechazarlas, generar el calendario de cuotas, registrar los cobros y consultar el saldo de cada préstamo.
 
-Incluye además un portal público donde una persona puede pedir un préstamo desde su casa, sin crear una cuenta, y consultar después cómo va su solicitud.
+También ofrece un portal público en el que una persona solicita un préstamo sin crear una cuenta y consulta después el avance con un código de seguimiento.
 
-## Qué problema resuelve
+## Problema que resuelve
 
-Otorgar un préstamo involucra a varias personas y muchos cálculos. Si la información está repartida, aparecen problemas conocidos: dos empleados atienden la misma solicitud, un pago se registra dos veces, el saldo no cuadra o nadie sabe quién autorizó una operación.
+En el otorgamiento de un préstamo participan varias personas y se realizan muchos cálculos. Cuando la información está repartida es fácil que dos empleados atiendan la misma solicitud, que un pago se registre dos veces o que el saldo deje de cuadrar.
 
-El análisis partió de cuatro necesidades:
+A partir de esa situación se definieron cuatro objetivos.
 
-- Tener en un solo lugar a los clientes, sus solicitudes, sus préstamos y sus pagos.
-- Calcular siempre igual, sin diferencias de centavos.
-- Permitir a cada empleado solo lo que corresponde a su puesto.
-- Saber quién aprobó, cobró o corrigió cada operación.
+- Reunir en un solo lugar los clientes, las solicitudes, los préstamos y los pagos.
+- Aplicar siempre las mismas reglas de cálculo, con exactitud de centavos.
+- Dar a cada empleado los permisos que corresponden a su puesto.
+- Conservar constancia de quién aprobó, cobró o corrigió cada operación.
 
-## Quiénes lo usan
+## Usuarios
 
-| Usuario | Qué puede hacer |
+| Usuario | Responsabilidad |
 |---|---|
 | Oficial de créditos | Registra clientes, atiende las solicitudes y las aprueba o rechaza |
 | Cajero | Consulta clientes y préstamos, y registra los cobros |
-| Supervisor | Hace lo mismo que el oficial. Además, reasigna solicitudes, administra los modelos de préstamo, corrige pagos y elimina clientes. No cobra |
-| Solicitante | Pide un préstamo en el portal público y consulta el avance con un código, sin tener cuenta |
+| Supervisor | Realiza las tareas del oficial, reasigna solicitudes, administra los modelos de préstamo, revierte pagos y elimina clientes |
+| Solicitante | Pide un préstamo en el portal público y consulta su avance |
 
-## El recorrido de un préstamo
+## Recorrido de un préstamo
 
-1. **Solicitud.** La registra un oficial en la oficina o la envía el solicitante por el portal. Indica el monto, el plazo, el destino del dinero, los ingresos y la ocupación.
-2. **Asignación.** La solicitud llega a un buzón compartido. Un oficial la toma y queda como responsable. El supervisor puede pasarla a otra persona, siempre con un motivo.
-3. **Verificación.** Si llegó por el portal, el responsable comprueba la identidad del solicitante y la vincula con un cliente registrado. Sin este paso no se puede aprobar.
-4. **Decisión.** El responsable la aprueba o la rechaza. El rechazo exige explicar el motivo.
-5. **Préstamo.** Al aprobar, el sistema crea el préstamo y su calendario de cuotas de inmediato.
-6. **Cobro.** El cajero registra los pagos en efectivo hasta que el saldo llega a cero.
+1. El oficial registra la solicitud en la oficina o el solicitante la envía por el portal, con el monto, el plazo, el destino del dinero, los ingresos y la ocupación.
+2. La solicitud llega a un buzón compartido, donde un oficial la toma y queda como responsable. El supervisor puede reasignarla con un motivo.
+3. Si la solicitud llegó por el portal, el responsable comprueba la identidad de la persona y la vincula con un cliente registrado.
+4. El responsable aprueba o rechaza la solicitud. El rechazo exige un motivo.
+5. Al aprobarla, el sistema crea el préstamo y su calendario de cuotas en ese mismo momento.
+6. El cajero registra los pagos en efectivo hasta que el saldo llega a cero.
 
 ## Reglas del negocio
 
 ### Clientes
 
-Se identifican con DPI o pasaporte y deben tener 18 años cumplidos. No puede haber dos clientes activos con el mismo documento.
+Se identifican con DPI o pasaporte y deben tener 18 años cumplidos. Cada documento pertenece a un solo cliente activo.
 
-Un cliente que debe dinero no se puede eliminar. Si ya pagó todos sus préstamos, deja de aparecer, pero se conserva su historial. Si nunca tuvo un préstamo, se borra junto con sus solicitudes.
+Al eliminar un cliente se protege su historial financiero. Quien nunca tuvo préstamos se borra junto con sus solicitudes, quien ya pagó todo deja de mostrarse y conserva su historial, y quien tiene saldo pendiente permanece en el sistema.
 
 ### Modelos de préstamo
 
-Un modelo de préstamo define la tasa de interés anual y los montos y plazos permitidos. El modelo inicial, "Préstamo personal", tiene una tasa del 12 % anual, montos de Q1,000.00 a Q100,000.00 y plazos de 6 a 60 meses.
+Un modelo define la tasa de interés anual y los montos y plazos permitidos. El modelo inicial se llama "Préstamo personal", con una tasa del 12 % anual, montos de Q1,000.00 a Q100,000.00 y plazos de 6 a 60 meses.
 
-El supervisor puede crear otros modelos o cambiarlos. Un cambio solo afecta a las solicitudes nuevas: las ya registradas conservan las condiciones con las que se hicieron.
+El supervisor puede crear y modificar modelos. Las solicitudes ya registradas conservan las condiciones que tenían al crearse.
 
 ### Solicitudes
 
-Un cliente puede tener hasta cinco solicitudes en proceso. El monto aprobado puede ser menor que el solicitado, pero nunca mayor. Una solicitud aprobada o rechazada ya no cambia.
+Cada cliente puede tener hasta cinco solicitudes en proceso. El monto aprobado puede ser igual o menor que el solicitado, y la decisión es definitiva.
 
-### Cuotas
+### Cuotas y pagos
 
-Todas las cuotas mensuales son iguales, salvo la última, que puede variar unos centavos. Al principio se paga más interés y menos capital; con el tiempo se invierte. Es el método conocido como cuota nivelada o sistema francés.
+Se utiliza el sistema francés, en el que la cuota mensual se mantiene constante mientras la parte de interés disminuye y la de capital aumenta. La última cuota puede variar unos centavos por el redondeo.
 
-### Pagos
+Se aceptan pagos parciales. El dinero cubre primero la cuota más antigua y, dentro de ella, el interés antes que el capital. En cada cobro se puede recibir hasta la suma de lo atrasado y la cuota del periodo actual.
 
-Se aceptan pagos parciales. El dinero cubre primero la cuota más antigua y, dentro de ella, primero el interés y después el capital.
+Un préstamo pasa a estar en atraso al día siguiente del vencimiento de una cuota sin pagar. El atraso es informativo y no genera recargos.
 
-El cajero puede cobrar como máximo lo atrasado más la cuota del periodo actual. Así nadie adelanta cuotas por error.
+### Pagos anticipados
 
-### Atrasos
+Con un abono a capital, el cliente reduce su deuda, mantiene la cuota mensual y termina de pagar antes. Para hacerlo debe estar al día y tener pagada la cuota actual.
 
-Un préstamo está en atraso desde el día siguiente al vencimiento de una cuota sin pagar. El sistema lo muestra, pero no cobra recargos ni intereses por mora.
+Con la liquidación, el cliente paga todo lo que debe y se le condona el interés de las cuotas futuras.
 
-### Pagar antes de tiempo
+### Correcciones
 
-El cliente tiene dos opciones:
+El supervisor puede revertir el último pago vigente con un motivo. El pago original y su corrección quedan registrados.
 
-- **Abonar a capital.** Paga una parte adicional de la deuda. Su cuota mensual se mantiene y el préstamo termina antes. Debe estar al día y tener pagada la cuota actual.
-- **Liquidar el préstamo.** Paga todo lo que debe y se le perdona el interés de las cuotas futuras.
+## Ejemplo de cálculo
 
-### Corrección de errores
+Una persona recibe Q10,000.00 a 12 meses con una tasa del 12 % anual, equivalente al 1 % mensual.
 
-Si un cobro se registró mal, el supervisor puede revertir el último pago e indicar el motivo. El pago original no se borra: quedan registrados tanto el error como su corrección.
-
-## Un ejemplo con números
-
-Una persona recibe Q10,000.00 a 12 meses, con una tasa del 12 % anual, es decir, 1 % al mes.
-
-| Cuota | Capital | Interés | Total | Capital que falta |
+| Cuota | Capital | Interés | Total | Saldo de capital |
 |---|---:|---:|---:|---:|
 | 1 | Q788.49 | Q100.00 | Q888.49 | Q9,211.51 |
 | 2 | Q796.37 | Q92.12 | Q888.49 | Q8,415.14 |
-| ... | | | Q888.49 | |
+| 3 a 11 | | | Q888.49 cada una | |
 | 12 | Q879.67 | Q8.80 | Q888.47 | Q0.00 |
 | **Total** | **Q10,000.00** | **Q661.86** | **Q10,661.86** | |
 
-Con este mismo préstamo:
+Si el cliente paga Q500.00 el primer día, Q100.00 cubren el interés y Q400.00 reducen el capital, con lo que su saldo baja a Q9,600.00. Si decide liquidar ese mismo día paga Q10,100.00 y ahorra Q561.86 de interés.
 
-- **Si paga Q500.00 el primer día,** Q100.00 cubren el interés y Q400.00 reducen la deuda, que queda en Q9,600.00.
-- **Si liquida el primer día,** paga Q10,100.00 y se ahorra Q561.86 de interés.
-- **Si liquida un día después de vencer la primera cuota, sin haberla pagado,** paga Q10,192.12 y se ahorra Q469.74.
+## Cómo se evita registrar dos veces una operación
 
-El abono funciona así, con otro préstamo de Q8,000.00 a 12 meses y la misma tasa. Después de pagar la primera cuota, la persona debe Q7,369.21 y abona Q2,369.21. La deuda baja a Q5,000.00, las cuotas pendientes pasan de 11 a 8 y el interés por pagar baja de Q449.48 a Q211.23.
+### El problema
 
-## Qué no incluye
+Un cajero confirma un pago y la conexión se interrumpe antes de recibir la respuesta. En ese momento desconoce si el pago se registró. Si lo repite puede cobrar dos veces, y si lo da por hecho puede dejar una deuda sin aplicar.
 
-- Cobros con tarjeta, transferencia o cualquier medio distinto del efectivo.
-- Recargos por mora.
-- Garantías, fiadores o archivo de documentos.
-- Envío de correos, mensajes o recordatorios.
-- Conexión con otros sistemas.
-- Tasas de interés variables u otras monedas además del quetzal.
+La solución consiste en que repetir una operación produzca el mismo resultado que haberla realizado una sola vez. Esta propiedad se conoce como idempotencia. Un ejemplo cotidiano es el botón de un ascensor, que atiende la misma llamada aunque se presione varias veces.
 
-## Cómo funciona por dentro
+### Cómo se abordó
+
+Cada intento de cobro recibe un identificador único antes de enviarse, parecido al número de una boleta. Ese número acompaña a la operación en todos sus reintentos y permite reconocerla.
+
+Cuando llega una operación, el sistema busca su identificador y actúa según lo que encuentra.
+
+| Situación | Respuesta del sistema |
+|---|---|
+| El identificador es nuevo | Registra la operación y entrega el recibo |
+| El identificador ya existe con los mismos datos | Entrega el recibo original y mantiene el saldo como está |
+| El identificador ya existe con otros datos | Rechaza la operación, porque se trata de un cobro distinto |
+| Dos envíos iguales llegan al mismo tiempo | Atiende el primero, hace esperar al segundo y le entrega el mismo recibo |
+
+Para distinguir si los datos son los mismos, junto al identificador se guarda una huella de la operación, calculada a partir de los datos que la definen, como el préstamo y el monto. Dos operaciones con los mismos datos siempre tienen la misma huella.
+
+El identificador se guarda en la misma operación que el pago. Si el pago falla, ambos se descartan y el cajero puede intentarlo de nuevo con el mismo identificador.
+
+La pantalla participa en esta protección. Cuando se pierde la respuesta avisa que el resultado está pendiente de confirmar, conserva el identificador aunque se recargue la página y ofrece reintentar. Al cerrar la pestaña el identificador se pierde, y en ese caso el cajero debe consultar el historial de pagos antes de volver a cobrar.
+
+### Dónde se aplica
+
+La misma idea protege los pagos, los abonos, las liquidaciones, los reversos y los envíos del portal público. En el portal, un envío repetido conserva la solicitud original y entrega un código de seguimiento nuevo que sustituye al anterior.
+
+## Alcance
+
+El sistema trabaja con pagos en efectivo, en quetzales y con tasa fija. Quedaron fuera del alcance los recargos por mora, las garantías, el archivo de documentos, el envío de correos o recordatorios y la conexión con otros sistemas.
+
+## Componentes del sistema
 
 ![Arquitectura del sistema](diagramas/arquitectura.png)
 
-El diagrama se lee de izquierda a derecha. Tanto el solicitante como el personal usan un navegador, sin instalar nada. Estas son las piezas:
+El solicitante y el personal acceden desde un navegador. Nginx entrega las pantallas y dirige las peticiones hacia la API, que concentra las reglas del negocio y guarda la información en SQL Server.
 
-| Pieza | Función |
-|---|---|
-| Interfaz (React, servida por Nginx) | Muestra las pantallas. Nginx es la puerta de entrada: recibe las peticiones y frena las excesivas |
-| API (Spring Boot) | Es el corazón del sistema. Aplica las reglas, hace los cálculos y decide si una operación se permite |
-| Keycloak | Gestiona los usuarios, las contraseñas y los permisos del personal |
-| SQL Server | Guarda la información del negocio |
-| PostgreSQL | Guarda la información propia de Keycloak |
+Las peticiones del portal son públicas y llegan directamente a las reglas de negocio. Las del personal pasan antes por la validación de la sesión y del puesto en Keycloak, que guarda sus propios datos en PostgreSQL.
 
-Las peticiones del portal son públicas y pasan directamente a las reglas de negocio. Las del personal pasan antes por una validación de la sesión y del puesto.
-
-## Qué información guarda
+## Modelo de datos
 
 ![Tablas de la base de datos](diagramas/entidad-relacion.png)
 
-Cada recuadro es una tabla y las líneas indican cómo se relacionan. Los nombres están en inglés, como es habitual en programación:
+Un cliente tiene solicitudes, una solicitud aprobada origina un préstamo, el préstamo se divide en cuotas y los pagos se distribuyen entre ellas. Los nombres del diagrama están en inglés, según la convención usada en el desarrollo.
 
-| Tabla | Qué guarda |
+| Tabla | Contenido |
 |---|---|
 | `client` | Clientes |
 | `loan_product` | Modelos de préstamo |
 | `loan_application` | Solicitudes |
-| `applicant` | Datos que escribió el solicitante en el portal |
+| `applicant` | Datos declarados en el portal |
 | `application_assignment` | Historial de responsables de cada solicitud |
 | `loan` | Préstamos aprobados |
-| `installment` | Cuotas de cada préstamo |
+| `installment` | Cuotas |
 | `payment` | Pagos, abonos y liquidaciones |
-| `payment_allocation` | Cuánto de cada pago se aplicó a cada cuota |
-| `payment_reversal` | Pagos revertidos y su motivo |
+| `payment_allocation` | Distribución de cada pago entre las cuotas |
+| `payment_reversal` | Reversos y sus motivos |
 | `app_user` | Empleados que usan el sistema |
-
-El recorrido principal es sencillo: un cliente tiene solicitudes, una solicitud aprobada da origen a un préstamo, el préstamo se divide en cuotas y los pagos se reparten entre ellas.

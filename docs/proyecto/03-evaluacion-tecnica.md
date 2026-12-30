@@ -1,169 +1,164 @@
 # Evaluación técnica
 
-Este documento presenta los aspectos técnicos que se evaluaron en el sistema de préstamos, los riesgos que se encontraron, cómo se resolvieron y qué queda pendiente.
+Este documento describe los aspectos técnicos que se analizaron para mantener la información correcta cuando varias personas trabajan a la vez o cuando ocurre una falla.
 
-## Resultado general
+## Transacciones
 
-El sistema funciona completo en un ambiente local y pasó todas las pruebas ejecutadas. La revisión de seguridad no encontró fallas críticas ni altas; las dos de gravedad media se corrigieron.
+Una transacción agrupa varios cambios en la base de datos para que se apliquen como una unidad. Al aprobar una solicitud se modifica su estado, se crea el préstamo y se generan todas sus cuotas. Si cualquiera de esos pasos falla, la base de datos deshace los anteriores y la solicitud continúa en proceso.
 
-**Todavía no está listo para operar con clientes reales.** Antes hacen falta una conexión cifrada, una protección contra envíos automáticos en el portal y una consulta con el área legal.
+Las transacciones ofrecen cuatro garantías, conocidas como ACID.
 
-## Pruebas realizadas
+| Garantía | Aplicación en el sistema |
+|---|---|
+| Atomicidad | Un pago, su distribución y la actualización de las cuotas se guardan juntos |
+| Consistencia | La base de datos rechaza valores inválidos, como un pago negativo o dos préstamos para una misma solicitud |
+| Aislamiento | Dos cobros simultáneos sobre un préstamo se procesan uno después del otro |
+| Durabilidad | Un pago confirmado permanece aunque el servidor se reinicie |
 
-| Qué se probó | Pruebas | Resultado |
-|---|---:|---|
-| Reglas y cálculos por separado | 1,774 | Todas correctas |
-| Funcionamiento con la base de datos y permisos | 1,878 | Todas correctas |
-| Pantallas | 292 | Todas correctas |
-| Recorridos completos en Google Chrome, como los haría una persona | 26 | Todos correctos |
+### Límites de cada transacción
 
-Muchas de estas pruebas repiten un mismo caso con datos distintos: montos, plazos, fechas y puestos.
+Cada operación del negocio abre una transacción al comenzar y la confirma al terminar. Las piezas internas, como la apertura del préstamo o el bloqueo de un cliente, exigen que ya exista una transacción en curso. De esta manera un error de programación que intente usarlas por separado se detecta de inmediato.
 
-## Aspectos evaluados
+Las consultas se declaran de solo lectura. Las transacciones son breves y terminan antes de enviar la respuesta, por lo que una conexión lenta del usuario deja libres los registros.
 
-### Exactitud de los cálculos
+La validación de la sesión con Keycloak ocurre antes de abrir la transacción del negocio. Así los bloqueos se conservan únicamente mientras se trabaja con la base de datos.
 
-**Riesgo.** Que las cuotas no sumen exactamente lo prestado o que quede un saldo de centavos.
+## Concurrencia
 
-**Solución.** Se usan números exactos y la última cuota absorbe la diferencia del redondeo.
+### El problema
 
-**Comprobación.** Se probaron 294 combinaciones de monto, plazo y tasa. En todas, el capital de las cuotas sumó lo prestado y la deuda terminó en cero.
+Dos cajeros abren el mismo préstamo, que admite un pago máximo de Q888.49. Ambos leen ese límite y registran Q600.00 al mismo tiempo. Sin control, cada operación se consideraría válida por separado y juntas superarían el máximo. Además, la segunda escritura podría reemplazar el saldo calculado por la primera, un problema conocido como actualización perdida.
 
-### Fechas de vencimiento
+SQL Server trabaja por defecto con el nivel de aislamiento de lectura confirmada, llamado `READ COMMITTED`. Este nivel impide leer cambios sin confirmar, pero permite que un dato cambie entre su lectura y su escritura. Por ese motivo se agregaron bloqueos explícitos en las operaciones que leen un valor, deciden con él y luego lo modifican.
 
-**Riesgo.** Marcar como atrasado a un cliente que está al día, por la diferencia horaria del servidor o por los meses cortos.
+Elevar el aislamiento de todo el sistema a `SERIALIZABLE` habría aumentado las esperas y los interbloqueos, incluso en operaciones sin conflicto. Bloquear los registros precisos mantiene el resto disponible.
 
-**Solución.** El sistema usa siempre la fecha de Guatemala. Un préstamo otorgado el día 31 vence el último día de los meses más cortos y vuelve al 31 en los demás.
+### Bloqueo pesimista de registros
 
-**Comprobación.** Se probaron meses de 30 días, febrero en año bisiesto y el cambio de día a medianoche.
+Antes de validar un cobro, el sistema reserva la fila del préstamo. La segunda operación espera a que termine la primera, lee el saldo ya actualizado y vuelve a calcular el máximo permitido. En el ejemplo anterior se acepta el primer pago de Q600.00 y se rechaza el segundo porque solo quedan Q288.49 por recibir.
 
-**Límite.** Los vencimientos no se mueven cuando caen en fin de semana o día festivo.
+Se utiliza el bloqueo de actualización de SQL Server, `UPDLOCK`, solicitado a nivel de fila con `ROWLOCK`. Este bloqueo tiene dos propiedades útiles.
 
-### Dos personas trabajando a la vez
+- Es compatible con las lecturas, de modo que otras personas pueden consultar el préstamo mientras se calcula el cobro. Al escribir se convierte en exclusivo hasta que termina la transacción, que es breve.
+- Admite un solo propietario a la vez. Esto evita el interbloqueo típico en el que dos operaciones leen el mismo registro y después ambas intentan modificarlo.
 
-**Riesgo.** Que dos empleados aprueben la misma solicitud o cobren el mismo préstamo al mismo tiempo.
+Los datos se leen después de obtener el bloqueo. Leerlos antes llevaría a decidir con información que otra operación pudo haber cambiado durante la espera.
 
-**Solución.** La primera operación reserva la información. La segunda espera y, si ya no procede, recibe un aviso.
+### Bloqueo optimista
 
-**Comprobación.** Se lanzaron aprobaciones, cobros y reversiones simultáneas. Nunca se creó más de un préstamo por solicitud ni se cobró más de lo permitido.
+La edición de un cliente puede tardar varios minutos. Mantener bloqueado el registro todo ese tiempo detendría a los demás, por lo que se utiliza un número de versión.
 
-### Cobros repetidos
+La pantalla recibe la versión junto con los datos y la devuelve al guardar. Si otra persona modificó el registro, la versión es distinta, el cambio se rechaza y el usuario recibe un aviso para cargar los datos actuales. Clientes, solicitudes y modelos de préstamo cuentan con esta protección.
 
-**Riesgo.** Cobrar dos veces cuando se pierde la conexión y el cajero vuelve a intentarlo.
+Ambas técnicas se combinan. La versión detecta cambios ocurridos mientras una persona trabaja en la pantalla y el bloqueo ordena las operaciones que coinciden en el servidor.
 
-**Solución.** Cada cobro tiene un identificador único que el sistema reconoce si llega de nuevo. La pantalla permite reintentar incluso después de recargar la página.
+### Qué se bloquea en cada operación
 
-**Comprobación.** Seis envíos iguales y simultáneos registraron un solo pago.
+| Operación | Registros reservados, en orden | Qué evita |
+|---|---|---|
+| Aprobar o rechazar | Cliente y solicitud | Dos decisiones sobre la misma solicitud |
+| Vincular a un solicitante | Cliente y solicitud | Superar las cinco solicitudes en proceso |
+| Eliminar un cliente | Cliente | Borrarlo mientras se aprueba un préstamo |
+| Pagar, abonar o liquidar | Identificador de la operación y préstamo | Cobros repetidos o superiores al máximo |
+| Revertir un pago | Identificador de la operación, cliente y préstamo | Dos reversos o un pago nuevo durante la corrección |
+| Modificar un modelo | Modelo | Reemplazar los cambios de otra persona |
 
-**Límite.** Si el cajero cierra la pestaña antes de conocer el resultado, esa protección se pierde. Debe revisar el historial de pagos antes de volver a cobrar.
+### Registros que todavía no existen
 
-### Operaciones incompletas
+Un bloqueo de fila protege registros existentes. En los envíos del portal hace falta reservar un identificador que aún no se ha guardado, ya que dos envíos iguales podrían comprobar a la vez que está libre.
 
-**Riesgo.** Que una falla deje un préstamo sin cuotas o un pago aplicado a medias.
+En este caso se agrega `HOLDLOCK`, que hace que SQL Server bloquee el intervalo del índice donde se insertaría el identificador. El segundo envío espera y encuentra después el registro creado por el primero. La inserción de una fila que otra transacción ya había comprobado como inexistente se conoce como lectura fantasma.
 
-**Solución.** Cada operación se guarda completa o no se guarda.
+Los pagos y los reversos se guardan en tablas distintas y comparten el espacio de identificadores. Un bloqueo de fila o de índice cubriría una sola tabla, por lo que se utiliza un bloqueo de aplicación de SQL Server mediante `sp_getapplock`. Se reserva un nombre formado con el identificador y la base de datos lo libera al terminar la transacción, tanto si se confirma como si se deshace.
 
-**Comprobación.** Se provocaron fallas a mitad de una aprobación, un pago y una eliminación. En todos los casos la información quedó como estaba antes.
+### Interbloqueos
 
-### Acceso y permisos
+Un interbloqueo ocurre cuando dos operaciones se esperan mutuamente. La primera tiene el cliente y necesita el préstamo, mientras la segunda tiene el préstamo y necesita el cliente. SQL Server detecta el ciclo, cancela una de ellas con el error 1205 y permite continuar a la otra.
 
-**Riesgo.** Que alguien entre sin autorización o haga algo que no corresponde a su puesto.
+Para reducir su frecuencia, todas las operaciones reservan los registros en el mismo orden. Primero el identificador de la operación, después el cliente y por último la solicitud o el préstamo.
 
-**Solución.** Las contraseñas exigen al menos 12 caracteres y no pueden ser de las más comunes. Varios intentos fallidos bloquean la cuenta temporalmente. Los permisos se comprueban en el sistema central, no solo ocultando botones, y todo lo que no está permitido de forma expresa se rechaza.
+Aun con ese orden pueden aparecer por la forma en que la base de datos utiliza los índices. Cuando sucede, el sistema repite la transacción completa hasta cinco veces, con una pausa breve y ligeramente aleatoria para evitar que las mismas operaciones vuelvan a coincidir. Repetirla desde el principio es seguro porque la base de datos ya deshizo todos los cambios del intento anterior.
 
-**Comprobación.** Se probaron las operaciones con cada puesto, también sin pasar por las pantallas.
+### Tiempos de espera
 
-**Límites.** No se exige un segundo factor de verificación, como un código en el teléfono. Una misma persona puede registrar y aprobar una solicitud. Todo el personal puede consultar a todos los clientes.
+La reserva del identificador de un cobro espera hasta cinco segundos. Un envío del portal dispone de diez segundos en total, incluidos sus reintentos, para que un visitante conserve los recursos del servidor durante un tiempo limitado.
 
-### Registro de las operaciones
+La espera por un cliente o un préstamo carece de un límite propio. Al ser transacciones breves la espera habitual es corta, aunque en un entorno con mucha carga convendría definir un tiempo máximo.
 
-**Riesgo.** No poder aclarar quién hizo una operación.
+## Manejo de errores en las transacciones
 
-**Solución.** Se guarda quién registró, aprobó, cobró, revirtió o dio de baja. Los registros técnicos no incluyen nombres, documentos ni contraseñas.
+### Cómo se clasifican
 
-**Límite.** Cuando se modifican los datos de un cliente, no queda constancia de quién lo hizo ni de los valores anteriores.
+| Tipo de error | Ejemplo | Tratamiento |
+|---|---|---|
+| Regla del negocio | El pago supera el máximo | Se deshace la transacción y se explica el motivo |
+| Cambio de otra persona | La solicitud ya fue aprobada | Se deshace la transacción y se pide actualizar los datos |
+| Temporal de la base de datos | Interbloqueo | Se deshace y se repite de forma automática |
+| Restricción de la base de datos | Documento duplicado | Se identifica la restricción y se traduce a un mensaje comprensible |
+| Resultado desconocido | Se agotó el tiempo al enviar una solicitud | Se informa la duda y se permite reintentar con el mismo identificador |
+| Inesperado | Falla interna | Se deshace, se registra y se muestra un mensaje general |
 
-### Portal público
+### Principios aplicados
 
-**Riesgo.** Es la única parte abierta a cualquier persona. Podría usarse para averiguar quién es cliente, enviar datos falsos o saturar el sistema.
+Cualquier error durante una operación deshace la transacción completa. Los errores llegan hasta el punto donde se delimita la transacción, de forma que ningún paso intermedio los oculta y deja cambios parciales.
 
-**Solución.** La respuesta es la misma sea o no cliente la persona, ninguna solicitud se aprueba sin verificar la identidad y hay límites de envíos.
+El reintento envuelve a la transacción. Cada intento comienza con una transacción nueva y vuelve a leer los datos, porque los del intento anterior pudieron haber cambiado.
 
-**Comprobación.** Se probaron envíos repetidos y simultáneos, y que una saturación no detenga el trabajo del personal.
+Solo se repiten de forma automática los errores temporales. Repetir un pago que supera el máximo daría el mismo resultado y ocuparía recursos.
 
-**Límite.** Un programa automático podría llenar el tope de solicitudes en unas tres horas e impedir que otras personas envíen la suya. Es aceptable en una demostración, pero debe resolverse antes de publicarlo en internet.
+El resultado de un cobro se anota en los registros cuando la transacción ya terminó. Así el registro refleja lo que realmente quedó guardado.
 
-### Datos personales
+Los mensajes al usuario omiten los detalles internos, y los registros técnicos excluyen nombres, documentos y contraseñas.
 
-**Riesgo.** Conservar sin límite los datos de personas cuya solicitud fue rechazada.
+### Cuando la respuesta se pierde
 
-**Solución.** Existe un procedimiento manual, ya probado, para que el administrador de la base de datos borre esas solicitudes.
+Puede suceder que la base de datos confirme el pago y la conexión falle antes de avisar al cajero. Esa falla ocurre después de la transacción y ningún mecanismo de la base de datos puede resolverla por sí solo. El identificador único de la operación completa la protección, ya que el reintento recupera el resultado original.
 
-**Límites.** No hay borrado automático ni un plazo definido de conservación. El portal tampoco informa del uso de los datos ni de cómo pedir su eliminación.
+## Diseño de la base de datos
 
-### Protección contra ataques
+### Reglas dentro de la base de datos
 
-**Riesgo.** Que alguien introduzca código malicioso en un formulario o encuentre contraseñas dentro del programa.
+La aplicación valida cada operación y la base de datos vuelve a comprobar las reglas esenciales. Esta segunda barrera protege la información ante un error del programa o un acceso directo.
 
-**Solución.** El sistema valida todo lo que recibe y rechaza los campos que no espera. El navegador solo puede ejecutar código de la propia aplicación. Las contraseñas de los servicios se configuran aparte y no forman parte del programa.
+- Las restricciones de unicidad garantizan un préstamo por solicitud, un reverso por pago y un registro por identificador de operación.
+- Las restricciones de validación exigen montos positivos y estados congruentes con lo pagado.
+- Las llaves foráneas impiden que existan cuotas sin préstamo o pagos sin cajero, y se definieron sin borrado en cascada para proteger el historial financiero.
+- Los importes utilizan un tipo decimal exacto, con dos posiciones decimales.
 
-**Comprobación.** Se enviaron textos maliciosos, valores extremos y caracteres ocultos. Una búsqueda automática de contraseñas y claves en el código terminó sin hallazgos.
+### Índices
 
-También se revisaron los 70 controles básicos de una lista internacional de seguridad para aplicaciones web, publicada por la organización OWASP:
+Los índices se definieron según las consultas más frecuentes, como las solicitudes de un cliente, el buzón de cada responsable y los pagos de un préstamo.
 
-| Resultado | Controles |
-|---|---:|
-| Cumple | 46 |
-| No cumple | 10 |
-| No aplica | 11 |
-| No se pudo verificar | 3 |
+También se usaron índices únicos filtrados, que aplican la regla a una parte de la tabla. Con ellos el documento es único entre los clientes activos y permite registrar de nuevo a alguien que fue dado de baja. De igual forma, cada número de cuota es único dentro del calendario vigente.
 
-Entre los que no se cumplen están la falta de conexión cifrada y las cuentas de demostración. La mayor parte de esta lista se revisó antes de agregar las últimas funciones, entre ellas el portal; después se volvieron a revisar seis controles. Es una revisión propia, no una certificación.
+Los índices participan además en la concurrencia. Al ubicar un registro por su índice, SQL Server bloquea solo ese registro y evita recorrer y bloquear filas ajenas.
 
-### Facilidad de uso
+### Historial de cuotas
 
-**Riesgo.** Que un mensaje confuso lleve a una decisión equivocada, como repetir un cobro.
+Un abono modifica las cuotas futuras. Las anteriores se cierran y se crean otras con un número de versión nuevo, de modo que se conserva cada calendario que tuvo el préstamo. Al revertir el abono se restablecen las cuotas anteriores como una versión más.
 
-**Solución.** Los errores aparecen en español junto al campo que hay que corregir. Si no se sabe si un cobro quedó registrado, la pantalla lo dice claramente en lugar de darlo por fallido. También se probó el uso con teclado en la búsqueda, el calendario de cuotas y el portal.
+### Permisos de la base de datos
 
-**Límites.** Solo se probó en Google Chrome. No se hizo una evaluación formal de accesibilidad para personas con discapacidad.
+La aplicación se conecta con una cuenta que puede consultar y agregar pagos, y carece de permiso para modificarlos o borrarlos. Los cambios de estructura utilizan otra cuenta. Un error en el programa o un ataque a la aplicación tendría un alcance limitado sobre el historial de cobros.
 
-### Rendimiento
+## Seguridad
 
-**Riesgo.** Que el sistema se vuelva lento o falle con mucha información.
+La API valida en cada petición la sesión y el puesto de la persona, y rechaza todo acceso que carezca de autorización expresa. Si el servicio de identidad deja de responder, el acceso del personal se suspende hasta que se recupere.
 
-**Solución.** Los listados de clientes y solicitudes se muestran por páginas y las consultas grandes se dividen en partes. Durante la revisión se detectó y corrigió una falla que impedía consultar a un cliente con más de 2,100 solicitudes.
+El portal público responde igual para un cliente existente que para una persona desconocida, con lo que protege la identidad de los clientes. El código de seguimiento es aleatorio y la base de datos guarda únicamente su resumen criptográfico.
 
-**Límite.** No se hicieron pruebas con muchos usuarios a la vez ni con un volumen de datos real.
+Las consultas utilizan parámetros para impedir la inyección de código, y la API rechaza los campos que desconoce.
 
-### Operación diaria
+## Consideraciones para producción
 
-**Riesgo.** Que una falla pase inadvertida o se pierda información.
+La configuración actual está preparada para un ambiente local. Antes de operar con clientes reales se deben atender los siguientes puntos.
 
-**Solución.** El sistema informa si está funcionando y registra los errores y accesos rechazados.
-
-**Límites.** No hay alertas automáticas. Tampoco se ha definido cómo se harán las copias de seguridad.
-
-## Qué falta comprobar
-
-- **Análisis automático de seguridad web.** Se hizo en una versión anterior, sin fallas, pero no se ha repetido en la versión actual.
-- **Componentes de terceros.** Los de las pantallas se revisaron en una versión anterior, sin vulnerabilidades conocidas. Los del sistema central no tienen todavía un resultado.
-- **Límites de envíos del portal.** Están configurados, pero falta medirlos en funcionamiento.
-- **Instalación completa desde cero.** La red utilizada bloquea algunas descargas, por lo que debe comprobarse en otra red.
-- **Revisión automática de cambios.** Está preparada, pero aún no se ha puesto en marcha.
-
-## Condiciones para usarlo con clientes reales
-
-**Indispensables:**
-
-1. Habilitar una conexión cifrada (HTTPS) con certificados válidos.
-2. Proteger el portal contra envíos automáticos.
-3. Consultar con el área legal qué debe informar el portal sobre los datos personales, cuánto tiempo conservarlos y cómo eliminarlos.
-
-**Recomendadas:**
-
-1. Completar las comprobaciones pendientes.
-2. Eliminar las cuentas de demostración.
-3. Definir las copias de seguridad y las alertas.
-4. Decidir si una misma persona puede registrar y aprobar una solicitud.
-5. Medir el rendimiento con una cantidad realista de usuarios y datos.
+| Aspecto | Acción requerida |
+|---|---|
+| Comunicación | Habilitar HTTPS con certificados válidos |
+| Portal público | Incorporar protección contra envíos automáticos |
+| Datos personales | Definir con el área legal el aviso al solicitante, el tiempo de conservación y el procedimiento de eliminación |
+| Cuentas | Retirar las cuentas de demostración |
+| Continuidad | Establecer copias de seguridad, alertas y un plan de recuperación |
+| Control interno | Definir si una misma persona puede registrar y aprobar una solicitud |
+| Auditoría | Registrar quién modifica los datos de un cliente y sus valores anteriores |

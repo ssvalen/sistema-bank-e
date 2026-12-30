@@ -17,9 +17,9 @@ Los textos en **negrita** aparecen igual en la pantalla. Las personas y los impo
 
 ## 1. Para qué sirve el sistema
 
-El sistema lleva el control de un préstamo desde que se solicita hasta que se termina de pagar: datos del cliente, solicitud, aprobación o rechazo, calendario de cuotas y pagos en efectivo.
+El sistema lleva el control de un préstamo desde que se solicita hasta que se termina de pagar. Reúne los datos del cliente, la solicitud, su aprobación o rechazo, el calendario de cuotas y los pagos en efectivo.
 
-Una solicitud puede llegar de dos maneras: la registra un oficial o la envía la propia persona desde el portal público. En los dos casos la revisa y la decide una persona de la entidad.
+La solicitud puede registrarla un oficial o enviarla la propia persona desde el portal público. En los dos casos la revisa y la decide una persona de la entidad.
 
 | Tarea | Oficial de créditos | Cajero | Supervisor |
 |---|:---:|:---:|:---:|
@@ -35,7 +35,7 @@ Una solicitud puede llegar de dos maneras: la registra un oficial o la envía la
 
 Una persona puede tener más de un puesto asignado. El administrador crea los usuarios y asigna los puestos.
 
-El solicitante no necesita usuario: solo puede enviar una solicitud y consultar su estado con un código.
+El solicitante envía su solicitud y consulta su estado con un código, sin necesidad de un usuario.
 
 El sistema no envía correos ni mensajes, y no calcula mora ni recargos por atraso. Los pagos se registran únicamente en efectivo.
 
@@ -52,7 +52,7 @@ Hágalo al comenzar su jornada o cuando su sesión haya terminado. El administra
 
 ![Pantalla para iniciar sesión, con el usuario y la contraseña](manual/00-acceso.png)
 
-**Resultado:** se abre la pantalla **Clientes**. Su nombre y su puesto aparecen abajo, en el menú de la izquierda.
+Al terminar, se abre la pantalla **Clientes**. Su nombre y su puesto aparecen abajo, en el menú de la izquierda.
 
 Después de varios intentos fallidos, la cuenta se bloquea por unos minutos. Durante el bloqueo aparece **Usuario o contraseña incorrectos.** aunque los datos sean correctos. Espere hasta 15 minutos antes de probar de nuevo. Si olvidó la contraseña, pida ayuda al administrador.
 
@@ -65,7 +65,7 @@ Hágalo si cree que otra persona conoce su contraseña o cuando su entidad lo so
 3. Escriba la **Contraseña nueva** y repítala en **Confirme la contraseña**.
 4. Presione **Enviar**. Para dejar todo como estaba, presione **Cancelar**.
 
-**Resultado:** vuelve al sistema y aparece **Su contraseña se cambió.**
+Al terminar, vuelve al sistema y aparece **Su contraseña se cambió.**
 
 La contraseña debe tener al menos 12 caracteres, no ser igual a su usuario, no ser una de las más comunes y ser distinta de la actual.
 
@@ -75,7 +75,7 @@ Hágalo siempre que deje su equipo.
 
 1. En la parte inferior del menú, presione **Cerrar sesión**.
 
-**Resultado:** vuelve la pantalla para iniciar sesión.
+Al terminar, vuelve la pantalla para iniciar sesión.
 
 La sesión también termina sola después de unos 30 minutos sin usar el sistema y, en todo caso, después de unas 10 horas. Lo que no haya guardado se pierde.
 
@@ -92,7 +92,7 @@ La sesión también termina sola después de unos 30 minutos sin usar el sistema
 | Títulos de las tablas | Los que tienen flechas ordenan la tabla |
 | **Vista compacta** | Reduce la altura de las filas |
 
-En **Clientes**, el buscador está sobre el listado: **Buscar por nombre o identificación**.
+En la pantalla **Clientes** se utiliza el buscador del listado, llamado **Buscar por nombre o identificación**.
 
 En un teléfono, el menú se abre con el botón de tres líneas de la esquina superior izquierda.
 
@@ -109,7 +109,7 @@ Hágalo cuando una persona solicita un préstamo por primera vez. Antes, búsque
 3. En **Contacto**, complete **Teléfono**, **Correo electrónico** y **Dirección**.
 4. Presione **Registrar cliente**.
 
-**Resultado:** aparece **Cliente registrado.** y se abre su ficha.
+Al terminar, aparece **Cliente registrado.** y se abre su ficha.
 
 | Dato | Cómo escribirlo |
 |---|---|
@@ -127,7 +127,7 @@ Hágalo cuando cambian los datos de la persona o hay que corregir un error.
 2. Presione **Editar**.
 3. Corrija los datos y presione **Guardar cambios**.
 
-**Resultado:** aparece **Cambios guardados.**
+Al terminar, aparece **Cambios guardados.**
 
 Si otra persona modificó al mismo cliente mientras usted escribía, sus cambios no se guardan. Presione **Cargar datos actuales** y luego **Descartar y cargar** para ver los datos vigentes, y haga la corrección de nuevo.
 
@@ -143,9 +143,9 @@ Hágalo cuando un cliente registrado pide un préstamo en la entidad.
 
 ![Formulario de una solicitud nueva con el modelo elegido](manual/02-nueva-solicitud.png)
 
-**Resultado:** aparece **Solicitud registrada.** La solicitud queda **En proceso** y **Sin asignar**.
+Al terminar, aparece **Solicitud registrada.** La solicitud queda **En proceso** y **Sin asignar**.
 
-Un cliente puede tener hasta cinco solicitudes en proceso. Una solicitud registrada no se puede editar: si tiene un error, tómela, rechácela indicando el motivo y registre otra.
+Un cliente puede tener hasta cinco solicitudes en proceso. Si una solicitud registrada tiene un error, tómela, rechácela indicando el motivo y registre otra, porque sus datos no se pueden editar.
 
 ### 3.4 Tomar y revisar una solicitud
 
@@ -158,7 +158,7 @@ Hágalo para empezar a trabajar una solicitud. Solo quien la tiene asignada pued
 
 ![Solicitudes en proceso, con las asignadas al oficial y las que nadie ha tomado](manual/03-buzon.png)
 
-**Resultado:** aparece un aviso de que la solicitud quedó asignada a usted y se abre su detalle.
+Al terminar, aparece un aviso de que la solicitud quedó asignada a usted y se abre su detalle.
 
 El oficial ve sus solicitudes y las que nadie ha tomado. Si toma una por error, pida al supervisor que la reasigne.
 
@@ -170,7 +170,7 @@ Hágalo con cada solicitud marcada **Sin verificar**. No se puede aprobar hasta 
 
 1. Tome la solicitud.
 2. Compruebe la identidad de la persona con su documento.
-3. Revise la sección **Verificar identidad**. El sistema busca un cliente con el mismo documento y continúa según el caso:
+3. Revise la sección **Verificar identidad**. El sistema busca un cliente con el mismo documento y continúa según el caso.
 
 | Lo que ve | Qué hacer |
 |---|---|
@@ -182,9 +182,9 @@ Hágalo con cada solicitud marcada **Sin verificar**. No se puede aprobar hasta 
 
 ![Comparación entre los datos declarados en el portal y los del cliente registrado](manual/04-verificar.png)
 
-**Resultado:** aparece **Solicitud vinculada. Ya se puede aprobar.** y la marca cambia a **Verificada**.
+Al terminar, aparece **Solicitud vinculada. Ya se puede aprobar.** y la marca cambia a **Verificada**.
 
-> **Importante:** la vinculación no se puede cambiar. Que el documento coincida es solo una sugerencia; no sustituye la comprobación de identidad.
+> **Importante.** La vinculación es definitiva. Compruebe siempre la identidad de la persona, aunque el documento coincida.
 
 Vincular no modifica al cliente. Si el teléfono o la dirección cambiaron, edite después su ficha.
 
@@ -200,9 +200,9 @@ Hágalo cuando la evaluación es favorable y la solicitud está asignada a usted
 
 ![Confirmación de una aprobación, con el monto, el plazo y la tasa](manual/05-confirmar-aprobacion.png)
 
-**Resultado:** aparece **Solicitud aprobada. El préstamo quedó activo.** Presione **Ver préstamo** para consultar las cuotas.
+Al terminar, aparece **Solicitud aprobada. El préstamo quedó activo.** Presione **Ver préstamo** para consultar las cuotas.
 
-> **Importante:** la decisión no se puede deshacer. El préstamo se crea en ese momento, con la fecha de hoy como fecha de desembolso.
+> **Importante.** La decisión no se puede deshacer. El préstamo se crea en ese momento, con la fecha de hoy como fecha de desembolso.
 
 Si el cliente tiene cuotas vencidas en otro préstamo, el sistema lo advierte antes de aprobar.
 
@@ -214,9 +214,9 @@ Hágalo cuando la solicitud no procede y está asignada a usted.
 2. Escriba el **Motivo del rechazo**, que es obligatorio.
 3. Presione **Continuar**, revise el texto y presione **Rechazar solicitud**.
 
-**Resultado:** aparece **Solicitud rechazada.** El motivo queda en el detalle de la solicitud.
+Al terminar, aparece **Solicitud rechazada.** El motivo queda en el detalle de la solicitud.
 
-> **Importante:** el rechazo tampoco se puede deshacer. Si la persona desea intentarlo otra vez, se registra una solicitud nueva. En el portal, el solicitante no ve el motivo.
+> **Importante.** El rechazo tampoco se puede deshacer. Si la persona desea intentarlo otra vez, se registra una solicitud nueva. En el portal, el solicitante no ve el motivo.
 
 ## 4. Cajero
 
@@ -228,7 +228,7 @@ Hágalo cada vez que un cliente llega a pagar.
 2. Presione su nombre para abrir la ficha.
 3. En la sección **Préstamos**, a la derecha, presione el préstamo activo. Para ver también los pagados, abra la pestaña **Préstamos**.
 
-**Resultado:** se abre el préstamo con sus saldos, el calendario, los pagos y el cronograma. Confirme el nombre del cliente antes de cobrar.
+Al terminar, se abre el préstamo con sus saldos, el calendario, los pagos y el cronograma. Confirme el nombre del cliente antes de cobrar.
 
 ### 4.2 Leer los saldos y el calendario
 
@@ -244,7 +244,7 @@ Hágalo cada vez que un cliente llega a pagar.
 
 La **cuota en curso** es la primera que vence hoy o más adelante. Las cuotas posteriores no se pueden pagar por adelantado.
 
-En el **Calendario de cuotas**, cada cuadro es una cuota ubicada en su mes de vencimiento:
+En el **Calendario de cuotas**, cada cuadro es una cuota ubicada en su mes de vencimiento.
 
 | Aspecto del cuadro | Significado |
 |---|---|
@@ -268,13 +268,13 @@ Hágalo cuando el cliente paga en efectivo una cuota, una parte de ella o lo que
 
 ![Confirmación de un pago, con su distribución y las cuotas que cubre](manual/07-confirmar-pago.png)
 
-**Resultado:** aparece el recibo con el mensaje **El pago quedó registrado.**
+Al terminar, aparece el recibo con el mensaje **El pago quedó registrado.**
 
 El pago cubre primero la cuota más antigua. En cada cuota, cubre primero el interés y después el capital. Si el cliente entrega más del máximo, cobre hasta el máximo y devuelva la diferencia.
 
 Si ya hay un pago del mismo monto en los últimos 15 minutos, el sistema lo advierte. Revise que no sea un cobro repetido. Solo si es otro pago, marque **Confirmo que este es otro pago**.
 
-> **Importante:** un cajero no puede corregir un pago confirmado. Si hubo un error, avise al supervisor de inmediato.
+> **Importante.** Un cajero no puede corregir un pago confirmado. Si hubo un error, avise al supervisor de inmediato.
 
 ### 4.4 Ver e imprimir un recibo
 
@@ -286,7 +286,7 @@ Hágalo para entregar un comprobante o consultar un pago anterior.
 
 ![Recibo de un pago, con el monto, el cajero, la distribución y el saldo](manual/08-recibo.png)
 
-**Resultado:** el recibo impreso incluye un espacio para la firma del cajero.
+Al terminar, el recibo impreso incluye un espacio para la firma del cajero.
 
 Si el pago fue revertido, el recibo muestra **Pago revertido** y ya no sirve como comprobante.
 
@@ -305,7 +305,7 @@ El sistema lo permite solo si no hay cuotas vencidas, la cuota en curso está pa
 
 ![Confirmación de un abono, con el préstamo antes y después, y las cuotas que desaparecen](manual/09-abono.png)
 
-**Resultado:** aparece el recibo con el mensaje **El abono quedó registrado. El cronograma ya está actualizado.**
+Al terminar, aparece el recibo con el mensaje **El abono quedó registrado. El cronograma ya está actualizado.**
 
 ### 4.6 Liquidar un préstamo
 
@@ -320,11 +320,11 @@ El importe incluye lo pendiente hasta la cuota en curso y el capital de las cuot
 
 ![Importe para liquidar un préstamo e interés que ya no se cobra](manual/10-liquidar.png)
 
-**Resultado:** aparece el recibo con el mensaje **La liquidación quedó registrada. El préstamo está pagado.**
+Al terminar, aparece el recibo con el mensaje **La liquidación quedó registrada. El préstamo está pagado.**
 
 El importe solo es válido para el día en que se consulta. Si aparece **El importe cambió y no se registró nada**, ajuste el efectivo con el cliente y presione **Continuar con el importe actual**.
 
-Si no quedan cuotas después de la cuota en curso, no hace falta liquidar: registre un pago normal.
+Si no quedan cuotas después de la cuota en curso, registre un pago normal.
 
 ### 4.7 Si no sabe si el cobro quedó registrado
 
@@ -334,15 +334,15 @@ Puede ocurrir si se corta la conexión al confirmar. El sistema indica que no se
 
 1. No registre otro pago ni cierre la pestaña del navegador.
 2. Cuando vuelva la conexión, presione **Reintentar pago**.
-3. Si lo hizo desde el aviso, se abre una ventana: presione otra vez **Reintentar pago**.
+3. Si lo hizo desde el aviso, se abre una ventana en la que debe presionar otra vez **Reintentar pago**.
 
-**Resultado:** aparece el recibo. Si el primer intento sí había quedado registrado, el sistema muestra ese mismo recibo y no cobra dos veces.
+Al terminar, aparece el recibo. Si el primer intento sí había quedado registrado, el sistema muestra ese mismo recibo y no cobra dos veces.
 
 En un abono o una liquidación, los botones son **Reintentar abono** y **Reintentar liquidación**.
 
-Si su sesión terminó, vuelva a entrar en la misma pestaña: el aviso seguirá allí. Si cerró la pestaña o usa otro equipo, revise el **Historial de pagos** del préstamo antes de cobrar.
+Si su sesión terminó, vuelva a entrar en la misma pestaña, donde seguirá el aviso. Si cerró la pestaña o usa otro equipo, revise el **Historial de pagos** del préstamo antes de cobrar.
 
-> **Importante:** use **Descartar intento** solo después de revisar el **Historial de pagos**. Descartar no anula un pago que ya quedó registrado, y volver a cobrar crea un pago nuevo.
+> **Importante.** Use **Descartar intento** solo después de revisar el **Historial de pagos**. Descartar no anula un pago que ya quedó registrado, y volver a cobrar crea un pago nuevo.
 
 ## 5. Supervisor
 
@@ -360,7 +360,7 @@ Hágalo para repartir el trabajo o cuando la persona responsable no puede atende
 
 ![Reasignación de una solicitud, con la nueva persona responsable y el motivo](manual/12-reasignar.png)
 
-**Resultado:** desde ese momento solo la nueva persona responsable puede aprobarla o rechazarla. El cambio y su motivo quedan en **Historial de asignaciones**.
+Al terminar, desde ese momento solo la nueva persona responsable puede aprobarla o rechazarla. El cambio y su motivo quedan en **Historial de asignaciones**.
 
 Si una persona no aparece en la lista, pídale que entre al sistema al menos una vez. Si desea atender usted la solicitud y nadie la tiene, presione **Tomar**.
 
@@ -370,29 +370,29 @@ Un modelo define la tasa y los límites con los que se ofrecen los préstamos. S
 
 ![Listado de modelos de préstamo activos y desactivados](manual/13-modelos.png)
 
-**Para crear un modelo:**
+**Crear un modelo**
 
 1. Presione **Nuevo modelo**.
 2. Complete **Nombre**, **Tasa anual en porcentaje**, **Monto mínimo**, **Monto máximo**, **Plazo mínimo en meses** y **Plazo máximo en meses**. Una tasa de 12.5 % se escribe 12.5.
 3. Presione **Crear modelo**.
 
-**Resultado:** aparece **Modelo creado. Ya se puede usar en solicitudes nuevas.** También se ofrece en el portal.
+Al terminar, aparece **Modelo creado. Ya se puede usar en solicitudes nuevas.** También se ofrece en el portal.
 
-Los límites permitidos son: tasa mayor que 0 y hasta 100 %, montos de Q1.00 a Q10,000,000.00 y plazos de 1 a 360 meses. No puede haber dos modelos con el mismo nombre.
+Se admiten tasas mayores que 0 y hasta 100 %, montos de Q1.00 a Q10,000,000.00 y plazos de 1 a 360 meses. No puede haber dos modelos con el mismo nombre.
 
-**Para cambiar un modelo:**
+**Cambiar un modelo**
 
 1. Presione **Editar** en su fila.
 2. Haga los cambios y presione **Guardar cambios**.
 
-**Resultado:** los cambios se aplican solo a las solicitudes nuevas. Las ya registradas y los préstamos existentes conservan sus condiciones.
+Al terminar, los cambios se aplican solo a las solicitudes nuevas. Las ya registradas y los préstamos existentes conservan sus condiciones.
 
-**Para dejar de ofrecer un modelo:**
+**Dejar de ofrecer un modelo**
 
 1. Presione **Desactivar** en su fila.
 2. Presione **Desactivar modelo**.
 
-**Resultado:** el modelo ya no admite solicitudes nuevas. Las que están en proceso se pueden aprobar o rechazar. Para ofrecerlo otra vez, presione **Reactivar** y luego **Reactivar modelo**. Los modelos no se eliminan.
+Al terminar, el modelo ya no admite solicitudes nuevas. Las que están en proceso se pueden aprobar o rechazar. Para ofrecerlo otra vez, presione **Reactivar** y luego **Reactivar modelo**. Los modelos no se eliminan.
 
 ### 5.3 Revertir un pago
 
@@ -408,11 +408,11 @@ Solo se puede revertir el último pago vigente del préstamo. Para llegar a uno 
 
 ![Reverso de un pago, con los saldos y el motivo](manual/14-reverso.png)
 
-**Resultado:** aparece un aviso con el saldo recuperado. El pago no se borra: queda en el historial como **Revertido**, y su recibo muestra quién lo revirtió, la fecha y el motivo.
+Al terminar, aparece un aviso con el saldo recuperado. El pago permanece en el historial como **Revertido** y su recibo muestra quién lo revirtió, la fecha y el motivo.
 
 Las cuotas vuelven a quedar como estaban antes del pago. Si era una liquidación, el préstamo vuelve a estar activo. Si era un abono, regresa el calendario anterior.
 
-> **Importante:** un reverso no se puede deshacer. Si el cobro era correcto, un cajero debe registrar un pago nuevo.
+> **Importante.** Un reverso no se puede deshacer. Si el cobro era correcto, un cajero debe registrar un pago nuevo.
 
 ### 5.4 Eliminar un cliente
 
@@ -422,7 +422,7 @@ Hágalo cuando un cliente se registró por error o ya no debe aparecer en el sis
 2. Lea lo que sucederá.
 3. Presione **Eliminar cliente**.
 
-**Resultado:** aparece **Cliente eliminado.** El efecto depende de su situación:
+Al terminar, aparece **Cliente eliminado.** El efecto depende de su situación.
 
 | Situación del cliente | Qué sucede |
 |---|---|
@@ -430,7 +430,7 @@ Hágalo cuando un cliente se registró por error o ya no debe aparecer en el sis
 | Todos sus préstamos están pagados | El cliente y sus solicitudes dejan de mostrarse. Se conserva el historial financiero |
 | Tiene un préstamo con saldo | No se puede eliminar |
 
-> **Importante:** esta acción no se puede deshacer.
+> **Importante.** Esta acción no se puede deshacer.
 
 ## 6. Solicitante
 
@@ -446,18 +446,18 @@ Tenga a mano su DPI o pasaporte y un lugar donde anotar un código. Debe ser may
 4. En **Contacto e ingresos**, complete los datos y presione **Revisar solicitud**.
 5. Revise todo. Para corregir una parte, presione **Cambiar** junto a ella.
 6. Presione **Enviar solicitud**.
-7. Guarde el código: use **Copiar código**, **Imprimir** o anótelo.
+7. Guarde el código con **Copiar código** o **Imprimir**, o anótelo.
 8. Marque **Ya guardé mi código** y presione **Terminar**.
 
 ![Primer paso de la solicitud en el portal](manual/15-portal-solicitar.png)
 
-**Resultado:** aparece **Recibimos su solicitud** con su código de seguimiento.
+Al terminar, aparece **Recibimos su solicitud** con su código de seguimiento.
 
 ![Código de seguimiento que se muestra al enviar la solicitud](manual/16-portal-codigo.png)
 
-> **Importante:** el código se muestra una sola vez, no se envía por correo ni por mensaje y no se puede recuperar. No lo comparta: quien lo tenga puede ver el estado de su solicitud.
+> **Importante.** El código se muestra una sola vez, no se envía por correo ni por mensaje y no se puede recuperar. Manténgalo en privado, porque quien lo tenga puede ver el estado de su solicitud.
 
-No recargue ni cierre la página antes de terminar, porque se pierde lo escrito. Una solicitud enviada no se puede cambiar. Enviarla no significa que el préstamo esté aprobado: antes, la entidad debe comprobar su identidad.
+No recargue ni cierre la página antes de terminar, porque se pierde lo escrito. Una solicitud enviada no se puede cambiar. El préstamo queda sujeto a aprobación y antes la entidad debe comprobar su identidad.
 
 ### 6.2 Consultar una solicitud
 
@@ -467,7 +467,7 @@ Hágalo para saber en qué estado está su solicitud.
 2. Escriba su **Código de seguimiento**, con o sin espacios.
 3. Presione **Consultar estado**.
 
-**Resultado:** aparece uno de estos estados:
+Al terminar, aparece uno de estos estados.
 
 | Estado | Qué significa |
 |---|---|
