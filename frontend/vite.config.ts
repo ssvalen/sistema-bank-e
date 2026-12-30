@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
@@ -11,9 +11,4 @@ export default defineConfig({
   },
   // La CSP no admite fuentes incrustadas, así que todo se sirve en archivos aparte.
   build: { assetsInlineLimit: 0 },
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
-    restoreMocks: true,
-  },
 });
