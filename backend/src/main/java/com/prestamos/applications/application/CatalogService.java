@@ -2,11 +2,13 @@ package com.prestamos.applications.application;
 
 import com.prestamos.applications.domain.LoanProduct;
 import com.prestamos.applications.domain.ProductData;
+import com.prestamos.applications.domain.ProductTerms;
 import com.prestamos.applications.persistence.ProductRepository;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.persistence.RetryOnDeadlock;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -39,21 +41,26 @@ public class CatalogService {
     }
 
     @Transactional
-    public LoanProduct create(ProductData data) {
+    public ProductChange create(ProductData data, long userId) {
         requireOrderedLimits(data);
-        return save(new LoanProduct(data));
+        return new ProductChange(null, save(new LoanProduct(data, userId, now())));
     }
 
     @Transactional
-    public LoanProduct update(long id, int version, ProductData data, boolean active, long userId) {
+    public ProductChange update(long id, int version, ProductData data, boolean active, long userId) {
         requireOrderedLimits(data);
         products.lock(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         LoanProduct product = products.findById(id).orElseThrow();
         if (product.version() != version) {
             throw new ApiException(ErrorCode.VERSION_CONFLICT);
         }
-        product.update(data, active, userId, clock.instant().truncatedTo(ChronoUnit.MILLIS));
-        return save(product);
+        ProductTerms before = product.terms();
+        product.update(data, active, userId, now());
+        return new ProductChange(before, save(product));
+    }
+
+    private Instant now() {
+        return clock.instant().truncatedTo(ChronoUnit.MILLIS);
     }
 
     private static void requireOrderedLimits(ProductData data) {

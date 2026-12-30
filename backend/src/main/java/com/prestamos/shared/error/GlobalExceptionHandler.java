@@ -11,6 +11,7 @@ import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +49,15 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
         return ResponseEntity.status(ex.code().status())
                 .body(Problems.of(ex.code(), ex.getMessage(), ex.errors()));
+    }
+
+    // La interfaz trata como resultado desconocido cualquier 5xx sin un código propio.
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> handleOutcomeUnknown(OutcomeUnknownException ex) {
+        ProblemDetail problem = Problems.of(ErrorCode.INTERNAL_ERROR, ex.getMessage(), List.of());
+        problem.setStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        problem.setTitle("No se pudo confirmar el resultado");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(problem);
     }
 
     @ExceptionHandler
