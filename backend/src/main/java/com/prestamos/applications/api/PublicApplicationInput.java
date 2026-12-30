@@ -37,8 +37,7 @@ record PublicApplicationInput(
         @NotNull @Positive Integer requestedTerm,
         @NotBlank @Size(max = 250) @SafeText String purpose,
         @NotNull @PositiveOrZero @Money BigDecimal monthlyIncome,
-        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String occupation,
-        @NotBlank @Size(max = 20) String privacyVersion) implements ClientData {
+        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String occupation) implements ClientData {
 
     PublicApplicationInput {
         documentNumber = Texts.strip(documentNumber);
@@ -54,6 +53,6 @@ record PublicApplicationInput(
 
     Submission submission(UUID key) {
         return new Submission(key, new NewApplication(null, productId, requestedAmount, requestedTerm, purpose,
-                monthlyIncome, occupation, null), this, privacyVersion);
+                monthlyIncome, occupation, null), this);
     }
 }

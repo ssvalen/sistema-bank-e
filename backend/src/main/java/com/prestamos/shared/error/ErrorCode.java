@@ -20,7 +20,6 @@ public enum ErrorCode {
     APPLICATION_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "La solicitud ya tiene responsable"),
     NOT_ASSIGNEE(HttpStatus.CONFLICT, "Solo puede decidir la solicitud quien la tiene asignada"),
     ALREADY_VERIFIED(HttpStatus.CONFLICT, "La solicitud ya está vinculada a un cliente"),
-    PRIVACY_NOTICE_CHANGED(HttpStatus.CONFLICT, "El aviso de privacidad cambió. Léalo y acéptelo de nuevo"),
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "La clave de idempotencia ya se usó en otro pago"),
     PAYMENT_ALREADY_REVERSED(HttpStatus.CONFLICT, "El pago ya fue revertido"),
     NOT_LAST_PAYMENT(HttpStatus.CONFLICT, "Solo se puede revertir el último pago vigente"),
