@@ -70,7 +70,7 @@ public class ApplicationService {
     public ApplicationDetails create(NewApplication data, long userId) {
         clients.lockActive(data.clientId());
         LoanProduct product = products.findById(data.productId())
-                .orElseThrow(() -> ApiException.invalidField("productId", "El producto no existe"));
+                .orElseThrow(() -> ApiException.invalidField("productId", "El modelo no existe"));
         if (!product.active()) {
             throw new ApiException(ErrorCode.PRODUCT_INACTIVE);
         }
