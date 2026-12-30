@@ -1,6 +1,6 @@
 # Gestión de préstamos
 
-Aplicación web para que el personal de un banco gestione clientes, solicitudes, préstamos y pagos en efectivo. React y Nginx, Spring Boot, SQL Server y Keycloak.
+Aplicación web para que el personal de un banco gestione clientes, solicitudes, préstamos y pagos en efectivo. Incluye un portal público para pedir un préstamo en línea sin cuenta. React y Nginx, Spring Boot, SQL Server y Keycloak.
 
 ## Requisitos
 
@@ -26,6 +26,7 @@ Complete `.env`. Use solo letras, números, punto, guion y guion bajo.
 | `KC_API_CLIENT_SECRET` | 32 caracteres aleatorios o más. Con él, el backend consulta en Keycloak si la sesión sigue activa |
 | `KC_ADMIN_PASSWORD` | 12 caracteres o más, distinta del usuario y fuera de la lista de contraseñas comunes |
 | `KC_DB_PASSWORD`, `KC_ADMIN_USERNAME` | Sin regla propia; no las deje vacías |
+| `PORTAL_*` | Opcionales: nombre de la entidad, teléfono, correo y máximo de solicitudes del portal sin atender (500) |
 
 En lugar de copiar y completar el archivo, este comando lo crea con contraseñas aleatorias (en Windows, desde Git Bash):
 
@@ -43,7 +44,9 @@ El primer arranque tarda varios minutos. Abra **http://localhost:3000**. No use 
 
 | Servicio | Dirección |
 |---|---|
-| Aplicación | http://localhost:3000 |
+| Aplicación del personal | http://localhost:3000 |
+| Portal: solicitar un préstamo | http://localhost:3000/solicitar |
+| Portal: consultar una solicitud | http://localhost:3000/seguimiento |
 | Consola de Keycloak | http://localhost:8081/admin |
 | API, a través de Nginx | http://localhost:3000/api/v1 |
 | SQL Server | `localhost,1433`, base `loans` |
@@ -56,9 +59,9 @@ Las contraseñas son las de `.env`.
 
 | Usuario | Rol | Puede |
 |---|---|---|
-| `officer` | Oficial de créditos | Crear y editar clientes, registrar y decidir solicitudes |
-| `cashier` | Cajero | Ver clientes y préstamos, registrar pagos |
-| `supervisor` | Supervisor | Lo mismo que el oficial y eliminar clientes |
+| `officer` | Oficial de créditos | Crear y editar clientes; registrar, tomar, verificar y decidir solicitudes |
+| `cashier` | Cajero | Ver clientes y préstamos; registrar pagos, abonos a capital y liquidaciones |
+| `supervisor` | Supervisor | Lo mismo que el oficial; además, eliminar clientes, reasignar solicitudes, gestionar modelos de préstamo y revertir pagos |
 
 Los usuarios y roles se administran en la consola de Keycloak, realm `loans`, con `KC_ADMIN_USERNAME` y `KC_ADMIN_PASSWORD`. Los roles son del cliente `loans-api`. Tras cinco contraseñas erróneas seguidas la cuenta se bloquea un minuto, también la de administración, y el tiempo aumenta si los fallos continúan.
 
@@ -129,7 +132,10 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 ## Problemas conocidos
 
 - **Solo para uso local.** Usa HTTP, Keycloak en modo `start-dev` y `trustServerCertificate=true` hacia SQL Server. Fuera de un equipo local hacen falta HTTPS y certificados válidos.
-- **Un error de caja no se puede corregir** desde la aplicación: los pagos no se editan ni se anulan.
+- **Los pagos no se editan.** Un error de caja lo corrige el supervisor con un reverso, empezando siempre por el último pago.
+- **El aviso de privacidad del portal es provisional.** Antes de un uso real, el área legal debe aprobar el texto de `backend/src/main/resources/portal/aviso-privacidad.txt`. Su primera línea es la versión: cámbiela con el texto.
+- **El código de seguimiento no se puede recuperar.** Si alguien lo pierde, el personal puede buscar su solicitud en el buzón mientras siga en proceso.
+- **Los datos de una solicitud del portal rechazada no se borran solos.** Se borran a mano con [este procedimiento](docs/seguridad/borrado-solicitudes.md).
 - **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces, también después de recargar la página o de volver a iniciar sesión. Esa protección se pierde al cerrar la pestaña, al descartar el intento o si el navegador bloquea el almacenamiento: en esos casos, revise el historial de pagos antes de cobrar de nuevo.
 - **El portal público limita las peticiones por IP:** unas 10 solicitudes seguidas y después 3 por minuto; unas 20 consultas de código y después 10 por minuto. Al superarlo responde 429. Detrás de otro proxy, o si Docker oculta la IP de origen, todas las personas comparten el mismo límite.
 - Si Keycloak no arranca y su registro muestra `invalidPassword`, `KC_ADMIN_PASSWORD` no cumple su regla. Corríjala en `.env` y ejecute `docker compose down -v` antes de volver a arrancar.
@@ -143,4 +149,5 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 - [Especificación](docs/ESPECIFICACION.md), [contrato de la API](docs/openapi.yaml) y [contratos internos](docs/CONTRATOS.md)
 - [Diagrama entidad/relación](docs/diagrama-er.md) y [scripts T-SQL](backend/src/main/resources/db/migration)
 - [Controles de seguridad](docs/SEGURIDAD_OWASP.md), [versiones](docs/VERSIONES.md) y [normas de desarrollo](docs/NORMAS_DESARROLLO.md)
+- [Reglas de la fase 2](docs/FASE2.md): buzón, modelos, portal, abonos, reverso y liquidación
 - [Estado de la entrega](docs/entrega.md)
