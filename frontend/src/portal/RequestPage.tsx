@@ -89,7 +89,7 @@ export function RequestPage() {
       {step === 0 && <LoanStep products={products.data} />}
       {step === 1 && <PersonStep products={products.data} />}
       {step === 2 && <ContactStep products={products.data} />}
-      {step === REVIEW_STEP && <ReviewStep products={products.data} notice={info.data.privacyNotice} />}
+      {step === REVIEW_STEP && <ReviewStep products={products.data} />}
     </Box>
   );
 }

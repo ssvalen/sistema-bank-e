@@ -2,17 +2,11 @@ import { queryOptions } from '@tanstack/react-query';
 import { send } from '../api/transport';
 import type { ClientInput, Product } from '../api/types';
 
-export interface PrivacyNotice {
-  version: string;
-  text: string;
-}
-
 export interface PortalInfo {
   entityName: string;
   contactPhone?: string;
   contactEmail?: string;
   acceptingApplications: boolean;
-  privacyNotice: PrivacyNotice;
 }
 
 export interface PublicApplicationInput extends ClientInput {
@@ -22,7 +16,6 @@ export interface PublicApplicationInput extends ClientInput {
   purpose: string;
   monthlyIncome: number;
   occupation: string;
-  privacyVersion: string;
 }
 
 export type PublicStatus = 'RECEIVED' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED';
@@ -41,7 +34,7 @@ export const portalApi = {
     send<{ status: PublicStatus }>('/public/applications/status', { method: 'POST', body: { trackingCode } }),
 };
 
-// Volver a la ventana no debe cambiar el aviso que la persona está leyendo.
+// Volver a la ventana no debe cambiar los préstamos mientras se llena el formulario.
 export const portalQueries = {
   info: queryOptions({ queryKey: ['info'], queryFn: portalApi.info, refetchOnWindowFocus: false }),
   products: queryOptions({ queryKey: ['products'], queryFn: portalApi.products, refetchOnWindowFocus: false }),

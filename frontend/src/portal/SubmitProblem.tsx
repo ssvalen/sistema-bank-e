@@ -2,19 +2,13 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Link from '@mui/material/Link';
 import { useEffect, useRef } from 'react';
 import { useRequest, type Problem } from './request';
-import { CONSENT_ID, NOTICE_ID } from './consentIds';
 
-const focus = (id: string) => document.getElementById(id)?.focus();
-
-const TEXT: Record<Exclude<Problem, 'unknown' | 'consent'>, string> = {
+const TEXT: Record<Exclude<Problem, 'unknown'>, string> = {
   rate: 'Hay demasiados intentos desde su conexión. Espere un momento e intente de nuevo. No cierre ni recargue esta página: sus datos siguen aquí.',
   full: 'Por ahora no recibimos más solicitudes en línea. Sus datos siguen aquí: puede intentar más tarde si no cierra ni recarga esta página.',
   product: 'El préstamo que eligió ya no está disponible. Elija otro; conservamos en pantalla los demás datos.',
-  privacy:
-    'El aviso de privacidad cambió mientras llenaba el formulario. Léalo y acéptelo de nuevo para enviarla. Sus datos siguen aquí.',
   data: 'Hay datos que no se aceptaron. Revíselos y envíela de nuevo. Los demás datos siguen aquí.',
   size: 'La información es demasiado grande. Acorte los textos e intente de nuevo. Sus datos siguen aquí.',
   other: 'No se pudo completar el envío. Intente de nuevo en un momento. Sus datos siguen aquí.',
@@ -48,16 +42,6 @@ export function SubmitProblem() {
     );
   }
   if (kind === 'unknown') return null;
-  if (kind === 'consent') {
-    return (
-      <Alert ref={alert} tabIndex={-1} severity="error">
-        <AlertTitle>Falta un dato</AlertTitle>
-        <Link component="button" type="button" color="inherit" onClick={() => focus(CONSENT_ID)} sx={{ py: 0.25 }}>
-          Aceptar el aviso de privacidad
-        </Link>
-      </Alert>
-    );
-  }
   return (
     <Alert ref={alert} tabIndex={-1} severity={kind === 'data' || kind === 'size' ? 'error' : 'warning'}>
       <AlertTitle>No se envió su solicitud</AlertTitle>
@@ -67,13 +51,6 @@ export function SubmitProblem() {
           <Button variant="outlined" onClick={() => advance(0)}>
             Elegir otro préstamo
           </Button>
-        </Box>
-      )}
-      {kind === 'privacy' && (
-        <Box sx={{ mt: 0.5 }}>
-          <Link component="button" type="button" color="inherit" onClick={() => focus(NOTICE_ID)} sx={{ py: 0.25 }}>
-            Ir al aviso de privacidad
-          </Link>
         </Box>
       )}
     </Alert>

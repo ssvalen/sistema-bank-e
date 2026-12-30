@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -19,13 +19,10 @@ import {
 export function RequestProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: info } = useQuery(portalQueries.info);
   const form = useForm<RequestValues>({ mode: 'onTouched', defaultValues: EMPTY_REQUEST });
   const [reached, setReached] = useState(0);
   const [doubtful, setDoubtful] = useState<Submission | null>(null);
   const [problem, setProblem] = useState<{ kind: Problem } | null>(null);
-  const [accepted, setAccepted] = useState<string | null>(null);
-  const [outdated, setOutdated] = useState<string | null>(null);
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
 
   /** Marca los datos rechazados y lleva al primer paso que los tiene. */
@@ -42,7 +39,6 @@ export function RequestProvider({ children }: { children: ReactNode }) {
     onSuccess: (receipt) => {
       setTrackingCode(receipt.trackingCode);
       setDoubtful(null);
-      setAccepted(null);
       setReached(0);
       form.reset(EMPTY_REQUEST);
     },
@@ -52,10 +48,7 @@ export function RequestProvider({ children }: { children: ReactNode }) {
       if (kind === 'unknown') setDoubtful(submission);
       else if (wasNotSaved(error)) setDoubtful(null);
 
-      if (kind === 'privacy') {
-        setOutdated(submission.input.privacyVersion);
-        await queryClient.refetchQueries({ queryKey: portalQueries.info.queryKey });
-      } else if (kind === 'product') {
+      if (kind === 'product') {
         form.setValue('productId', '');
         await queryClient.refetchQueries({ queryKey: portalQueries.products.queryKey });
       } else if (kind === 'data') {
@@ -76,12 +69,11 @@ export function RequestProvider({ children }: { children: ReactNode }) {
 
   function submit() {
     if (doubtful) return mutate(doubtful);
-    if (!info || accepted !== info.privacyNotice.version) return setProblem({ kind: 'consent' });
     // Se revisa todo otra vez porque el navegador permite volver a un paso y cambiarlo sin continuar.
     const values = form.getValues();
     const wrong = invalidFields(queryClient.getQueryData(portalQueries.products.queryKey) ?? [], values);
     if (wrong.length > 0) return correct(wrong);
-    mutate({ key: crypto.randomUUID(), input: toRequestInput(values, accepted) });
+    mutate({ key: crypto.randomUUID(), input: toRequestInput(values) });
   }
 
   const losesRequest = doubtful !== null || isPending;
@@ -106,12 +98,6 @@ export function RequestProvider({ children }: { children: ReactNode }) {
         doubtful,
         sending: isPending,
         problem,
-        accepted,
-        accept: (version) => {
-          setAccepted(version);
-          setProblem((current) => (current?.kind === 'consent' ? null : current));
-        },
-        outdated,
         submit,
         trackingCode,
         finish: () => {

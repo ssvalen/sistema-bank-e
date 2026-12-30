@@ -115,7 +115,7 @@ export function invalidFields(products: Product[], values: RequestValues): { nam
 
 export const stepOf = (name: RequestField) => STEPS.findIndex(({ fields }) => fields.includes(name));
 
-export function toRequestInput(values: RequestValues, privacyVersion: string): PublicApplicationInput {
+export function toRequestInput(values: RequestValues): PublicApplicationInput {
   return {
     ...toClientInput(values),
     productId: Number(values.productId),
@@ -124,6 +124,5 @@ export function toRequestInput(values: RequestValues, privacyVersion: string): P
     purpose: values.purpose.trim(),
     occupation: values.occupation.trim(),
     monthlyIncome: parseAmount(values.monthlyIncome)!,
-    privacyVersion,
   };
 }
