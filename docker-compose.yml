@@ -150,12 +150,34 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Documentación de la API, solo de consulta. Se inicia con: docker compose --profile docs up -d swagger
+  swagger:
+    image: docker.io/swaggerapi/swagger-ui:v5.36.0@sha256:a6c9dae9b7bf7aa691ad8cf76574d0a9c3c8ce6e0d3946d6bb55acc36f24c4e5
+    profiles: [docs]
+    user: nginx
+    environment:
+      SWAGGER_JSON: /spec/openapi.yaml
+      SUPPORTED_SUBMIT_METHODS: "[]"
+      # No consulta el validador público de Swagger.
+      VALIDATOR_URL: none
+      # Sin root, la imagen no puede modificar los archivos de estas dos opciones y debe dejarlas como vienen.
+      CORS: "true"
+      EMBEDDING: "false"
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - ./docs/openapi.yaml:/spec/openapi.yaml:ro
+    networks: [docs]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
 # Nginx no llega a las bases de datos ni Keycloak a SQL Server.
 networks:
   web:
   identity:
   identity-data:
   data:
+  docs:
 
 volumes:
   db-data:
