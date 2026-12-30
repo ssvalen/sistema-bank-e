@@ -23,6 +23,8 @@ import { useDelayed } from '../shared/useDelayed';
 import { color } from '../theme';
 import type { ClientListContext } from './clientList';
 
+const PAGE_SIZES = [20, 50, 100];
+
 const identification = (client: Client) => `${DOCUMENT_LABEL[client.documentType]} ${client.documentNumber}`;
 
 const COLUMNS: Column<Client>[] = [
@@ -158,6 +160,7 @@ export function ClientListPage() {
             page={search.page}
             size={search.size}
             total={data.total}
+            sizes={PAGE_SIZES}
             onChange={(next) => setSearch((current) => ({ ...current, ...next }))}
           />
         )}

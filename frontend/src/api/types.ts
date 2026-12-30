@@ -122,8 +122,15 @@ export interface LoanSummary {
   nextInstallment?: Installment | null;
 }
 
+/** Sumas del cronograma completo, calculadas por el servidor. */
+export type ScheduleTotals = Pick<
+  Installment,
+  'principalDue' | 'interestDue' | 'totalDue' | 'principalPaid' | 'interestPaid' | 'pendingAmount'
+>;
+
 export interface LoanDetail extends LoanSummary {
   schedule: Installment[];
+  scheduleTotals: ScheduleTotals;
 }
 
 export interface Allocation {
@@ -132,10 +139,14 @@ export interface Allocation {
   principal: number;
 }
 
+/** Sumas de la distribución de un pago, calculadas por el servidor. */
+export type AllocationTotals = Pick<Allocation, 'interest' | 'principal'>;
+
 export interface PaymentPreview {
   amount: number;
   maxPayable: number;
   allocations: Allocation[];
+  allocationTotals: AllocationTotals;
   principalBalanceAfter: number;
 }
 
@@ -146,5 +157,6 @@ export interface Payment {
   paidAt: string;
   receivedBy: string;
   allocations: Allocation[];
+  allocationTotals: AllocationTotals;
   principalBalanceAfter: number;
 }
