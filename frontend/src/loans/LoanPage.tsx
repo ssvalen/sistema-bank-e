@@ -21,7 +21,6 @@ import { PageHeader } from '../shared/PageHeader';
 import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
 import { LoanStatusChips } from '../shared/StatusChip';
-import { Trail } from '../shared/Trail';
 import { SIDE_PANEL_WIDTH } from '../theme';
 import { InstallmentCalendar } from './InstallmentCalendar';
 import { LoanBalances } from './LoanBalances';
@@ -41,7 +40,7 @@ function Loan({ id }: { id: number }) {
   if (loan) return <LoanContent loan={loan} />;
   return (
     <>
-      <Trail parents={[CLIENTS]} current={`Préstamo ${id}`} />
+      <PageHeader title={`Préstamo ${id}`} parents={[CLIENTS]} />
       {error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : (
@@ -83,7 +82,7 @@ function LoanContent({ loan }: { loan: LoanDetail }) {
         {clientName && (
           <span>
             Cliente:{' '}
-            <Link component={RouterLink} to={`/clientes/${loan.clientId}`}>
+            <Link component={RouterLink} to={`/clientes/${loan.clientId}`} sx={{ display: 'inline-block', py: '2px' }}>
               {clientName}
             </Link>
           </span>

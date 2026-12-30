@@ -126,7 +126,16 @@ export function InstallmentCalendar({ loan, allocations }: InstallmentCalendarPr
                       cursor: 'default',
                       ...KINDS[cell.kind].style,
                       '&:focus-visible': { zIndex: 1 },
-                      [NARROW]: { flexDirection: 'column', alignItems: 'center', minHeight: 40, px: 0, fontSize: '0.75rem' },
+                      [NARROW]: {
+                        flexDirection: 'column',
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        minHeight: 42,
+                        px: 0,
+                        pt: '2px',
+                        fontSize: '0.75rem',
+                        lineHeight: 1.4,
+                      },
                     }}
                   >
                     <Box component="span" sx={{ alignSelf: 'flex-start', [NARROW]: { alignSelf: 'center' } }}>
@@ -154,7 +163,15 @@ function PartialStripe({ fraction }: { fraction: number }) {
   return (
     <Box
       component="span"
-      sx={{ position: 'absolute', left: 0, bottom: 0, height: 6, width: `${fraction * 100}%`, bgcolor: 'primary.main' }}
+      sx={{
+        position: 'absolute',
+        left: 0,
+        bottom: 0,
+        height: 6,
+        width: `${fraction * 100}%`,
+        bgcolor: 'primary.main',
+        [NARROW]: { height: 4 },
+      }}
     />
   );
 }
