@@ -1,31 +1,42 @@
-import type { PaymentPreview } from '../api/types';
+import type { PaymentPreview, PrepaymentPreview, SettlementQuote } from '../api/types';
 import { toAmountText } from '../shared/amount';
 import { tabStorage } from '../shared/tabStorage';
 
 const KEY = 'pagos-sin-confirmar';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SUBJECT = /^[\w-]{1,64}$/;
+const OPERATIONS = ['SETTLEMENT', 'PREPAYMENT', 'REVERSAL'];
 const MAX_AMOUNT = 9_999_999_999_999.99;
 
+export type Operation = 'PAYMENT' | 'SETTLEMENT' | 'PREPAYMENT' | 'REVERSAL';
+
 export interface PaymentAttempt {
+  /** Sin valor es un pago normal. */
+  operation?: Exclude<Operation, 'PAYMENT'>;
   loanId: number;
   amount: number;
-  /** Se conserva al reintentar el mismo monto. */
+  /** Recibo que se revierte. */
+  paymentId?: number;
+  /** Se conserva al reintentar con los mismos datos. */
   key: string;
-  /** Identificador del cajero: solo él puede reintentar. */
+  /** Identificador de quien lo envió: solo esa persona puede reintentar. */
   sub: string;
   sentAt: number;
-  /** El pago se envió y no se sabe si quedó registrado. */
+  /** Se envió y no se sabe si quedó registrado. */
   unresolved: boolean;
   /** Hay una petición en curso en esta página. */
   sending?: boolean;
   /** No se guarda, por eso falta después de recargar. */
   preview?: PaymentPreview;
+  prepayment?: PrepaymentPreview;
+  quote?: SettlementQuote;
+  /** Motivo del reverso. Es texto libre y podría nombrar al cliente, por eso tampoco se guarda. */
+  reason?: string;
 }
 
 export type AttemptStore = ReturnType<typeof createAttemptStore>;
 
-/** Intentos de pago. Los que no tienen respuesta se copian a sessionStorage para sobrevivir a una recarga. */
+/** Intentos de cobro y de reverso. Los que no tienen respuesta se copian a sessionStorage para sobrevivir a una recarga. */
 export function createAttemptStore() {
   let attempts: readonly PaymentAttempt[] = load();
   let saved = save();
@@ -40,7 +51,18 @@ export function createAttemptStore() {
     }
     return tabStorage.write(
       KEY,
-      JSON.stringify(unresolved.map(({ loanId, amount, key, sentAt, sub }) => ({ loanId, amount, key, sentAt, sub }))),
+      JSON.stringify(
+        // Lo que no tiene valor no se escribe.
+        unresolved.map(({ operation, loanId, amount, paymentId, key, sentAt, sub }) => ({
+          operation,
+          loanId,
+          amount,
+          paymentId,
+          key,
+          sentAt,
+          sub,
+        })),
+      ),
     );
   }
 
@@ -84,13 +106,16 @@ function load(): PaymentAttempt[] {
   }
 }
 
+const isId = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+
 // El contenido pudo alterarse desde el navegador: lo que no tiene el formato exacto se descarta.
 function parse(value: unknown): PaymentAttempt[] {
   if (typeof value !== 'object' || value === null) return [];
-  const { loanId, amount, key, sentAt, sub } = value as Record<string, unknown>;
+  const { operation, loanId, amount, paymentId, key, sentAt, sub } = value as Record<string, unknown>;
   const valid =
-    Number.isSafeInteger(loanId) &&
-    (loanId as number) > 0 &&
+    (operation === undefined || OPERATIONS.includes(operation as string)) &&
+    isId(loanId) &&
+    (operation === 'REVERSAL' ? isId(paymentId) : paymentId === undefined) &&
     typeof amount === 'number' &&
     amount > 0 &&
     amount <= MAX_AMOUNT &&
@@ -102,6 +127,17 @@ function parse(value: unknown): PaymentAttempt[] {
     Number.isSafeInteger(sentAt) &&
     !Number.isNaN(new Date(sentAt as number).getTime());
   return valid
-    ? [{ loanId: loanId as number, amount, key, sub, sentAt: sentAt as number, unresolved: true }]
+    ? [
+        {
+          operation: operation as PaymentAttempt['operation'],
+          loanId,
+          amount,
+          paymentId: paymentId as number | undefined,
+          key,
+          sub,
+          sentAt: sentAt as number,
+          unresolved: true,
+        },
+      ]
     : [];
 }

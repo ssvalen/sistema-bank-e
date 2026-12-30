@@ -4,7 +4,7 @@ import Button from '@mui/material/Button';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAttemptStore, usePaymentAttempts } from '../payments/attempts';
-import { formatMoney } from '../shared/format';
+import { pendingCheckTitle, unresolvedTitle } from '../payments/paymentText';
 import { FullPageMessage } from '../shared/FullPage';
 import { session } from './session';
 import { useRedirect } from './useRedirect';
@@ -28,14 +28,10 @@ export function SessionEndedNotice() {
       title="Su sesión terminó"
       notices={
         <>
-          {unresolved.map(({ key, loanId, amount, sub: owner }) => (
-            <Alert key={key} severity="error">
-              <AlertTitle>
-                {owner === sub
-                  ? `Hay un pago de ${formatMoney(amount)} sin confirmar en el préstamo ${loanId}`
-                  : `Hay un pago por verificar en el préstamo ${loanId}`}
-              </AlertTitle>
-              {owner === sub && store.isSaved() && 'Al volver a entrar en esta pestaña podrá reintentarlo sin riesgo. '}
+          {unresolved.map((attempt) => (
+            <Alert key={attempt.key} severity="error">
+              <AlertTitle>{attempt.sub === sub ? unresolvedTitle(attempt) : pendingCheckTitle(attempt)}</AlertTitle>
+              {attempt.sub === sub && store.isSaved() && 'Al volver a entrar en esta pestaña podrá reintentarlo sin riesgo. '}
               Revise el historial de pagos del préstamo antes de volver a cobrar.
             </Alert>
           ))}

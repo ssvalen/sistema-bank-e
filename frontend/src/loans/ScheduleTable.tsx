@@ -26,6 +26,13 @@ const AMOUNTS = [
   { header: 'Interés pagado', field: 'interestPaid' },
   { header: 'Por pagar', field: 'pendingAmount' },
 ] as const;
+const WAIVED = { header: 'Interés condonado', field: 'interestWaived' } as const;
+type AmountColumn = (typeof AMOUNTS)[number] | typeof WAIVED;
+
+/** El interés condonado solo aparece en un préstamo liquidado. */
+function amountColumns({ scheduleTotals }: LoanDetail): AmountColumn[] {
+  return scheduleTotals.interestWaived > 0 ? [...AMOUNTS.slice(0, -1), WAIVED, AMOUNTS[AMOUNTS.length - 1]] : [...AMOUNTS];
+}
 
 /** Cronograma completo, con filtro por estado y los totales que entrega el servidor. */
 export function ScheduleTable({ loan }: { loan: LoanDetail }) {
@@ -46,7 +53,7 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
     { header: 'Cuota', render: ({ number }) => number, total: totals && 'Totales' },
     { header: 'Vencimiento', render: ({ dueDate }) => formatDate(dueDate) },
     { header: 'Estado', render: (installment) => <Status installment={installment} loan={loan} /> },
-    ...AMOUNTS.map(({ header, field }) => ({
+    ...amountColumns(loan).map(({ header, field }) => ({
       header,
       numeric: true,
       render: (installment: Installment) => <Amount value={installment[field]} strong={field === 'pendingAmount'} />,
@@ -82,14 +89,22 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
           isOverdue(installment, loan) ? 'overdue' : isCurrent(installment, loan) ? 'current' : undefined
         }
         summary={(installment) => <InstallmentItem installment={installment} loan={loan} />}
-        listTotals={totals && <AmountList items={amountItems(totals)} />}
+        listTotals={totals && <AmountList items={amountItems(loan, totals)} />}
       />
+      {loan.principalPrepaid > 0 && (
+        <Box
+          component="p"
+          sx={{ m: 0, px: { xs: 2, lg: 2.25 }, py: 1.5, borderTop: 1, borderColor: 'divider', color: 'text.secondary' }}
+        >
+          Hubo un abono a capital: las cuotas vigentes suman menos capital que el aprobado.
+        </Box>
+      )}
     </Panel>
   );
 }
 
-const amountItems = (amounts: Pick<Installment, (typeof AMOUNTS)[number]['field']>) =>
-  AMOUNTS.map(({ header, field }) => ({ label: header, value: formatMoney(amounts[field]) }));
+const amountItems = (loan: LoanDetail, amounts: Pick<Installment, AmountColumn['field']>) =>
+  amountColumns(loan).map(({ header, field }) => ({ label: header, value: formatMoney(amounts[field]) }));
 
 function Amount({ value, strong }: { value: number; strong: boolean }) {
   return (
@@ -152,7 +167,7 @@ function InstallmentItem({ installment, loan }: InstallmentProps) {
             <b>{formatMoney(status === 'PAID' ? totalDue : pendingAmount)}</b>
           </Box>
         </summary>
-        <AmountList items={amountItems(installment)} />
+        <AmountList items={amountItems(loan, installment)} />
       </Box>
       <Status installment={installment} loan={loan} />
     </>

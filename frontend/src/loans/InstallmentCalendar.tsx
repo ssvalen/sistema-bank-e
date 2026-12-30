@@ -1,15 +1,21 @@
 import Add from '@mui/icons-material/Add';
 import Check from '@mui/icons-material/Check';
+import Close from '@mui/icons-material/Close';
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { Allocation, LoanDetail } from '../api/types';
+import type { LoanDetail } from '../api/types';
 import type { IconComponent } from '../shared/icon';
 import { visuallyHidden } from '../shared/visuallyHidden';
 import { color } from '../theme';
-import { calendarInstallments, type CalendarInstallment, type InstallmentKind } from './installments';
+import {
+  calendarInstallments,
+  type CalendarEffect,
+  type CalendarInstallment,
+  type InstallmentKind,
+} from './installments';
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const NARROW = '@container (max-width: 560px)';
@@ -23,6 +29,19 @@ const KINDS: Record<InstallmentKind, { icon?: IconComponent; style: object }> = 
   },
   current: { icon: ScheduleOutlined, style: { bgcolor: color.sky200, border: `3px double ${color.indigo950}` } },
   covered: { icon: Add, style: { bgcolor: color.indigo950, border: `2px solid ${color.indigo950}`, color: '#ffffff' } },
+  waived: {
+    icon: Check,
+    style: { bgcolor: color.sky100, border: `1px solid ${color.indigo600}`, color: color.indigo700 },
+  },
+  removed: {
+    icon: Close,
+    style: {
+      bgcolor: color.gray100,
+      border: `1px dashed ${color.gray500}`,
+      color: color.gray600,
+      textDecoration: 'line-through',
+    },
+  },
   later: { style: { bgcolor: '#ffffff', border: `1px solid ${color.gray400}` } },
 };
 
@@ -33,15 +52,13 @@ const ROW = {
   [NARROW]: { gridTemplateColumns: '32px repeat(12, minmax(0, 1fr))', gap: '3px' },
 };
 
-interface InstallmentCalendarProps {
+interface InstallmentCalendarProps extends CalendarEffect {
   loan: LoanDetail;
-  /** Distribución de un pago por confirmar, para señalar las cuotas que cubre. */
-  allocations?: Allocation[];
 }
 
 /** Cuotas por año y mes. Se entra con el tabulador y se recorre con las flechas. */
-export function InstallmentCalendar({ loan, allocations }: InstallmentCalendarProps) {
-  const cells = calendarInstallments(loan, allocations);
+export function InstallmentCalendar({ loan, ...effect }: InstallmentCalendarProps) {
+  const cells = calendarInstallments(loan, effect);
   const years = [...new Set(cells.map(({ year }) => year))];
   const grid = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState<number | null>(null);
@@ -179,7 +196,8 @@ function PartialStripe({ fraction }: { fraction: number }) {
 function Legend({ cells }: { cells: CalendarInstallment[] }) {
   const count = (kind: InstallmentKind) => cells.filter((cell) => cell.kind === kind).length;
   const partial = cells.filter(({ paidFraction }) => paidFraction > 0).length;
-  const [paid, covered, overdue, later] = [count('paid'), count('covered'), count('overdue'), count('later')];
+  const [paid, waived, covered] = [count('paid'), count('waived'), count('covered')];
+  const [overdue, removed, later] = [count('overdue'), count('removed'), count('later')];
   return (
     <Box
       component="ul"
@@ -197,6 +215,9 @@ function Legend({ cells }: { cells: CalendarInstallment[] }) {
       }}
     >
       {paid > 0 && <LegendItem kind="paid">{plural(paid, 'pagada', 'pagadas')}</LegendItem>}
+      {waived > 0 && (
+        <LegendItem kind="waived">{plural(waived, 'pagada', 'pagadas')} con interés condonado</LegendItem>
+      )}
       {covered > 0 && <LegendItem kind="covered">{covered} que cubre este pago</LegendItem>}
       {overdue > 0 && <LegendItem kind="overdue">{plural(overdue, 'vencida', 'vencidas')}</LegendItem>}
       {partial > 0 && (
@@ -205,6 +226,7 @@ function Legend({ cells }: { cells: CalendarInstallment[] }) {
         </LegendItem>
       )}
       {count('current') > 0 && <LegendItem kind="current">Cuota en curso</LegendItem>}
+      {removed > 0 && <LegendItem kind="removed">{removed} que {removed === 1 ? 'desaparece' : 'desaparecen'}</LegendItem>}
       {later > 0 && <LegendItem kind="later">{plural(later, 'siguiente', 'siguientes')}</LegendItem>}
     </Box>
   );

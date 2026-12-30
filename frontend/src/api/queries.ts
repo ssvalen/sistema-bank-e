@@ -57,4 +57,12 @@ export const queries = {
   loan: (id: number) => queryOptions({ queryKey: ['loans', id, 'detail'], queryFn: () => api.loan(id) }),
   payments: (loanId: number) =>
     queryOptions({ queryKey: ['loans', loanId, 'payments'], queryFn: () => api.payments(loanId) }),
+  // Queda fuera de `loans` para que registrar la liquidación no lo vuelva a pedir.
+  settlement: (loanId: number) =>
+    queryOptions({
+      queryKey: ['settlement', loanId],
+      queryFn: () => api.settlement(loanId),
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
 };
