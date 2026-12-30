@@ -1,5 +1,6 @@
 package com.prestamos.payments.persistence;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
@@ -25,8 +26,17 @@ public interface PaymentRepository extends Repository<Payment, Long> {
             """)
     Optional<Long> findLastInForce(long loanId);
 
+    /** Cuántos pagos de ese tipo siguen al indicado, revertidos o no, en el orden de findLastInForce. */
     @Query("""
-            SELECT p FROM Payment p JOIN FETCH p.allocations
+            SELECT COUNT(p) FROM Payment p
+            WHERE p.loanId = :loanId AND p.kind = :kind
+                AND (p.paidAt > :paidAt OR p.paidAt = :paidAt AND p.id > :id)
+            """)
+    long countLater(long loanId, PaymentKind kind, Instant paidAt, long id);
+
+    // LEFT, porque un abono a capital no tiene distribución.
+    @Query("""
+            SELECT p FROM Payment p LEFT JOIN FETCH p.allocations
             WHERE p.loanId = :loanId
             ORDER BY p.paidAt DESC, p.id DESC
             """)

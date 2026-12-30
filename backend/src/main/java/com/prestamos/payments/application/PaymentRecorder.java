@@ -2,8 +2,10 @@ package com.prestamos.payments.application;
 
 import com.prestamos.loans.LoanPayments;
 import com.prestamos.loans.PayableLoan;
+import com.prestamos.loans.domain.Amounts;
 import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.Allocation;
+import com.prestamos.payments.domain.Prepayment;
 import com.prestamos.payments.domain.Settlement;
 import com.prestamos.payments.persistence.IdempotencyLock;
 import com.prestamos.payments.persistence.Payment;
@@ -26,7 +28,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cobra un pago o una liquidación con el préstamo bloqueado y devuelve el original si se repite la clave */
+/** Cobra un pago, un abono o una liquidación con el préstamo bloqueado y devuelve el original si se repite la clave */
 @Component
 class PaymentRecorder {
 
@@ -63,7 +65,7 @@ class PaymentRecorder {
         Instant now = now();
         PaymentPlan plan = planner.plan(loan, amount, dateOf(now));
         return save(new Payment(loanId, PaymentKind.REGULAR, amount, cashierId, now, idempotencyKey, hash,
-                plan.principalBalanceAfter()), plan.allocations(), plan.installmentsAfter(), loan);
+                plan.principalBalanceAfter(), Amounts.ZERO), plan.allocations(), plan.installmentsAfter(), loan);
     }
 
     /** El monto es el que confirmó el cajero, con dos decimales. */
@@ -80,8 +82,29 @@ class PaymentRecorder {
         Instant now = now();
         Settlement settlement = planner.settle(loan, confirmed, dateOf(now));
         return save(new Payment(loanId, PaymentKind.SETTLEMENT, settlement.amount(), cashierId, now, idempotencyKey,
-                hash, planner.principalBalance(settlement.installmentsAfter(), dateOf(now))),
+                hash, planner.principalBalance(settlement.installmentsAfter(), dateOf(now)),
+                settlement.interestWaived()),
                 settlement.allocations(), settlement.installmentsAfter(), loan);
+    }
+
+    /** El monto llega con dos decimales. */
+    @RetryOnDeadlock
+    @Transactional
+    public PaymentOutcome prepay(long loanId, BigDecimal amount, String idempotencyKey, long cashierId) {
+        keys.acquire(idempotencyKey);
+        PayableLoan loan = loans.lock(loanId);
+        String hash = RequestHash.prepayment(loanId, amount);
+        Optional<PaymentOutcome> original = findOriginal(idempotencyKey, hash, loan);
+        if (original.isPresent()) {
+            return original.get();
+        }
+        Instant now = now();
+        Prepayment prepayment = planner.prepay(loan, amount, dateOf(now));
+        Payment payment = payments.save(new Payment(loanId, PaymentKind.PRINCIPAL, amount, cashierId, now,
+                idempotencyKey, hash, planner.principalBalance(prepayment.installmentsAfter(), dateOf(now)),
+                Amounts.ZERO));
+        loans.prepay(loanId, amount, prepayment.replacement());
+        return new PaymentOutcome(views.of(payment, null, loan), false);
     }
 
     // Antes de validar: el reintento del último pago encuentra el préstamo ya pagado.

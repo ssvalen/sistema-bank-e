@@ -43,6 +43,8 @@ public class Payment {
 
     private BigDecimal principalBalanceAfter;
 
+    private BigDecimal interestWaived;
+
     private Instant createdAt;
 
     private long createdBy;
@@ -53,7 +55,7 @@ public class Payment {
     protected Payment() {}
 
     public Payment(long loanId, PaymentKind kind, BigDecimal amount, long receivedBy, Instant paidAt,
-            String idempotencyKey, String requestHash, BigDecimal principalBalanceAfter) {
+            String idempotencyKey, String requestHash, BigDecimal principalBalanceAfter, BigDecimal interestWaived) {
         this.loanId = loanId;
         this.kind = kind;
         this.amount = amount;
@@ -62,6 +64,7 @@ public class Payment {
         this.idempotencyKey = idempotencyKey;
         this.requestHash = requestHash;
         this.principalBalanceAfter = principalBalanceAfter;
+        this.interestWaived = interestWaived;
         this.createdAt = paidAt;
         this.createdBy = receivedBy;
     }
@@ -102,6 +105,12 @@ public class Payment {
         return principalBalanceAfter;
     }
 
+    /** Cero salvo en una liquidación. */
+    public BigDecimal interestWaived() {
+        return interestWaived;
+    }
+
+    /** Vacío en un abono a capital, que no se reparte entre cuotas. */
     public List<PaymentAllocation> allocations() {
         return allocations;
     }

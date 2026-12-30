@@ -7,6 +7,10 @@ import com.prestamos.payments.domain.Allocation;
 import com.prestamos.payments.domain.InstallmentLedger;
 import com.prestamos.payments.domain.PaymentDistributor;
 import com.prestamos.payments.domain.PaymentExceedsMaximumException;
+import com.prestamos.payments.domain.Prepayment;
+import com.prestamos.payments.domain.PrepaymentCalculator;
+import com.prestamos.payments.domain.PrepaymentExceedsBalanceException;
+import com.prestamos.payments.domain.PrepaymentNotAllowedException;
 import com.prestamos.payments.domain.Settlement;
 import com.prestamos.payments.domain.SettlementCalculator;
 import com.prestamos.shared.error.ApiException;
@@ -17,17 +21,20 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
-/** Validaciones y reparto comunes a la consulta previa y al registro de un pago o una liquidación */
+/** Validaciones y reparto comunes a la consulta previa y al registro de un pago, un abono o una liquidación */
 @Component
 class PaymentPlanner {
 
     private final PaymentDistributor distributor;
     private final SettlementCalculator settlements;
+    private final PrepaymentCalculator prepayments;
     private final BalanceCalculator balances;
 
-    PaymentPlanner(PaymentDistributor distributor, SettlementCalculator settlements, BalanceCalculator balances) {
+    PaymentPlanner(PaymentDistributor distributor, SettlementCalculator settlements,
+            PrepaymentCalculator prepayments, BalanceCalculator balances) {
         this.distributor = distributor;
         this.settlements = settlements;
+        this.prepayments = prepayments;
         this.balances = balances;
     }
 
@@ -52,6 +59,18 @@ class PaymentPlanner {
                     String.format(Locale.US, "El importe vigente para liquidar es Q%,.2f", settlement.amount()));
         }
         return settlement;
+    }
+
+    Prepayment prepay(PayableLoan loan, BigDecimal amount, LocalDate today) {
+        requireActive(loan);
+        try {
+            return prepayments.calculate(loan.installments(), loan.annualRate(), amount, today);
+        } catch (PrepaymentNotAllowedException ex) {
+            throw new ApiException(ErrorCode.PREPAYMENT_NOT_ALLOWED, ex.getMessage());
+        } catch (PrepaymentExceedsBalanceException ex) {
+            throw new ApiException(ErrorCode.PREPAYMENT_EXCEEDS_BALANCE,
+                    String.format(Locale.US, "El saldo pendiente es Q%,.2f", ex.balance()));
+        }
     }
 
     BigDecimal principalBalance(List<InstallmentState> installments, LocalDate today) {

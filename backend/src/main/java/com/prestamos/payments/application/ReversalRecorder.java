@@ -6,6 +6,7 @@ import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.InstallmentLedger;
 import com.prestamos.payments.persistence.IdempotencyLock;
 import com.prestamos.payments.persistence.Payment;
+import com.prestamos.payments.persistence.PaymentKind;
 import com.prestamos.payments.persistence.PaymentRepository;
 import com.prestamos.payments.persistence.PaymentReversal;
 import com.prestamos.payments.persistence.ReversalRepository;
@@ -68,11 +69,21 @@ class ReversalRecorder {
         }
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
-        List<InstallmentState> after =
-                InstallmentLedger.revert(loan.installments(), PaymentViews.allocations(payment, loan));
+        List<InstallmentState> after = restore(payment, loan);
         PaymentReversal reversal = reversals.save(new PaymentReversal(paymentId, reason, idempotencyKey, hash,
                 planner.principalBalance(after, LocalDate.ofInstant(now, clock.getZone())), now, userId));
-        loans.update(loanId, after);
         return new PaymentOutcome(views.of(payment, reversal, loan), false);
+    }
+
+    // Solo un abono cambió el cronograma: los demás pagos se descuentan de las mismas cuotas.
+    private List<InstallmentState> restore(Payment payment, PayableLoan loan) {
+        if (payment.kind() == PaymentKind.PRINCIPAL) {
+            long later = payments.countLater(loan.id(), PaymentKind.PRINCIPAL, payment.paidAt(), payment.id());
+            return loans.revertPrepayment(loan.id(), payment.amount(), Math.toIntExact(later));
+        }
+        List<InstallmentState> after =
+                InstallmentLedger.revert(loan.installments(), views.of(payment, null, loan).allocations());
+        loans.update(loan.id(), after);
+        return after;
     }
 }

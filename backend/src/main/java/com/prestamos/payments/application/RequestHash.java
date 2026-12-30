@@ -20,6 +20,10 @@ final class RequestHash {
         return sha256("SETTLEMENT|" + loanId + "|" + amount.toPlainString());
     }
 
+    static String prepayment(long loanId, BigDecimal amount) {
+        return sha256("PRINCIPAL|" + loanId + "|" + amount.toPlainString());
+    }
+
     static String reversal(long loanId, long paymentId, String reason) {
         return sha256("REVERSAL|" + loanId + "|" + paymentId + "|" + reason);
     }

@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-/** Recibe cobros, liquidaciones y reversos y deja constancia de su resultado al terminar la transacción */
+/** Recibe cobros, abonos, liquidaciones y reversos y deja constancia de su resultado al terminar la transacción */
 @Service
 public class PaymentService {
 
@@ -33,6 +33,11 @@ public class PaymentService {
 
     public PaymentView register(long loanId, BigDecimal amount, UUID idempotencyKey) {
         return run("Pago", "loan=" + loanId, userId -> recorder.record(
+                loanId, amount.setScale(Amounts.SCALE), idempotencyKey.toString(), userId));
+    }
+
+    public PaymentView prepay(long loanId, BigDecimal amount, UUID idempotencyKey) {
+        return run("Abono", "loan=" + loanId, userId -> recorder.prepay(
                 loanId, amount.setScale(Amounts.SCALE), idempotencyKey.toString(), userId));
     }
 

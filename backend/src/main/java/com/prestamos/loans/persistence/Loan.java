@@ -2,8 +2,10 @@ package com.prestamos.loans.persistence;
 
 import com.prestamos.loans.InstallmentStatus;
 import com.prestamos.loans.OpenLoanCommand;
+import com.prestamos.loans.domain.Amounts;
 import com.prestamos.loans.domain.InstallmentPlan;
 import com.prestamos.loans.domain.InstallmentState;
+import com.prestamos.loans.domain.PrincipalBreakdown;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.hibernate.annotations.SQLRestriction;
 
 /** Préstamo con las condiciones aprobadas, queda pagado cuando todas sus cuotas lo están */
 @Entity
@@ -47,7 +50,13 @@ public class Loan {
 
     private long createdBy;
 
+    private BigDecimal principalPrepaid;
+
+    private int scheduleVersion;
+
+    // Solo las vigentes: las de versiones anteriores se conservan, pero no cuentan para ningún saldo.
     @OneToMany(mappedBy = "loan", cascade = CascadeType.PERSIST)
+    @SQLRestriction("version_to IS NULL")
     @OrderBy("number")
     private List<Installment> installments = new ArrayList<>();
 
@@ -62,7 +71,9 @@ public class Loan {
         this.status = LoanStatus.ACTIVE;
         this.createdAt = createdAt;
         this.createdBy = createdBy;
-        schedule.forEach(plan -> installments.add(new Installment(this, plan)));
+        this.principalPrepaid = Amounts.ZERO;
+        this.scheduleVersion = 1;
+        add(schedule);
     }
 
     public void update(List<InstallmentState> states) {
@@ -72,6 +83,29 @@ public class Loan {
         // Un reverso devuelve a activo un préstamo pagado.
         status = installments.stream().allMatch(i -> i.status() == InstallmentStatus.PAID)
                 ? LoanStatus.PAID_OFF : LoanStatus.ACTIVE;
+    }
+
+    /** Cierra las cuotas vigentes desde ese número. Hay que escribirlo en la base antes de replaceClosed. */
+    public void closeFrom(int number) {
+        List<Installment> closed = installments.stream().filter(i -> i.number() >= number).toList();
+        closed.forEach(installment -> installment.close(scheduleVersion));
+        installments.removeAll(closed);
+    }
+
+    /** Abre otra versión del cronograma con estas cuotas y suma a lo abonado el importe, negativo al revertir. */
+    public void replaceClosed(List<InstallmentPlan> replacement, BigDecimal prepaid) {
+        scheduleVersion++;
+        principalPrepaid = principalPrepaid.add(prepaid);
+        add(replacement);
+    }
+
+    private void add(List<InstallmentPlan> schedule) {
+        schedule.forEach(plan -> installments.add(new Installment(this, plan, scheduleVersion)));
+        PrincipalBreakdown.requireConsistent(principal, principalPrepaid, states());
+    }
+
+    public int scheduleVersion() {
+        return scheduleVersion;
     }
 
     public long id() {

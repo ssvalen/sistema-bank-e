@@ -13,4 +13,9 @@ public record InstallmentState(int number, LocalDate dueDate,
             BigDecimal principalPaid, BigDecimal interestPaid) {
         this(number, dueDate, principalDue, interestDue, principalPaid, interestPaid, Amounts.ZERO);
     }
+
+    public static InstallmentState unpaid(InstallmentPlan plan) {
+        return new InstallmentState(plan.number(), plan.dueDate(), plan.principalDue(), plan.interestDue(),
+                Amounts.ZERO, Amounts.ZERO);
+    }
 }
