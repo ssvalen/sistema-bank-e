@@ -34,7 +34,8 @@ public interface LoanRepository extends Repository<Loan, Long> {
     boolean existsByApplicationIdInAndStatus(Collection<Long> applicationIds, LoanStatus status);
 
     @Query("""
-            SELECT new com.prestamos.loans.persistence.LoanReference(l.applicationId, l.id) FROM Loan l
+            SELECT new com.prestamos.loans.persistence.LoanReference(
+                l.applicationId, l.id, l.principal, l.termMonths) FROM Loan l
             WHERE l.applicationId IN :applicationIds
             """)
     List<LoanReference> findReferences(Collection<Long> applicationIds);
