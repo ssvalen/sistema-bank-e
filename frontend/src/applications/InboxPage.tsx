@@ -34,12 +34,20 @@ const ALL: InboxFilter = { value: 'ALL', label: 'Todas', count: 'all' };
 const FREE: InboxFilter = { value: 'UNASSIGNED', label: 'Sin asignar', count: 'unassigned' };
 
 // Al oficial le llegan las suyas y las que no tienen responsable. A quien supervisa, todas.
-const OFFICER: { help: string; filters: InboxFilter[] } = {
-  help: 'Tome una solicitud para trabajarla. Solo decide quien la tiene asignada.',
+const OFFICER: { help: string; empty: { title: string; text: string }; filters: InboxFilter[] } = {
+  help: 'Sus solicitudes y las que no tienen responsable. Tome una para trabajarla.',
+  empty: {
+    title: 'No tiene solicitudes pendientes',
+    text: 'Aquí aparecen las que usted tiene asignadas y las que no tienen responsable.',
+  },
   filters: [ALL, FREE, { value: 'MINE', label: 'Asignadas a mí', count: 'mine' }],
 };
 const SUPERVISOR: typeof OFFICER = {
   help: 'Asigne o tome las que no tienen responsable y reasigne las demás. Solo decide quien la tiene asignada.',
+  empty: {
+    title: 'No hay solicitudes en proceso',
+    text: 'Las solicitudes nuevas aparecen aquí hasta que alguien las aprueba o rechaza.',
+  },
   filters: [ALL, FREE, { value: 'ASSIGNED', label: 'Asignadas', count: 'assigned' }],
 };
 
@@ -51,7 +59,7 @@ export function InboxPage() {
 /** Solicitudes en proceso, filtradas, ordenadas y divididas en páginas por el servidor. */
 function Inbox() {
   const { canSupervise } = useCurrentUser();
-  const { help, filters } = canSupervise ? SUPERVISOR : OFFICER;
+  const { help, empty, filters } = canSupervise ? SUPERVISOR : OFFICER;
   const { dense } = useOutletContext<ClientListContext>();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -76,7 +84,7 @@ function Inbox() {
       <PageHeader title="Solicitudes en proceso">
         <span>{help}</span>
       </PageHeader>
-      <TakeAlert problem={problem} withLink />
+      <TakeAlert problem={problem} inInbox />
       <Panel label="Buzón de solicitudes">
         <ListTools>
           {data && (
@@ -135,14 +143,14 @@ function Inbox() {
           />
         ) : (
           <Empty
-            title="No hay solicitudes en proceso"
+            title={empty.title}
             action={
               <Button component={Link} to="/clientes" variant="outlined">
                 Ir a clientes
               </Button>
             }
           >
-            Las solicitudes nuevas aparecen aquí hasta que alguien las aprueba o rechaza.
+            {empty.text}
           </Empty>
         )}
         {!error && data && data.total > 0 && (

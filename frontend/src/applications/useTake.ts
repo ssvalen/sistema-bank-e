@@ -9,9 +9,9 @@ import { useApplicationRefresh } from './useApplicationRefresh';
 
 export interface TakeProblem {
   title: string;
-  text: string;
-  /** Solicitud que se puede revisar aunque la tenga otra persona. */
-  reviewId?: number;
+  text?: string;
+  /** Otra persona la tomó antes y le corresponde la decisión. */
+  taken?: { id: number; by: string };
 }
 
 /** Toma una solicitud sin responsable y explica por qué no se pudo. */
@@ -53,8 +53,7 @@ function describe(error: unknown, id: number, holder?: string | null): TakeProbl
   if (hasCode(error, 'APPLICATION_ALREADY_ASSIGNED')) {
     return {
       title: `${holder ?? 'Otra persona'} tomó la solicitud ${id} antes que usted`,
-      text: `La información ya está actualizada. Puede revisarla, pero la decisión le corresponde a ${holder ?? 'esa persona'}.`,
-      reviewId: id,
+      taken: { id, by: holder ?? 'esa persona' },
     };
   }
   if (hasCode(error, 'VERSION_CONFLICT')) {
