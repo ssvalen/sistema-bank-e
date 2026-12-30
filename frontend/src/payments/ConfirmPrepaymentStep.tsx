@@ -40,7 +40,8 @@ export function ConfirmPrepaymentStep({ loan, ...controls }: ConfirmStepControls
       {prepayment && <Effect loan={loan} preview={prepayment} />}
       <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
       <Typography>
-        Este abono no paga ninguna cuota. Cuente el efectivo antes de confirmar: solo un supervisor puede revertirlo.
+        Este abono no paga ninguna cuota. Cuente el efectivo antes de confirmar, porque solo un supervisor puede
+        revertir el abono.
       </Typography>
       {narrow && lastDueDate && (
         <div>

@@ -241,8 +241,8 @@ function ConfirmSettlementStep({ loan, ...controls }: ConfirmStepControls & { lo
       )}
       <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
       <Typography>
-        El préstamo quedará <b>pagado</b> y no tendrá más cuotas. Cuente el efectivo antes de confirmar: solo un
-        supervisor puede revertir la operación.
+        El préstamo quedará <b>pagado</b> y no tendrá más cuotas. Cuente el efectivo antes de confirmar, porque solo
+        un supervisor puede revertir la operación.
       </Typography>
     </ConfirmStep>
   );

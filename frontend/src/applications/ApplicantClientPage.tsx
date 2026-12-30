@@ -51,7 +51,7 @@ function ApplicantClient({ id }: { id: number }) {
         <>
           <Alert severity="info">
             El formulario trae los datos que declaró la persona. Compárelos con su documento y corrija lo que haga
-            falta. Registrar al cliente no vincula la solicitud: ese es el paso siguiente.
+            falta. Después de registrar al cliente todavía deberá vincular la solicitud.
           </Alert>
           <ClientForm
             defaultValues={toFormValues(applicant)}

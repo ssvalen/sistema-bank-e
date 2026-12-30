@@ -96,7 +96,7 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
           component="p"
           sx={{ m: 0, px: { xs: 2, lg: 2.25 }, py: 1.5, borderTop: 1, borderColor: 'divider', color: 'text.secondary' }}
         >
-          Hubo un abono a capital: las cuotas vigentes suman menos capital que el aprobado.
+          Hubo un abono a capital. Por eso las cuotas vigentes suman menos capital que el aprobado.
         </Box>
       )}
     </Panel>
