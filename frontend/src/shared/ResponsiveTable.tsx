@@ -1,22 +1,32 @@
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import UnfoldMore from '@mui/icons-material/UnfoldMore';
 import Box from '@mui/material/Box';
+import type { SvgIconProps } from '@mui/material/SvgIcon';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { useTheme } from '@mui/material/styles';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
+import TableFooter from '@mui/material/TableFooter';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, TOP_BAR_HEIGHT } from '../theme';
+import { Pagination } from './Pagination';
+import { visuallyHidden } from './visuallyHidden';
 
 export interface Column<T> {
   header: string;
+  /** Oculta el título de la columna a la vista. */
+  hideHeader?: boolean;
   render: (row: T) => ReactNode;
   numeric?: boolean;
   /** Valor con el que se ordena. Sin él, la columna no se puede ordenar. */
   sortBy?: (row: T) => string | number;
+  /** Celda del pie. Los importes llegan sumados del servidor. */
+  total?: ReactNode;
 }
 
 export interface Sort {
@@ -24,87 +34,119 @@ export interface Sort {
   direction: 'asc' | 'desc';
 }
 
+const SortArrow = (props: SvgIconProps) => <ArrowDownward {...props} sx={{ fontSize: '14px !important' }} />;
+const SortNone = (props: SvgIconProps) => (
+  <UnfoldMore {...props} sx={{ fontSize: '14px !important', opacity: '1 !important', color: color.gray500 }} />
+);
+
 interface ResponsiveTableProps<T> {
   label: string;
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => number;
-  overdue?: (row: T) => boolean;
+  /** Contenido de cada fila en pantallas angostas. */
+  summary: (row: T) => ReactNode;
+  /** Resalta una fila vencida o la que está en curso. */
+  tone?: (row: T) => 'overdue' | 'current' | undefined;
+  /** Totales al final de la lista en pantallas angostas. */
+  listTotals?: ReactNode;
   dense?: boolean;
   initialSort?: Sort;
-  /** Contenido de cada fila en pantallas angostas. Sin él se listan todas las columnas. */
-  summary?: (row: T) => ReactNode;
-  /** En pantallas angostas reparte los datos en tres columnas. */
-  compact?: boolean;
+  /** Divide las filas en páginas de este tamaño. */
+  pageSize?: number;
 }
 
-const PLAIN_LIST = {
-  m: 0,
-  display: 'grid',
-  gap: 0.75,
-  '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 },
-  '& dt': { flexShrink: 0 },
-  '& dd': { textAlign: 'right' },
+const TONE: Record<'overdue' | 'current' | 'none', SxProps<Theme>> = {
+  none: {},
+  overdue: { bgcolor: color.red50, '&&:hover': { bgcolor: color.red100 } },
+  current: {
+    bgcolor: color.sky100,
+    '&&:hover': { bgcolor: color.sky100 },
+    '& > td': { borderBlock: `1px solid ${color.indigo700}` },
+  },
 };
 
-const COMPACT_LIST = {
-  m: 0,
-  display: 'grid',
-  columnGap: 1,
-  rowGap: 1,
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  '& dt': { fontSize: '0.75rem' },
-};
-
-/** Tabla en escritorio y lista en pantallas angostas. */
-export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
+/** Tabla en escritorio y lista en pantallas angostas, con el mismo orden y las mismas páginas. */
+export function ResponsiveTable<T>({ initialSort, pageSize, ...props }: ResponsiveTableProps<T>) {
   const narrow = useMediaQuery(useTheme().breakpoints.down('md'));
-  return narrow ? <RowList {...props} /> : <DataTable {...props} />;
-}
+  const [sort, setSort] = useState(initialSort);
+  const [page, setPage] = useState(0);
+  const { columns, rows } = props;
+  const size = pageSize ?? rows.length;
+  // Las filas pueden disminuir mientras se mira la última página.
+  const current = Math.min(page, Math.max(Math.ceil(rows.length / size) - 1, 0));
+  const visible = sortRows(rows, columns, sort).slice(current * size, (current + 1) * size);
 
-function RowList<T>({ label, columns, rows, rowKey, overdue, summary, compact = false }: ResponsiveTableProps<T>) {
   return (
-    <Box component="ul" aria-label={label} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-      {rows.map((row) => (
-        <Box
-          key={rowKey(row)}
-          component="li"
-          sx={{
-            px: 2,
-            py: 1.5,
-            borderBottom: 1,
-            borderColor: 'divider',
-            bgcolor: overdue?.(row) ? color.red50 : undefined,
-            '&:last-of-type': { borderBottom: 0 },
-            '& a': { display: 'inline-block', py: 0.25 },
-          }}
-        >
-          {summary ? (
-            summary(row)
-          ) : (
-            <Box component="dl" sx={compact ? COMPACT_LIST : PLAIN_LIST}>
-              {columns.map((column) => (
-                <Box key={column.header}>
-                  <Box component="dt" sx={{ color: 'text.secondary' }}>
-                    {column.header}
-                  </Box>
-                  <Box component="dd" sx={{ m: 0, overflowWrap: 'anywhere', minWidth: 0 }}>
-                    {column.render(row)}
-                  </Box>
-                </Box>
-              ))}
+    <>
+      {narrow ? (
+        <>
+          <RowList {...props} rows={visible} />
+          {props.listTotals && (
+            <Box
+              role="group"
+              aria-label="Totales"
+              sx={{ px: 2, py: 1, borderTop: `1px solid ${color.gray400}`, bgcolor: color.gray50 }}
+            >
+              <b>Totales</b>
+              {props.listTotals}
             </Box>
           )}
-        </Box>
-      ))}
+        </>
+      ) : (
+        <DataTable
+          {...props}
+          rows={visible}
+          sort={sort}
+          onSort={(next) => {
+            setSort(next);
+            setPage(0);
+          }}
+        />
+      )}
+      {pageSize !== undefined && rows.length > pageSize && (
+        <Pagination page={current} size={pageSize} total={rows.length} onChange={(next) => setPage(next.page)} />
+      )}
+    </>
+  );
+}
+
+function RowList<T>({ label, rows, rowKey, tone, summary }: ResponsiveTableProps<T>) {
+  return (
+    <Box component="ul" aria-label={label} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+      {rows.map((row) => {
+        const rowTone = tone?.(row);
+        return (
+          <Box
+            key={rowKey(row)}
+            component="li"
+            sx={{
+              px: 2,
+              py: 1.5,
+              borderBottom: 1,
+              borderColor: 'divider',
+              bgcolor: rowTone && (rowTone === 'overdue' ? color.red50 : color.sky100),
+              boxShadow: rowTone === 'current' ? `inset 0 1px ${color.indigo700}, inset 0 -1px ${color.indigo700}` : undefined,
+              '&:last-of-type': { borderBottom: 0 },
+              '& a': { display: 'inline-block', py: 0.25 },
+            }}
+          >
+            {summary(row)}
+          </Box>
+        );
+      })}
     </Box>
   );
 }
 
-function DataTable<T>({ label, columns, rows, rowKey, overdue, dense = false, initialSort }: ResponsiveTableProps<T>) {
-  const [sort, setSort] = useState(initialSort);
+interface DataTableProps<T> extends ResponsiveTableProps<T> {
+  sort?: Sort;
+  onSort: (sort: Sort) => void;
+}
+
+function DataTable<T>({ label, columns, rows, rowKey, tone, dense = false, sort, onSort }: DataTableProps<T>) {
   const { container, overflows } = useOverflow();
-  const sorted = sortRows(rows, columns, sort);
+  const totals = columns.some(({ total }) => total !== undefined);
 
   return (
     <Box
@@ -115,28 +157,30 @@ function DataTable<T>({ label, columns, rows, rowKey, overdue, dense = false, in
       <Table size="small" aria-label={label} sx={{ borderCollapse: 'separate' }}>
         <TableHead>
           <TableRow>
-            {columns.map(({ header, numeric, sortBy }) => {
+            {columns.map(({ header, numeric, sortBy, hideHeader }) => {
               const active = sort?.header === header;
+              const direction = active ? sort.direction : 'asc';
               return (
                 <TableCell
                   key={header}
                   align={numeric ? 'right' : 'left'}
-                  sortDirection={active ? sort.direction : false}
+                  sortDirection={active && direction}
                   sx={{ position: 'sticky', top: overflows ? 0 : TOP_BAR_HEIGHT, zIndex: 2 }}
                 >
                   {sortBy ? (
                     <TableSortLabel
                       active={active}
-                      direction={active ? sort.direction : 'asc'}
-                      onClick={() =>
-                        setSort({ header, direction: active && sort.direction === 'asc' ? 'desc' : 'asc' })
-                      }
-                      sx={{ flexDirection: 'row', '& .MuiTableSortLabel-icon': { opacity: active ? 1 : 0.45 } }}
+                      direction={direction}
+                      IconComponent={active ? SortArrow : SortNone}
+                      onClick={() => onSort({ header, direction: active && direction === 'asc' ? 'desc' : 'asc' })}
+                      sx={{ flexDirection: 'row', '& .MuiTableSortLabel-icon': { mx: 0.25 } }}
                     >
                       {header}
                     </TableSortLabel>
                   ) : (
-                    header
+                    <Box component="span" sx={hideHeader ? visuallyHidden : undefined}>
+                      {header}
+                    </Box>
                   )}
                 </TableCell>
               );
@@ -144,11 +188,11 @@ function DataTable<T>({ label, columns, rows, rowKey, overdue, dense = false, in
           </TableRow>
         </TableHead>
         <TableBody sx={{ '& tr:last-of-type > td': { borderBottom: 0 } }}>
-          {sorted.map((row) => (
+          {rows.map((row) => (
             <TableRow
               key={rowKey(row)}
               hover
-              sx={overdue?.(row) ? { bgcolor: color.red50, '&&:hover': { bgcolor: color.red100 } } : undefined}
+              sx={TONE[tone?.(row) ?? 'none']}
             >
               {columns.map(({ header, numeric, render }) => (
                 <TableCell
@@ -162,6 +206,17 @@ function DataTable<T>({ label, columns, rows, rowKey, overdue, dense = false, in
             </TableRow>
           ))}
         </TableBody>
+        {totals && (
+          <TableFooter>
+            <TableRow>
+              {columns.map(({ header, numeric, total }) => (
+                <TableCell key={header} align={numeric ? 'right' : 'left'} sx={{ whiteSpace: 'nowrap' }}>
+                  {total}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        )}
       </Table>
     </Box>
   );

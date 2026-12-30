@@ -59,7 +59,7 @@ interface EmptyProps {
   action?: ReactNode;
   icon?: IconComponent;
   /** `h1` cuando el mensaje ocupa toda la página. */
-  heading?: 'h1' | 'h2';
+  heading?: 'h1' | 'h2' | 'h3';
 }
 
 /** Explica por qué no hay contenido y qué se puede hacer. */
