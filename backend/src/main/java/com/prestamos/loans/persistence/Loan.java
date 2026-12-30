@@ -69,9 +69,9 @@ public class Loan {
         Map<Integer, InstallmentState> byNumber = states.stream()
                 .collect(Collectors.toMap(InstallmentState::number, Function.identity()));
         installments.forEach(installment -> installment.update(byNumber.get(installment.number())));
-        if (installments.stream().allMatch(i -> i.status() == InstallmentStatus.PAID)) {
-            status = LoanStatus.PAID_OFF;
-        }
+        // Un reverso devuelve a activo un préstamo pagado.
+        status = installments.stream().allMatch(i -> i.status() == InstallmentStatus.PAID)
+                ? LoanStatus.PAID_OFF : LoanStatus.ACTIVE;
     }
 
     public long id() {

@@ -18,6 +18,9 @@ public interface LoanRepository extends Repository<Loan, Long> {
     @Query("SELECT l FROM Loan l JOIN FETCH l.installments WHERE l.id = :id")
     Optional<Loan> findWithInstallments(long id);
 
+    @Query("SELECT l.applicationId FROM Loan l WHERE l.id = :id")
+    Optional<Long> findApplicationId(long id);
+
     // Sin las cuotas: se leen después, cuando el bloqueo ya está concedido.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT l FROM Loan l WHERE l.id = :id")

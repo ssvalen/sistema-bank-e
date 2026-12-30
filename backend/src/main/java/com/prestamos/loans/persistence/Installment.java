@@ -4,6 +4,7 @@ import com.prestamos.loans.InstallmentStatus;
 import com.prestamos.loans.domain.Amounts;
 import com.prestamos.loans.domain.InstallmentPlan;
 import com.prestamos.loans.domain.InstallmentState;
+import com.prestamos.loans.domain.PendingInstallment;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -40,6 +41,8 @@ public class Installment {
 
     private BigDecimal interestPaid;
 
+    private BigDecimal interestWaived;
+
     @Enumerated(EnumType.STRING)
     private InstallmentStatus status;
 
@@ -53,17 +56,18 @@ public class Installment {
         this.interestDue = plan.interestDue();
         this.principalPaid = Amounts.ZERO;
         this.interestPaid = Amounts.ZERO;
+        this.interestWaived = Amounts.ZERO;
         this.status = InstallmentStatus.PENDING;
     }
 
     void update(InstallmentState state) {
         principalPaid = state.principalPaid();
         interestPaid = state.interestPaid();
-        BigDecimal paid = principalPaid.add(interestPaid);
-        if (paid.signum() == 0) {
-            status = InstallmentStatus.PENDING;
-        } else if (paid.compareTo(totalDue()) == 0) {
+        interestWaived = state.interestWaived();
+        if (PendingInstallment.from(state).isPaid()) {
             status = InstallmentStatus.PAID;
+        } else if (principalPaid.add(interestPaid).signum() == 0) {
+            status = InstallmentStatus.PENDING;
         } else {
             status = InstallmentStatus.PARTIAL;
         }
@@ -86,6 +90,7 @@ public class Installment {
     }
 
     public InstallmentState state() {
-        return new InstallmentState(number, dueDate, principalDue, interestDue, principalPaid, interestPaid);
+        return new InstallmentState(number, dueDate, principalDue, interestDue, principalPaid, interestPaid,
+                interestWaived);
     }
 }
