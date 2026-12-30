@@ -2,9 +2,11 @@ import Box from '@mui/material/Box';
 import type { ReactNode } from 'react';
 
 interface FactsProps {
-  items: { label: string; value: ReactNode; wide?: boolean }[];
+  /** `wide` da más ancho a un valor largo: toda la fila o, con `double`, dos columnas. */
+  items: { label: string; value: ReactNode; wide?: boolean | 'double' }[];
 }
 
+/** Datos con su etiqueta, repartidos en columnas. */
 export function Facts({ items }: FactsProps) {
   return (
     <Box
@@ -12,16 +14,16 @@ export function Facts({ items }: FactsProps) {
       sx={{
         m: 0,
         display: 'grid',
-        gap: 2,
-        gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fill, minmax(180px, 1fr))' },
+        gap: { xs: '12px 16px', md: '14px 24px' },
+        gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(auto-fill, minmax(160px, 1fr))' },
       }}
     >
       {items.map(({ label, value, wide }) => (
-        <Box key={label} sx={wide ? { gridColumn: '1 / -1' } : undefined}>
+        <Box key={label} sx={{ gridColumn: wide === 'double' ? 'span 2' : wide ? '1 / -1' : undefined }}>
           <Box component="dt" sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>
             {label}
           </Box>
-          <Box component="dd" sx={{ m: 0, fontWeight: 500, overflowWrap: 'anywhere' }}>
+          <Box component="dd" sx={{ m: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>
             {value}
           </Box>
         </Box>

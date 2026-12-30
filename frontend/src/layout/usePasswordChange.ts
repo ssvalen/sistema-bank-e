@@ -1,8 +1,4 @@
-import AccountCircle from '@mui/icons-material/AccountCircle';
-import IconButton from '@mui/material/IconButton';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { session, type PasswordChange } from '../auth/session';
 import { useRedirect } from '../auth/useRedirect';
 import { useNotify, type Notification } from '../shared/notifications';
@@ -13,9 +9,9 @@ const RESULT: Record<PasswordChange, Notification> = {
   error: { message: 'No se pudo cambiar la contraseña. Intente de nuevo.', severity: 'error' },
 };
 
-export function UserMenu() {
+/** Abre el cambio de contraseña en Keycloak y avisa del resultado al volver. */
+export function usePasswordChange() {
   const notify = useNotify();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const { redirect, isPending, isError } = useRedirect(session.changePassword);
 
   const showResult = useEffectEvent(() => {
@@ -34,28 +30,5 @@ export function UserMenu() {
     if (isError) showFailure();
   }, [isError]);
 
-  return (
-    <>
-      <IconButton
-        color="inherit"
-        aria-label="Opciones de usuario"
-        aria-haspopup="menu"
-        aria-expanded={anchor !== null}
-        loading={isPending}
-        onClick={(event) => setAnchor(event.currentTarget)}
-      >
-        <AccountCircle />
-      </IconButton>
-      <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
-        <MenuItem
-          onClick={() => {
-            setAnchor(null);
-            redirect();
-          }}
-        >
-          Cambiar contraseña
-        </MenuItem>
-      </Menu>
-    </>
-  );
+  return { changePassword: redirect, isPending };
 }

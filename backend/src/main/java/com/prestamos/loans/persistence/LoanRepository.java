@@ -15,8 +15,20 @@ public interface LoanRepository extends Repository<Loan, Long> {
 
     Optional<Loan> findById(long id);
 
+    void flush();
+
+    /** Cuotas que dejaron de estar vigentes después de esa versión. */
+    @Query("SELECT i FROM Installment i WHERE i.loan.id = :loanId AND i.versionTo = :version ORDER BY i.number")
+    List<Installment> findClosedAfter(long loanId, int version);
+
+    @Query("SELECT i FROM Installment i WHERE i.id IN :ids")
+    List<Installment> findInstallments(Collection<Long> ids);
+
     @Query("SELECT l FROM Loan l JOIN FETCH l.installments WHERE l.id = :id")
     Optional<Loan> findWithInstallments(long id);
+
+    @Query("SELECT l.applicationId FROM Loan l WHERE l.id = :id")
+    Optional<Long> findApplicationId(long id);
 
     // Sin las cuotas: se leen después, cuando el bloqueo ya está concedido.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -34,7 +46,8 @@ public interface LoanRepository extends Repository<Loan, Long> {
     boolean existsByApplicationIdInAndStatus(Collection<Long> applicationIds, LoanStatus status);
 
     @Query("""
-            SELECT new com.prestamos.loans.persistence.LoanReference(l.applicationId, l.id) FROM Loan l
+            SELECT new com.prestamos.loans.persistence.LoanReference(
+                l.applicationId, l.id, l.principal, l.termMonths) FROM Loan l
             WHERE l.applicationId IN :applicationIds
             """)
     List<LoanReference> findReferences(Collection<Long> applicationIds);

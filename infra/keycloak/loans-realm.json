@@ -1,6 +1,7 @@
 {
   "realm": "loans",
   "displayName": "Gestión de préstamos",
+  "loginTheme": "prestamos",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,

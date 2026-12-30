@@ -1,6 +1,8 @@
 package com.prestamos.security;
 
 import com.prestamos.shared.user.CurrentUser;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -8,7 +10,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-/** Obtiene del token al colaborador actual y lo registra si es su primer acceso */
+/** Obtiene del token al colaborador actual y mantiene su registro al día con sus roles */
 @Service
 class AuthenticatedUser implements CurrentUser {
 
@@ -27,9 +29,18 @@ class AuthenticatedUser implements CurrentUser {
             throw new AuthenticationCredentialsNotFoundException("Sin usuario autenticado");
         }
         Jwt jwt = token.getToken();
-        return users.findByKeycloakSub(jwt.getSubject())
-                .map(AppUser::id)
-                .orElseGet(() -> registration.register(jwt.getSubject(), displayName(jwt)));
+        List<Role> roles = Role.of(token.getAuthorities());
+        boolean canDecide = roles.contains(Role.OFFICER) || roles.contains(Role.SUPERVISOR);
+        Optional<AppUser> known = users.findByKeycloakSub(jwt.getSubject());
+        if (known.isEmpty()) {
+            return registration.register(jwt.getSubject(), displayName(jwt), canDecide);
+        }
+        AppUser user = known.get();
+        // Solo escribe si sus roles cambiaron, no en cada petición.
+        if (user.canDecide() != canDecide) {
+            registration.updateCanDecide(user.id(), canDecide);
+        }
+        return user.id();
     }
 
     private static String displayName(Jwt jwt) {

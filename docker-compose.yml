@@ -90,6 +90,7 @@ services:
     volumes:
       - ./infra/keycloak/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
       - ./infra/keycloak/loans-realm.json:/opt/keycloak/data/import/loans-realm.json:ro
+      - ./infra/keycloak/themes/prestamos:/opt/keycloak/themes/prestamos:ro
       - ./infra/keycloak/password-blacklists/common-passwords.txt:/opt/keycloak/data/password-blacklists/common-passwords.txt:ro
     depends_on:
       keycloak-db:
@@ -117,6 +118,10 @@ services:
       JWT_AUDIENCE: loans-api
       KC_API_CLIENT_SECRET: ${KC_API_CLIENT_SECRET:?Falta en .env}
       DEMO_DATA: "true"
+      PORTAL_ENTITY_NAME: ${PORTAL_ENTITY_NAME:-Gestión de préstamos}
+      PORTAL_CONTACT_PHONE: ${PORTAL_CONTACT_PHONE:-}
+      PORTAL_CONTACT_EMAIL: ${PORTAL_CONTACT_EMAIL:-}
+      PORTAL_MAX_PENDING: ${PORTAL_MAX_PENDING:-500}
     depends_on:
       db-init:
         condition: service_completed_successfully

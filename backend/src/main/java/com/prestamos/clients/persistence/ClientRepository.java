@@ -1,6 +1,7 @@
 package com.prestamos.clients.persistence;
 
 import com.prestamos.clients.domain.Client;
+import com.prestamos.clients.domain.DocumentType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +14,12 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     boolean existsByIdAndDeletedAtIsNull(long id);
 
     Optional<Client> findByIdAndDeletedAtIsNull(long id);
+
+    @Query("""
+            SELECT c.id FROM Client c
+            WHERE c.documentType = :type AND c.documentNumber = :number AND c.deletedAt IS NULL
+            """)
+    Optional<Long> findActiveId(DocumentType type, String number);
 
     // Devuelve solo el id: la entidad se lee después del bloqueo, con su estado actual.
     @Query(nativeQuery = true, value = """

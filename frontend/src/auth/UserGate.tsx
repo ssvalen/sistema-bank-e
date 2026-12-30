@@ -20,7 +20,7 @@ export function UserGate({ children }: { children: ReactNode }) {
   if (user && user.roles.length > 0) return <UserContext value={user}>{children}</UserContext>;
   if (user) {
     return (
-      <FullPageMessage severity="warning" title="Su usuario no tiene un rol asignado" action={logout}>
+      <FullPageMessage kind="warning" title="Su usuario no tiene un rol asignado" action={logout}>
         Ingresó como {user.displayName}, pero todavía no tiene permisos para usar el sistema. Solicite a la
         persona administradora que le asigne un rol y vuelva a ingresar.
       </FullPageMessage>
@@ -29,7 +29,7 @@ export function UserGate({ children }: { children: ReactNode }) {
   if (error) {
     return (
       <FullPageMessage
-        severity="error"
+        kind="error"
         title="No se pudieron cargar sus datos de usuario"
         action={
           <>
