@@ -1,4 +1,4 @@
-import type { Client, ClientInput, DocumentType } from '../api/types';
+import type { ClientInput, DocumentType } from '../api/types';
 import { today } from '../shared/format';
 import { maxLength, required, rules } from '../shared/forms';
 
@@ -26,7 +26,7 @@ export const EMPTY_CLIENT: ClientFormValues = {
   nit: '',
 };
 
-export function toFormValues(client: Client): ClientFormValues {
+export function toFormValues(client: ClientInput): ClientFormValues {
   return {
     documentType: client.documentType,
     documentNumber: client.documentNumber,
@@ -74,12 +74,14 @@ export const nameRules = rules(required, maxLength(100));
 export const addressRules = rules(required, maxLength(250));
 export const nitRules = rules(maxLength(15));
 
-export const birthDateRules = rules(
-  required,
-  (value) => value !== 'invalid' || 'Escriba una fecha válida, como 31/12/1990',
-  (value) => value <= latestBirthDate() || 'El cliente debe ser mayor de 18 años',
-  (value) => value >= '1900-01-01' || 'Revise el año de nacimiento',
-);
+export const birthDateRulesFor = (tooYoung: string) =>
+  rules(
+    required,
+    (value) => value !== 'invalid' || 'Escriba una fecha válida, como 31/12/1990',
+    (value) => value <= latestBirthDate() || tooYoung,
+    (value) => value >= '1900-01-01' || 'Revise el año de nacimiento',
+  );
+export const birthDateRules = birthDateRulesFor('El cliente debe ser mayor de 18 años');
 
 export const emailRules = rules(
   required,

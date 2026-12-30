@@ -104,6 +104,15 @@ export interface Application extends ApplicationInput {
   approvedTerm?: number | null;
 }
 
+/** Datos que la persona declaró en el portal. */
+export interface Applicant extends ClientInput {
+  verified: boolean;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  /** Cliente activo con el mismo documento. Es solo una sugerencia. */
+  matchingClientId?: number;
+}
+
 export type InboxAssignment = 'ALL' | 'UNASSIGNED' | 'ASSIGNED' | 'MINE';
 export type InboxSort = 'CREATED' | 'ID' | 'CLIENT' | 'PRODUCT' | 'AMOUNT' | 'ASSIGNEE';
 

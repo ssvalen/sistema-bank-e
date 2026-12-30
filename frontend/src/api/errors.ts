@@ -31,6 +31,8 @@ const BY_CODE: Record<string, string> = {
   VERSION_CONFLICT: 'Otro usuario modificó este registro. Sus cambios no se guardaron.',
   CLIENT_HAS_BALANCE: 'El cliente tiene préstamos con saldo pendiente y no puede eliminarse.',
   APPLICATION_ALREADY_DECIDED: 'Esta solicitud ya fue aprobada o rechazada por otra persona.',
+  ALREADY_VERIFIED: 'Esta solicitud ya tenía un cliente vinculado.',
+  APPLICANT_NOT_VERIFIED: 'Verifique la identidad y vincule la solicitud a un cliente antes de aprobarla.',
   APPLICATION_ALREADY_ASSIGNED: 'Otra persona ya tiene asignada esta solicitud.',
   NOT_ASSIGNEE: 'Ya no tiene asignada esta solicitud. Solo quien la tiene asignada puede aprobarla o rechazarla.',
   DUPLICATE_PRODUCT_NAME: 'Ya existe un modelo con ese nombre.',
