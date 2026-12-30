@@ -1,0 +1,388 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1130" viewBox="0 0 1700 1130" role="img" font-family="Arial, Helvetica, sans-serif"><title>Modelo entidad-relación: préstamos y pagos</title><rect width="1700" height="1130" fill="#ffffff"/>
+<rect x="0" y="0" width="1700" height="76" rx="0" fill="#102647" stroke="#102647" stroke-width="1"/>
+<rect x="40" y="14" width="1200" height="28" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="40.0" y="34.8" font-size="22" fill="#ffffff" text-anchor="start" font-weight="700">Modelo entidad-relación: préstamos y pagos</text>
+<rect x="40" y="45" width="1200" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="40.0" y="57.3" font-size="13" fill="#dfe9f6" text-anchor="start">Sistema web de gestión de préstamos · columnas completas de 5 tablas</text>
+<rect x="1260" y="16" width="400" height="50" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="30.2" font-size="15" fill="#ffffff" text-anchor="end" font-weight="700">Versión v2.0.0</text>
+<text x="1660.0" y="46.3" font-size="13" fill="#dfe9f6" text-anchor="end">30/12/2026</text>
+<text x="1660.0" y="60.0" font-size="11" fill="#dfe9f6" text-anchor="end">Página 3 de 3</text>
+<rect x="55" y="100" width="440" height="130" rx="6" fill="#eff4fb" stroke="#21508f" stroke-width="1"/>
+<rect x="69" y="110" width="412" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="69.0" y="122.3" font-size="13" fill="#21508f" text-anchor="start" font-weight="700">Solicitudes y catálogo</text>
+<rect x="55" y="440" width="440" height="130" rx="6" fill="#e9eef5" stroke="#44546c" stroke-width="1"/>
+<rect x="69" y="450" width="412" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="69.0" y="462.3" font-size="13" fill="#44546c" text-anchor="start" font-weight="700">Personal</text>
+<rect x="605" y="100" width="1030" height="755" rx="6" fill="#dfe9f6" stroke="#102647" stroke-width="1"/>
+<rect x="619" y="110" width="1002" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="619.0" y="122.3" font-size="13" fill="#102647" text-anchor="start" font-weight="700">Préstamos y pagos</text>
+<rect x="75" y="150" width="400" height="48" fill="#ffffff"/><rect x="75" y="150" width="400" height="28" fill="#55657c"/>
+<text x="275.0" y="168.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">loan_application (referencia)</text>
+<rect x="75" y="178" width="400" height="20" fill="#ffffff"/>
+<text x="82.0" y="191.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="168.0" y="191.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="314.0" y="191.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="412.0" y="191.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="75" y="150" width="400" height="48" fill="none" stroke="#55657c" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="75" y="490" width="400" height="48" fill="#ffffff"/><rect x="75" y="490" width="400" height="28" fill="#55657c"/>
+<text x="275.0" y="508.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">app_user (referencia)</text>
+<rect x="75" y="518" width="400" height="20" fill="#ffffff"/>
+<text x="82.0" y="531.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="168.0" y="531.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="314.0" y="531.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="412.0" y="531.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="75" y="490" width="400" height="48" fill="none" stroke="#55657c" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="625" y="140" width="400" height="248" fill="#ffffff"/><rect x="625" y="140" width="400" height="28" fill="#102647"/>
+<text x="825.0" y="158.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">loan</text>
+<rect x="625" y="168" width="400" height="20" fill="#ffffff"/>
+<text x="632.0" y="181.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="718.0" y="181.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="864.0" y="181.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="181.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="188" width="400" height="20" fill="#f3f6fa"/>
+<text x="632.0" y="201.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK, UQ</text>
+<text x="718.0" y="201.6" font-size="10.5" fill="#0f1e36" text-anchor="start">application_id</text>
+<text x="864.0" y="201.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="201.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="208" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="221.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal</text>
+<text x="864.0" y="221.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="962.0" y="221.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="228" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="241.6" font-size="10.5" fill="#0f1e36" text-anchor="start">annual_rate</text>
+<text x="864.0" y="241.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(9,6)</text>
+<text x="962.0" y="241.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="248" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="261.6" font-size="10.5" fill="#0f1e36" text-anchor="start">term_months</text>
+<text x="864.0" y="261.6" font-size="10.5" fill="#2d3c53" text-anchor="start">INT</text>
+<text x="962.0" y="261.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="268" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="281.6" font-size="10.5" fill="#0f1e36" text-anchor="start">disbursement_date</text>
+<text x="864.0" y="281.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATE</text>
+<text x="962.0" y="281.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="288" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="301.6" font-size="10.5" fill="#0f1e36" text-anchor="start">status</text>
+<text x="864.0" y="301.6" font-size="10.5" fill="#2d3c53" text-anchor="start">VARCHAR(20)</text>
+<text x="962.0" y="301.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="308" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="321.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_at</text>
+<text x="864.0" y="321.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATETIME2</text>
+<text x="962.0" y="321.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="328" width="400" height="20" fill="#ffffff"/>
+<text x="632.0" y="341.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK</text>
+<text x="718.0" y="341.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_by</text>
+<text x="864.0" y="341.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="341.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="348" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="361.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal_prepaid</text>
+<text x="864.0" y="361.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="962.0" y="361.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="368" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="381.6" font-size="10.5" fill="#0f1e36" text-anchor="start">schedule_version</text>
+<text x="864.0" y="381.6" font-size="10.5" fill="#2d3c53" text-anchor="start">INT</text>
+<text x="962.0" y="381.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="140" width="400" height="248" fill="none" stroke="#102647" stroke-width="1"/>
+<rect x="625" y="470" width="400" height="268" fill="#ffffff"/><rect x="625" y="470" width="400" height="28" fill="#102647"/>
+<text x="825.0" y="488.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">payment</text>
+<rect x="625" y="498" width="400" height="20" fill="#ffffff"/>
+<text x="632.0" y="511.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="718.0" y="511.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="864.0" y="511.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="511.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="518" width="400" height="20" fill="#f3f6fa"/>
+<text x="632.0" y="531.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK</text>
+<text x="718.0" y="531.6" font-size="10.5" fill="#0f1e36" text-anchor="start">loan_id</text>
+<text x="864.0" y="531.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="531.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="538" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="551.6" font-size="10.5" fill="#0f1e36" text-anchor="start">amount</text>
+<text x="864.0" y="551.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="962.0" y="551.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="558" width="400" height="20" fill="#f3f6fa"/>
+<text x="632.0" y="571.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK</text>
+<text x="718.0" y="571.6" font-size="10.5" fill="#0f1e36" text-anchor="start">received_by</text>
+<text x="864.0" y="571.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="571.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="578" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="591.6" font-size="10.5" fill="#0f1e36" text-anchor="start">paid_at</text>
+<text x="864.0" y="591.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATETIME2</text>
+<text x="962.0" y="591.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="598" width="400" height="20" fill="#f3f6fa"/>
+<text x="632.0" y="611.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">UQ</text>
+<text x="718.0" y="611.6" font-size="10.5" fill="#0f1e36" text-anchor="start">idempotency_key</text>
+<text x="864.0" y="611.6" font-size="10.5" fill="#2d3c53" text-anchor="start">VARCHAR(64)</text>
+<text x="962.0" y="611.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="618" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="631.6" font-size="10.5" fill="#0f1e36" text-anchor="start">request_hash</text>
+<text x="864.0" y="631.6" font-size="10.5" fill="#2d3c53" text-anchor="start">CHAR(64)</text>
+<text x="962.0" y="631.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="638" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="651.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal_balance_after</text>
+<text x="864.0" y="651.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="962.0" y="651.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="658" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="671.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_at</text>
+<text x="864.0" y="671.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATETIME2</text>
+<text x="962.0" y="671.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="678" width="400" height="20" fill="#f3f6fa"/>
+<text x="632.0" y="691.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK</text>
+<text x="718.0" y="691.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_by</text>
+<text x="864.0" y="691.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="962.0" y="691.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="698" width="400" height="20" fill="#ffffff"/>
+<text x="718.0" y="711.6" font-size="10.5" fill="#0f1e36" text-anchor="start">kind</text>
+<text x="864.0" y="711.6" font-size="10.5" fill="#2d3c53" text-anchor="start">VARCHAR(20)</text>
+<text x="962.0" y="711.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="718" width="400" height="20" fill="#f3f6fa"/>
+<text x="718.0" y="731.6" font-size="10.5" fill="#0f1e36" text-anchor="start">interest_waived</text>
+<text x="864.0" y="731.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="962.0" y="731.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="625" y="470" width="400" height="268" fill="none" stroke="#102647" stroke-width="1"/>
+<rect x="1175" y="140" width="400" height="268" fill="#ffffff"/><rect x="1175" y="140" width="400" height="28" fill="#102647"/>
+<text x="1375.0" y="158.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">installment</text>
+<rect x="1175" y="168" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="181.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="1268.0" y="181.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="1414.0" y="181.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="181.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="188" width="400" height="20" fill="#f3f6fa"/>
+<text x="1182.0" y="201.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK, UQ1, UQ2</text>
+<text x="1268.0" y="201.6" font-size="10.5" fill="#0f1e36" text-anchor="start">loan_id</text>
+<text x="1414.0" y="201.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="201.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="208" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="221.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">UQ1, UQ2</text>
+<text x="1268.0" y="221.6" font-size="10.5" fill="#0f1e36" text-anchor="start">number</text>
+<text x="1414.0" y="221.6" font-size="10.5" fill="#2d3c53" text-anchor="start">INT</text>
+<text x="1512.0" y="221.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="228" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="241.6" font-size="10.5" fill="#0f1e36" text-anchor="start">due_date</text>
+<text x="1414.0" y="241.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATE</text>
+<text x="1512.0" y="241.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="248" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="261.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal_due</text>
+<text x="1414.0" y="261.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="261.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="268" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="281.6" font-size="10.5" fill="#0f1e36" text-anchor="start">interest_due</text>
+<text x="1414.0" y="281.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="281.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="288" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="301.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal_paid</text>
+<text x="1414.0" y="301.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="301.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="308" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="321.6" font-size="10.5" fill="#0f1e36" text-anchor="start">interest_paid</text>
+<text x="1414.0" y="321.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="321.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="328" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="341.6" font-size="10.5" fill="#0f1e36" text-anchor="start">status</text>
+<text x="1414.0" y="341.6" font-size="10.5" fill="#2d3c53" text-anchor="start">VARCHAR(20)</text>
+<text x="1512.0" y="341.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="348" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="361.6" font-size="10.5" fill="#0f1e36" text-anchor="start">interest_waived</text>
+<text x="1414.0" y="361.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="361.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="368" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="381.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">UQ1</text>
+<text x="1268.0" y="381.6" font-size="10.5" fill="#0f1e36" text-anchor="start">version_from</text>
+<text x="1414.0" y="381.6" font-size="10.5" fill="#2d3c53" text-anchor="start">INT</text>
+<text x="1512.0" y="381.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="388" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="401.6" font-size="10.5" fill="#0f1e36" text-anchor="start">version_to</text>
+<text x="1414.0" y="401.6" font-size="10.5" fill="#2d3c53" text-anchor="start">INT</text>
+<text x="1512.0" y="401.6" font-size="10.5" fill="#5f3b00" text-anchor="start">NULL</text>
+<rect x="1175" y="140" width="400" height="268" fill="none" stroke="#102647" stroke-width="1"/>
+<rect x="1175" y="413" width="390" height="30" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1175.0" y="422.5" font-size="10" fill="#44546c" text-anchor="start">UQ1: única (loan_id, number, version_from)</text>
+<text x="1175.0" y="434.5" font-size="10" fill="#44546c" text-anchor="start">UQ2: única (loan_id, number) si version_to IS NULL</text>
+<rect x="1175" y="480" width="400" height="128" fill="#ffffff"/><rect x="1175" y="480" width="400" height="28" fill="#102647"/>
+<text x="1375.0" y="498.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">payment_allocation</text>
+<rect x="1175" y="508" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="521.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="1268.0" y="521.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="1414.0" y="521.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="521.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="528" width="400" height="20" fill="#f3f6fa"/>
+<text x="1182.0" y="541.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK, UQ1</text>
+<text x="1268.0" y="541.6" font-size="10.5" fill="#0f1e36" text-anchor="start">payment_id</text>
+<text x="1414.0" y="541.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="541.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="548" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="561.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK, UQ1</text>
+<text x="1268.0" y="561.6" font-size="10.5" fill="#0f1e36" text-anchor="start">installment_id</text>
+<text x="1414.0" y="561.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="561.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="568" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="581.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal</text>
+<text x="1414.0" y="581.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="581.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="588" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="601.6" font-size="10.5" fill="#0f1e36" text-anchor="start">interest</text>
+<text x="1414.0" y="601.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="601.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="480" width="400" height="128" fill="none" stroke="#102647" stroke-width="1"/>
+<rect x="1175" y="613" width="390" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1175.0" y="622.5" font-size="10" fill="#44546c" text-anchor="start">UQ1: única (payment_id, installment_id)</text>
+<rect x="1175" y="650" width="400" height="188" fill="#ffffff"/><rect x="1175" y="650" width="400" height="28" fill="#102647"/>
+<text x="1375.0" y="668.5" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">payment_reversal</text>
+<rect x="1175" y="678" width="400" height="20" fill="#ffffff"/>
+<text x="1182.0" y="691.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">PK</text>
+<text x="1268.0" y="691.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">id</text>
+<text x="1414.0" y="691.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="691.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="698" width="400" height="20" fill="#f3f6fa"/>
+<text x="1182.0" y="711.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK, UQ</text>
+<text x="1268.0" y="711.6" font-size="10.5" fill="#0f1e36" text-anchor="start">payment_id</text>
+<text x="1414.0" y="711.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="711.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="718" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="731.6" font-size="10.5" fill="#0f1e36" text-anchor="start">reason</text>
+<text x="1414.0" y="731.6" font-size="10.5" fill="#2d3c53" text-anchor="start">NVARCHAR(500)</text>
+<text x="1512.0" y="731.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="738" width="400" height="20" fill="#f3f6fa"/>
+<text x="1182.0" y="751.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">UQ</text>
+<text x="1268.0" y="751.6" font-size="10.5" fill="#0f1e36" text-anchor="start">idempotency_key</text>
+<text x="1414.0" y="751.6" font-size="10.5" fill="#2d3c53" text-anchor="start">VARCHAR(64)</text>
+<text x="1512.0" y="751.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="758" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="771.6" font-size="10.5" fill="#0f1e36" text-anchor="start">request_hash</text>
+<text x="1414.0" y="771.6" font-size="10.5" fill="#2d3c53" text-anchor="start">CHAR(64)</text>
+<text x="1512.0" y="771.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="778" width="400" height="20" fill="#f3f6fa"/>
+<text x="1268.0" y="791.6" font-size="10.5" fill="#0f1e36" text-anchor="start">principal_balance_after</text>
+<text x="1414.0" y="791.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DECIMAL(19,2)</text>
+<text x="1512.0" y="791.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="798" width="400" height="20" fill="#ffffff"/>
+<text x="1268.0" y="811.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_at</text>
+<text x="1414.0" y="811.6" font-size="10.5" fill="#2d3c53" text-anchor="start">DATETIME2</text>
+<text x="1512.0" y="811.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="818" width="400" height="20" fill="#f3f6fa"/>
+<text x="1182.0" y="831.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">FK</text>
+<text x="1268.0" y="831.6" font-size="10.5" fill="#0f1e36" text-anchor="start">created_by</text>
+<text x="1414.0" y="831.6" font-size="10.5" fill="#2d3c53" text-anchor="start">BIGINT</text>
+<text x="1512.0" y="831.6" font-size="10.5" fill="#55657c" text-anchor="start">NOT NULL</text>
+<rect x="1175" y="650" width="400" height="188" fill="none" stroke="#102647" stroke-width="1"/>
+<path d="M475 188L550 188L550 198L625 198" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M480 183L480 193M485 183L485 193" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M620 203L620 193" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="613" cy="198" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<path d="M475 528L520 528L520 338L625 338" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M480 523L480 533M485 523L485 533" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M615 338L625 333M615 338L625 343" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<circle cx="611" cy="338" r="4" fill="#ffffff" stroke="#55657c" stroke-width="1.2"/>
+<path d="M475 528L520 528L520 568L625 568" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M480 523L480 533M485 523L485 533" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M615 568L625 563M615 568L625 573" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<circle cx="611" cy="568" r="4" fill="#ffffff" stroke="#55657c" stroke-width="1.2"/>
+<path d="M475 528L520 528L520 688L625 688" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M480 523L480 533M485 523L485 533" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M615 688L625 683M615 688L625 693" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<circle cx="611" cy="688" r="4" fill="#ffffff" stroke="#55657c" stroke-width="1.2"/>
+<path d="M475 528L520 528L520 878L1141 878L1141 828L1175 828" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M480 523L480 533M485 523L485 533" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<path d="M1165 828L1175 823M1165 828L1175 833" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<circle cx="1161" cy="828" r="4" fill="#ffffff" stroke="#55657c" stroke-width="1.2"/>
+<path d="M1025 178L1060 178L1060 198L1175 198" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1030 173L1030 183M1035 173L1035 183" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1165 198L1175 193M1165 198L1175 203" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="1161" cy="198" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1025 178L1060 178L1060 528L1025 528" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1030 173L1030 183M1035 173L1035 183" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1035 528L1025 533M1035 528L1025 523" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="1039" cy="528" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1025 508L1083 508L1083 538L1175 538" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1030 503L1030 513M1035 503L1035 513" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1165 538L1175 533M1165 538L1175 543" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="1161" cy="538" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1025 508L1083 508L1083 708L1175 708" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1030 503L1030 513M1035 503L1035 513" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1170 713L1170 703" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="1163" cy="708" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1575 178L1611 178L1611 558L1575 558" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1580 173L1580 183M1585 173L1585 183" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<path d="M1585 558L1575 563M1585 558L1575 553" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="1589" cy="558" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.7"/>
+<circle cx="520" cy="528.0" r="3" fill="#55657c"/>
+<circle cx="520" cy="568.0" r="3" fill="#55657c"/>
+<circle cx="520" cy="688.0" r="3" fill="#55657c"/>
+<circle cx="1060" cy="198.0" r="3" fill="#21508f"/>
+<circle cx="1083" cy="538.0" r="3" fill="#21508f"/>
+<rect x="55" y="905" width="1590" height="150" rx="0" fill="#f3f6fa" stroke="#b7c4d4" stroke-width="1"/>
+<rect x="71" y="915" width="200" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="71.0" y="927.3" font-size="13" fill="#0f1e36" text-anchor="start" font-weight="700">Leyenda</text>
+<rect x="71" y="946" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<rect x="141" y="946" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<path d="M81 952L141 952" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<path d="M136 957L136 947M131 957L131 947" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<rect x="161" y="945" width="150" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="161.0" y="955.4" font-size="11" fill="#0f1e36" text-anchor="start">Exactamente uno</text>
+<rect x="71" y="970" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<rect x="141" y="970" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<path d="M81 976L141 976" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<path d="M136 981L136 971" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<circle cx="129" cy="976" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.6"/>
+<rect x="161" y="969" width="150" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="161.0" y="979.4" font-size="11" fill="#0f1e36" text-anchor="start">Cero o uno</text>
+<rect x="71" y="994" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<rect x="141" y="994" width="10" height="12" rx="0" fill="#dfe9f6" stroke="#21508f" stroke-width="1"/>
+<path d="M81 1000L141 1000" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<path d="M131 1000L141 995M131 1000L141 1005" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<circle cx="127" cy="1000" r="4" fill="#ffffff" stroke="#21508f" stroke-width="1.6"/>
+<rect x="161" y="993" width="150" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="161.0" y="1003.4" font-size="11" fill="#0f1e36" text-anchor="start">Cero o muchos</text>
+<rect x="391.0975609756098" y="950" width="4" height="4" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<rect x="447.0975609756098" y="950" width="4" height="4" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<path d="M395.098 952L447.098 952" fill="none" stroke="#21508f" stroke-width="1.7"/>
+<rect x="461.0975609756098" y="945" width="260" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="461.1" y="955.4" font-size="11" fill="#0f1e36" text-anchor="start">Relación entre tablas de negocio</text>
+<rect x="391.0975609756098" y="974" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<rect x="447.0975609756098" y="974" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<path d="M395.098 976L447.098 976" fill="none" stroke="#55657c" stroke-width="1.2"/>
+<rect x="461.0975609756098" y="969" width="260" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="461.1" y="979.4" font-size="11" fill="#0f1e36" text-anchor="start">Colaborador obligatorio (hacia app_user)</text>
+<rect x="391.0975609756098" y="998" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<rect x="447.0975609756098" y="998" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<path d="M395.098 1000L447.098 1000" fill="none" stroke="#55657c" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="461.0975609756098" y="993" width="260" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="461.1" y="1003.4" font-size="11" fill="#0f1e36" text-anchor="start">Colaborador opcional (hacia app_user)</text>
+<circle cx="421.0975609756098" cy="1024" r="3" fill="#55657c"/>
+<rect x="461.0975609756098" y="1017" width="260" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="461.1" y="1027.4" font-size="11" fill="#0f1e36" text-anchor="start">Ramas de una misma línea que se unen</text>
+<rect x="843.5365853658536" y="945" width="300" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="843.5" y="955.4" font-size="11" fill="#0f1e36" text-anchor="start">PK: clave primaria</text>
+<rect x="843.5365853658536" y="969" width="300" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="843.5" y="979.4" font-size="11" fill="#0f1e36" text-anchor="start">FK: clave foránea</text>
+<rect x="843.5365853658536" y="993" width="300" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="843.5" y="1003.4" font-size="11" fill="#0f1e36" text-anchor="start">UQ: valor único</text>
+<rect x="843.5365853658536" y="1017" width="300" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="843.5" y="1027.4" font-size="11" fill="#0f1e36" text-anchor="start">UQ1, UQ2: única compuesta; ver nota de la tabla</text>
+<rect x="1295.9756097560976" y="945" width="16" height="14" rx="0" fill="#44546c" stroke="#44546c" stroke-width="1"/>
+<rect x="1319.9756097560976" y="945" width="190" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1320.0" y="955.4" font-size="11" fill="#0f1e36" text-anchor="start">Personal</text>
+<rect x="1295.9756097560976" y="969" width="16" height="14" rx="0" fill="#0e5a66" stroke="#0e5a66" stroke-width="1"/>
+<rect x="1319.9756097560976" y="969" width="190" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1320.0" y="979.4" font-size="11" fill="#0f1e36" text-anchor="start">Clientes</text>
+<rect x="1295.9756097560976" y="993" width="16" height="14" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<rect x="1319.9756097560976" y="993" width="190" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1320.0" y="1003.4" font-size="11" fill="#0f1e36" text-anchor="start">Solicitudes y catálogo</text>
+<rect x="1295.9756097560976" y="1017" width="16" height="14" rx="0" fill="#102647" stroke="#102647" stroke-width="1"/>
+<rect x="1319.9756097560976" y="1017" width="190" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1320.0" y="1027.4" font-size="11" fill="#0f1e36" text-anchor="start">Préstamos y pagos</text>
+<rect x="55" y="1070" width="1590" height="46" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="55.0" y="1080.4" font-size="11" fill="#44546c" text-anchor="start">Las tablas en gris con borde discontinuo son referencias; su detalle está en la página 2.</text>
+<text x="55.0" y="1093.6" font-size="11" fill="#44546c" text-anchor="start">Las cuotas vigentes tienen version_to nulo. La aplicación garantiza que cada préstamo tenga al menos una cuota.</text>
+<rect x="554.2" y="190.7" width="37.5" height="14.6" fill="#ffffff"/>
+<text x="573.0" y="201.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">origina</text>
+<rect x="1089.5" y="190.7" width="50.9" height="14.6" fill="#ffffff"/>
+<text x="1115.0" y="201.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">programa</text>
+<rect x="1042.7" y="332.7" width="34.6" height="14.6" fill="#ffffff"/>
+<text x="1060.0" y="343.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">recibe</text>
+<rect x="1097.5" y="530.7" width="50.9" height="14.6" fill="#ffffff"/>
+<text x="1123.0" y="541.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">distribuye</text>
+<rect x="1045.6" y="632.7" width="74.9" height="14.6" fill="#ffffff"/>
+<text x="1083.0" y="643.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">se revierte con</text>
+<rect x="1594.9" y="332.7" width="32.3" height="14.6" fill="#ffffff"/>
+<text x="1611.0" y="343.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">cubre</text>
+</svg>

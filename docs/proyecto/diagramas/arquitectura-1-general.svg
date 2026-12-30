@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1290" viewBox="0 0 1900 1290" role="img" font-family="Arial, Helvetica, sans-serif"><title>Arquitectura: vista general</title><rect width="1900" height="1290" fill="#ffffff"/>
+<rect x="0" y="0" width="1900" height="76" rx="0" fill="#102647" stroke="#102647" stroke-width="1"/>
+<rect x="40" y="14" width="1400" height="28" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="40.0" y="34.8" font-size="22" fill="#ffffff" text-anchor="start" font-weight="700">Arquitectura: vista general</text>
+<rect x="40" y="45" width="1400" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="40.0" y="57.3" font-size="13" fill="#dfe9f6" text-anchor="start">Sistema web de gestión de préstamos · despliegue con Docker Compose</text>
+<rect x="1460" y="16" width="400" height="50" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1860.0" y="30.2" font-size="15" fill="#ffffff" text-anchor="end" font-weight="700">Versión v2.0.0</text>
+<text x="1860.0" y="46.3" font-size="13" fill="#dfe9f6" text-anchor="end">30/12/2026</text>
+<text x="1860.0" y="60.0" font-size="11" fill="#dfe9f6" text-anchor="end">Página 1 de 2</text>
+<rect x="30" y="196" width="200" height="594" rx="6" fill="#f3f6fa" stroke="#b7c4d4" stroke-width="1"/>
+<rect x="44" y="206" width="170" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="44.0" y="218.3" font-size="13" fill="#0f1e36" text-anchor="start" font-weight="700">Personas</text>
+<rect x="42" y="240" width="176" height="120" rx="0" fill="#ffffff" stroke="#0e5a66" stroke-width="1"/>
+<rect x="42" y="440" width="176" height="330" rx="0" fill="#ffffff" stroke="#21508f" stroke-width="1"/>
+<g fill="#ffffff" stroke="#0e5a66" stroke-width="1.6"><ellipse cx="71.0" cy="282.0" rx="6.5" ry="6.0"/><path fill="none" d="M71.0 288.0V308.0M58 292.0H84M71.0 308.0L58 324M71.0 308.0L84 324"/></g>
+<rect x="98" y="284" width="118" height="34" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="98.0" y="294.9" font-size="11.5" fill="#0f1e36" text-anchor="start" font-weight="700">Solicitante</text>
+<text x="98.0" y="307.7" font-size="10.5" fill="#55657c" text-anchor="start">Sin sesión</text>
+<rect x="54" y="450" width="160" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="54.0" y="461.4" font-size="12" fill="#0f1e36" text-anchor="start" font-weight="700">Personal del banco</text>
+<g fill="#ffffff" stroke="#21508f" stroke-width="1.6"><ellipse cx="71.0" cy="496.0" rx="6.5" ry="6.0"/><path fill="none" d="M71.0 502.0V522.0M58 506.0H84M71.0 522.0L58 538M71.0 522.0L84 538"/></g>
+<rect x="98" y="498" width="118" height="34" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="98.0" y="508.9" font-size="11.5" fill="#0f1e36" text-anchor="start" font-weight="700">Oficial de créditos</text>
+<text x="98.0" y="521.7" font-size="10.5" fill="#55657c" text-anchor="start">OFFICER</text>
+<g fill="#ffffff" stroke="#21508f" stroke-width="1.6"><ellipse cx="71.0" cy="588.0" rx="6.5" ry="6.0"/><path fill="none" d="M71.0 594.0V614.0M58 598.0H84M71.0 614.0L58 630M71.0 614.0L84 630"/></g>
+<rect x="98" y="590" width="118" height="34" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="98.0" y="600.9" font-size="11.5" fill="#0f1e36" text-anchor="start" font-weight="700">Cajero</text>
+<text x="98.0" y="613.7" font-size="10.5" fill="#55657c" text-anchor="start">CASHIER</text>
+<g fill="#ffffff" stroke="#21508f" stroke-width="1.6"><ellipse cx="71.0" cy="680.0" rx="6.5" ry="6.0"/><path fill="none" d="M71.0 686.0V706.0M58 690.0H84M71.0 706.0L58 722M71.0 706.0L84 722"/></g>
+<rect x="98" y="682" width="118" height="34" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="98.0" y="692.9" font-size="11.5" fill="#0f1e36" text-anchor="start" font-weight="700">Supervisor</text>
+<text x="98.0" y="705.7" font-size="10.5" fill="#55657c" text-anchor="start">SUPERVISOR</text>
+<rect x="290" y="196" width="230" height="594" rx="6" fill="#f3f6fa" stroke="#b7c4d4" stroke-width="1"/>
+<rect x="304" y="206" width="200" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="304.0" y="218.3" font-size="13" fill="#0f1e36" text-anchor="start" font-weight="700">Navegador web</text>
+<rect x="302" y="240" width="206" height="150" rx="0" fill="#ffffff" stroke="#0e5a66" stroke-width="1.4"/>
+<rect x="302" y="240" width="206" height="42" rx="0" fill="#0e5a66" stroke="#0e5a66" stroke-width="1"/>
+<text x="405.0" y="259.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">Portal público</text>
+<text x="405.0" y="272.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Interfaz React, sin sesión</text>
+<rect x="314" y="290" width="182" height="96" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="314.0" y="300.4" font-size="11" fill="#0f1e36" text-anchor="start">/solicitar</text>
+<text x="314.0" y="313.6" font-size="11" fill="#0f1e36" text-anchor="start">/seguimiento</text>
+<text x="314.0" y="340.0" font-size="11" fill="#0f1e36" text-anchor="start">No envía token</text>
+<rect x="302" y="440" width="206" height="330" rx="0" fill="#ffffff" stroke="#21508f" stroke-width="1.4"/>
+<rect x="302" y="440" width="206" height="42" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<text x="405.0" y="459.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">Aplicación del personal</text>
+<text x="405.0" y="472.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Interfaz React, con sesión</text>
+<rect x="314" y="490" width="182" height="276" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="314.0" y="500.4" font-size="11" fill="#0f1e36" text-anchor="start">Clientes, solicitudes,</text>
+<text x="314.0" y="513.6" font-size="11" fill="#0f1e36" text-anchor="start">préstamos, pagos y</text>
+<text x="314.0" y="526.8" font-size="11" fill="#0f1e36" text-anchor="start">modelos de préstamo</text>
+<text x="314.0" y="553.2" font-size="11" fill="#0f1e36" text-anchor="start">Inicio de sesión con</text>
+<text x="314.0" y="566.4" font-size="11" fill="#0f1e36" text-anchor="start">keycloak-js (OpenID</text>
+<text x="314.0" y="579.6" font-size="11" fill="#0f1e36" text-anchor="start">Connect con PKCE)</text>
+<text x="314.0" y="606.0" font-size="11" fill="#0f1e36" text-anchor="start">Los tokens se guardan</text>
+<text x="314.0" y="619.2" font-size="11" fill="#0f1e36" text-anchor="start">solo en memoria</text>
+<rect x="650" y="130" width="1220" height="790" rx="6" fill="#ffffff" stroke="#102647" stroke-width="1.6"/>
+<rect x="666" y="140" width="400" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="666.0" y="152.3" font-size="13" fill="#0f1e36" text-anchor="start" font-weight="700">Docker Compose, proyecto prestamos</text>
+<rect x="674" y="200" width="766" height="300" rx="8" fill="#dfe9f6" stroke="#21508f" stroke-width="1.4" fill-opacity="0.55"/>
+<rect x="690" y="212" width="140" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="690.0" y="222.9" font-size="11.5" fill="#21508f" text-anchor="start" font-weight="700">Red web</text>
+<rect x="1106" y="184" width="744" height="404" rx="8" fill="#e3f3f3" stroke="#0e5a66" stroke-width="1.4" fill-opacity="0.55"/>
+<rect x="1590" y="196" width="140" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1590.0" y="206.9" font-size="11.5" fill="#0e5a66" text-anchor="start" font-weight="700">Red data</text>
+<rect x="1090" y="168" width="366" height="724" rx="8" fill="#eff4fb" stroke="#21508f" stroke-width="1.4" fill-opacity="0.55"/>
+<rect x="1106" y="594" width="140" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1106.0" y="604.9" font-size="11.5" fill="#21508f" text-anchor="start" font-weight="700">Red identity</text>
+<rect x="1074" y="616" width="776" height="292" rx="8" fill="#e9eef5" stroke="#55657c" stroke-width="1.4" fill-opacity="0.55"/>
+<rect x="1590" y="630" width="140" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1590.0" y="640.9" font-size="11.5" fill="#55657c" text-anchor="start" font-weight="700">Red identity-data</text>
+<rect x="700" y="236" width="270" height="240" rx="0" fill="#ffffff" stroke="#21508f" stroke-width="1.4"/>
+<rect x="700" y="236" width="270" height="42" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<text x="835.0" y="255.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">Nginx y React</text>
+<text x="835.0" y="268.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio frontend</text>
+<rect x="712" y="286" width="246" height="186" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="712.0" y="296.4" font-size="11" fill="#0f1e36" text-anchor="start">Escucha en 8080</text>
+<text x="712.0" y="309.6" font-size="11" fill="#0f1e36" text-anchor="start">Publicado en 127.0.0.1:3000</text>
+<text x="712.0" y="322.8" font-size="11" fill="#0f1e36" text-anchor="start">Entrega los archivos de la interfaz</text>
+<text x="712.0" y="336.0" font-size="11" fill="#0f1e36" text-anchor="start">Reenvía /api/ a la API</text>
+<text x="712.0" y="349.2" font-size="11" fill="#0f1e36" text-anchor="start">Límite de peticiones por IP</text>
+<text x="712.0" y="362.4" font-size="11" fill="#0f1e36" text-anchor="start">Cabeceras de seguridad y CSP</text>
+<rect x="708" y="433.0" width="254" height="35.0" rx="0" fill="#fff6e0" stroke="#c98a12" stroke-width="1"/>
+<text x="716.0" y="447.8" font-size="10.5" fill="#5f3b00" text-anchor="start" font-weight="700">Solo entorno local</text>
+<text x="716.0" y="460.4" font-size="10.5" fill="#5f3b00" text-anchor="start">HTTP, sin TLS</text>
+<rect x="1130" y="236" width="290" height="240" rx="0" fill="#ffffff" stroke="#102647" stroke-width="1.4"/>
+<rect x="1130" y="236" width="290" height="42" rx="0" fill="#102647" stroke="#102647" stroke-width="1"/>
+<text x="1275.0" y="255.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">API Spring Boot</text>
+<text x="1275.0" y="268.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio backend, Java 17</text>
+<rect x="1142" y="286" width="266" height="186" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1142.0" y="296.4" font-size="11" fill="#0f1e36" text-anchor="start">Escucha en 8080, sin publicar</text>
+<text x="1142.0" y="309.6" font-size="11" fill="#0f1e36" text-anchor="start">Módulos: clients, applications, loans,</text>
+<text x="1142.0" y="322.8" font-size="11" fill="#0f1e36" text-anchor="start">payments, security y shared</text>
+<text x="1142.0" y="336.0" font-size="11" fill="#0f1e36" text-anchor="start">Único punto que autoriza</text>
+<text x="1142.0" y="349.2" font-size="11" fill="#0f1e36" text-anchor="start">Flyway aplica V1 a V8 al arrancar</text>
+<rect x="1138" y="433.0" width="274" height="35.0" rx="0" fill="#fff6e0" stroke="#c98a12" stroke-width="1"/>
+<text x="1146.0" y="447.8" font-size="10.5" fill="#5f3b00" text-anchor="start" font-weight="700">Solo entorno local</text>
+<text x="1146.0" y="460.4" font-size="10.5" fill="#5f3b00" text-anchor="start">Datos de demostración (DEMO_DATA)</text>
+<rect x="1590" y="220" width="240" height="196" rx="0" fill="#ffffff" stroke="#0e5a66" stroke-width="1.4"/>
+<rect x="1590" y="220" width="240" height="42" rx="0" fill="#0e5a66" stroke="#0e5a66" stroke-width="1"/>
+<text x="1710.0" y="239.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">SQL Server 2022</text>
+<text x="1710.0" y="252.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio db, base loans</text>
+<rect x="1602" y="270" width="216" height="142" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1602.0" y="280.4" font-size="11" fill="#0f1e36" text-anchor="start">Escucha en 1433</text>
+<text x="1602.0" y="293.6" font-size="11" fill="#0f1e36" text-anchor="start">Volumen db-data</text>
+<text x="1602.0" y="306.8" font-size="11" fill="#0f1e36" text-anchor="start">Cuentas loans_app y</text>
+<text x="1602.0" y="320.0" font-size="11" fill="#0f1e36" text-anchor="start">loans_migrator</text>
+<rect x="1598" y="359.5" width="224" height="48.5" rx="0" fill="#fff6e0" stroke="#c98a12" stroke-width="1"/>
+<text x="1606.0" y="374.8" font-size="10.5" fill="#5f3b00" text-anchor="start" font-weight="700">Solo entorno local</text>
+<text x="1606.0" y="387.4" font-size="10.5" fill="#5f3b00" text-anchor="start">Publicado en 127.0.0.1:1433</text>
+<text x="1606.0" y="400.0" font-size="10.5" fill="#5f3b00" text-anchor="start">Edición Developer</text>
+<rect x="1590" y="470" width="240" height="104" rx="0" fill="#ffffff" stroke="#55657c" stroke-width="1.4"/>
+<rect x="1590" y="470" width="240" height="42" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<text x="1710.0" y="489.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">Preparación de la base</text>
+<text x="1710.0" y="502.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio db-init</text>
+<rect x="1602" y="520" width="216" height="50" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1602.0" y="530.4" font-size="11" fill="#0f1e36" text-anchor="start">Crea la base, las cuentas y sus</text>
+<text x="1602.0" y="543.6" font-size="11" fill="#0f1e36" text-anchor="start">permisos. Se ejecuta en cada</text>
+<text x="1602.0" y="556.8" font-size="11" fill="#0f1e36" text-anchor="start">arranque y termina.</text>
+<rect x="1130" y="650" width="290" height="228" rx="0" fill="#ffffff" stroke="#21508f" stroke-width="1.4"/>
+<rect x="1130" y="650" width="290" height="42" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<text x="1275.0" y="669.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">Keycloak</text>
+<text x="1275.0" y="682.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio keycloak, realm loans</text>
+<rect x="1142" y="700" width="266" height="174" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1142.0" y="710.4" font-size="11" fill="#0f1e36" text-anchor="start">Escucha en 8080</text>
+<text x="1142.0" y="723.6" font-size="11" fill="#0f1e36" text-anchor="start">Publicado en 127.0.0.1:8081</text>
+<text x="1142.0" y="736.8" font-size="11" fill="#0f1e36" text-anchor="start">Clientes loans-web y loans-api</text>
+<text x="1142.0" y="750.0" font-size="11" fill="#0f1e36" text-anchor="start">Roles OFFICER, CASHIER, SUPERVISOR</text>
+<text x="1142.0" y="763.2" font-size="11" fill="#0f1e36" text-anchor="start">Bloqueo por intentos fallidos</text>
+<rect x="1138" y="821.5" width="274" height="48.5" rx="0" fill="#fff6e0" stroke="#c98a12" stroke-width="1"/>
+<text x="1146.0" y="836.8" font-size="10.5" fill="#5f3b00" text-anchor="start" font-weight="700">Solo entorno local</text>
+<text x="1146.0" y="849.4" font-size="10.5" fill="#5f3b00" text-anchor="start">Modo start-dev, HTTP y</text>
+<text x="1146.0" y="862.0" font-size="10.5" fill="#5f3b00" text-anchor="start">usuarios de demostración</text>
+<rect x="1590" y="690" width="240" height="130" rx="0" fill="#ffffff" stroke="#55657c" stroke-width="1.4"/>
+<rect x="1590" y="690" width="240" height="42" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<text x="1710.0" y="709.4" font-size="13.5" fill="#ffffff" text-anchor="middle" font-weight="700">PostgreSQL 17</text>
+<text x="1710.0" y="722.7" font-size="10.5" fill="#ffffff" text-anchor="middle">Servicio keycloak-db</text>
+<rect x="1602" y="740" width="216" height="76" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1602.0" y="750.4" font-size="11" fill="#0f1e36" text-anchor="start">Escucha en 5432, sin publicar</text>
+<text x="1602.0" y="763.6" font-size="11" fill="#0f1e36" text-anchor="start">Volumen keycloak-data</text>
+<text x="1602.0" y="776.8" font-size="11" fill="#0f1e36" text-anchor="start">Usuarios, sesiones y</text>
+<text x="1602.0" y="790.0" font-size="11" fill="#0f1e36" text-anchor="start">configuración de Keycloak</text>
+<path d="M583.0 130V920" stroke="#a3261d" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<rect x="498" y="100" width="170" height="22" rx="4" fill="#fdf1ef" stroke="#a3261d" stroke-width="1"/>
+<text x="583.0" y="114.8" font-size="11" fill="#7d1a13" text-anchor="middle" font-weight="700">Frontera de confianza 1</text>
+<path d="M1482.0 130V920" stroke="#a3261d" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<rect x="1397" y="100" width="170" height="22" rx="4" fill="#fdf1ef" stroke="#a3261d" stroke-width="1"/>
+<text x="1482.0" y="114.8" font-size="11" fill="#7d1a13" text-anchor="middle" font-weight="700">Frontera de confianza 2</text>
+<path d="M218 300L302 300" fill="none" stroke="#0e5a66" stroke-width="1.6"/>
+<path d="M302 300L293 296L295.5 300L293 304Z" fill="#0e5a66" stroke="#0e5a66" stroke-width="1.6"/>
+<path d="M218 605L302 605" fill="none" stroke="#21508f" stroke-width="1.6"/>
+<path d="M302 605L293 601L295.5 605L293 609Z" fill="#21508f" stroke="#21508f" stroke-width="1.6"/>
+<path d="M508 315L700 315" fill="none" stroke="#0e5a66" stroke-width="1.8"/>
+<path d="M700 315L691 311L693.5 315L691 319Z" fill="#0e5a66" stroke="#0e5a66" stroke-width="1.8"/>
+<path d="M508 473L545 473L545 440L700 440" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M700 440L691 436L693.5 440L691 444Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M508 720.5L1130 720.5" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1130 720.5L1121 716.5L1123.5 720.5L1121 724.5Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M970 356L1130 356" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1130 356L1121 352L1123.5 356L1121 360Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1275 476L1275 650" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1275 650L1279 641L1275 643.5L1271 641Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1420 330L1590 330" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1590 330L1581 326L1583.5 330L1581 334Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1420 764L1590 764" fill="none" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1590 764L1581 760L1583.5 764L1581 768Z" fill="#21508f" stroke="#21508f" stroke-width="1.8"/>
+<path d="M1710 470L1710 416" fill="none" stroke="#55657c" stroke-width="1.8" stroke-dasharray="6 4"/>
+<path d="M1710 416L1706 425L1710 422.5L1714 425Z" fill="#55657c" stroke="#55657c" stroke-width="1.8"/>
+<rect x="1730" y="437" width="100" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1730.0" y="446.9" font-size="10.5" fill="#0f1e36" text-anchor="start">sqlcmd 1433</text>
+<rect x="30" y="945" width="1100" height="264" fill="#ffffff"/><rect x="30" y="945" width="1100" height="30" fill="#102647"/>
+<text x="38.0" y="964.2" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">Flujos (la flecha va de quien inicia la conexión a quien responde)</text>
+<rect x="30" y="975" width="1100" height="26" fill="#dfe9f6"/>
+<text x="35.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Nº</text>
+<text x="71.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Origen</text>
+<text x="221.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Destino</text>
+<text x="305.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Protocolo y dirección</text>
+<text x="455.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Red</text>
+<text x="545.0" y="991.6" font-size="10.5" fill="#0f1e36" text-anchor="start" font-weight="700">Contenido</text>
+<rect x="30" y="1001" width="1100" height="26" fill="#f3f6fa"/>
+<text x="35.0" y="1017.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">1</text>
+<text x="71.0" y="1017.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Portal público</text>
+<text x="221.0" y="1017.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Nginx</text>
+<text x="305.0" y="1017.6" font-size="10.5" fill="#0f1e36" text-anchor="start">HTTP, 127.0.0.1:3000</text>
+<text x="455.0" y="1017.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Publicado</text>
+<text x="545.0" y="1017.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Interfaz y /api/v1/public: modelos, envío de solicitudes y consulta por código. Nginx quita Authorization.</text>
+<rect x="30" y="1027" width="1100" height="26" fill="#ffffff"/>
+<text x="35.0" y="1043.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">2</text>
+<text x="71.0" y="1043.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Aplicación del personal</text>
+<text x="221.0" y="1043.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Nginx</text>
+<text x="305.0" y="1043.6" font-size="10.5" fill="#0f1e36" text-anchor="start">HTTP, 127.0.0.1:3000</text>
+<text x="455.0" y="1043.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Publicado</text>
+<text x="545.0" y="1043.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Interfaz y /api/v1 en JSON, con el token de acceso en la cabecera Authorization.</text>
+<rect x="30" y="1053" width="1100" height="26" fill="#f3f6fa"/>
+<text x="35.0" y="1069.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">3</text>
+<text x="71.0" y="1069.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Aplicación del personal</text>
+<text x="221.0" y="1069.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Keycloak</text>
+<text x="305.0" y="1069.6" font-size="10.5" fill="#0f1e36" text-anchor="start">HTTP, 127.0.0.1:8081</text>
+<text x="455.0" y="1069.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Publicado</text>
+<text x="545.0" y="1069.6" font-size="10.5" fill="#0f1e36" text-anchor="start">OpenID Connect: código de autorización con PKCE S256, renovación y cierre de sesión.</text>
+<rect x="30" y="1079" width="1100" height="26" fill="#ffffff"/>
+<text x="35.0" y="1095.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">4</text>
+<text x="71.0" y="1095.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Nginx</text>
+<text x="221.0" y="1095.6" font-size="10.5" fill="#0f1e36" text-anchor="start">API</text>
+<text x="305.0" y="1095.6" font-size="10.5" fill="#0f1e36" text-anchor="start">HTTP, backend:8080</text>
+<text x="455.0" y="1095.6" font-size="10.5" fill="#0f1e36" text-anchor="start">web</text>
+<text x="545.0" y="1095.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Solo las rutas /api/, con cuerpo máximo y límite de peticiones por IP.</text>
+<rect x="30" y="1105" width="1100" height="26" fill="#f3f6fa"/>
+<text x="35.0" y="1121.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">5</text>
+<text x="71.0" y="1121.6" font-size="10.5" fill="#0f1e36" text-anchor="start">API</text>
+<text x="221.0" y="1121.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Keycloak</text>
+<text x="305.0" y="1121.6" font-size="10.5" fill="#0f1e36" text-anchor="start">HTTP, keycloak:8080</text>
+<text x="455.0" y="1121.6" font-size="10.5" fill="#0f1e36" text-anchor="start">identity</text>
+<text x="545.0" y="1121.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Claves públicas de firma y, en cada petición del personal, consulta de si la sesión sigue activa.</text>
+<rect x="30" y="1131" width="1100" height="26" fill="#ffffff"/>
+<text x="35.0" y="1147.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">6</text>
+<text x="71.0" y="1147.6" font-size="10.5" fill="#0f1e36" text-anchor="start">API</text>
+<text x="221.0" y="1147.6" font-size="10.5" fill="#0f1e36" text-anchor="start">SQL Server</text>
+<text x="305.0" y="1147.6" font-size="10.5" fill="#0f1e36" text-anchor="start">TDS cifrado, db:1433</text>
+<text x="455.0" y="1147.6" font-size="10.5" fill="#0f1e36" text-anchor="start">data</text>
+<text x="545.0" y="1147.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Datos con loans_app; migraciones con loans_migrator. En local no se valida el certificado del servidor.</text>
+<rect x="30" y="1157" width="1100" height="26" fill="#f3f6fa"/>
+<text x="35.0" y="1173.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">7</text>
+<text x="71.0" y="1173.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Keycloak</text>
+<text x="221.0" y="1173.6" font-size="10.5" fill="#0f1e36" text-anchor="start">PostgreSQL</text>
+<text x="305.0" y="1173.6" font-size="10.5" fill="#0f1e36" text-anchor="start">JDBC, keycloak-db:5432</text>
+<text x="455.0" y="1173.6" font-size="10.5" fill="#0f1e36" text-anchor="start">identity-data</text>
+<text x="545.0" y="1173.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Usuarios, credenciales, sesiones y configuración.</text>
+<rect x="30" y="1183" width="1100" height="26" fill="#ffffff"/>
+<text x="35.0" y="1199.6" font-size="10.5" fill="#21508f" text-anchor="start" font-weight="700">8</text>
+<text x="71.0" y="1199.6" font-size="10.5" fill="#0f1e36" text-anchor="start">db-init</text>
+<text x="221.0" y="1199.6" font-size="10.5" fill="#0f1e36" text-anchor="start">SQL Server</text>
+<text x="305.0" y="1199.6" font-size="10.5" fill="#0f1e36" text-anchor="start">sqlcmd, db:1433</text>
+<text x="455.0" y="1199.6" font-size="10.5" fill="#0f1e36" text-anchor="start">data</text>
+<text x="545.0" y="1199.6" font-size="10.5" fill="#0f1e36" text-anchor="start">Creación de la base loans, las cuentas y sus permisos.</text>
+<rect x="30" y="945" width="1100" height="264" fill="none" stroke="#102647" stroke-width="1"/>
+<rect x="1160" y="945" width="710" height="264" rx="0" fill="#f3f6fa" stroke="#b7c4d4" stroke-width="1"/>
+<rect x="1176" y="955" width="200" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1176.0" y="967.3" font-size="13" fill="#0f1e36" text-anchor="start" font-weight="700">Leyenda</text>
+<rect x="1176" y="986" width="30" height="16" rx="0" fill="#21508f" stroke="#21508f" stroke-width="1"/>
+<rect x="1218" y="987" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1218.0" y="997.4" font-size="11" fill="#0f1e36" text-anchor="start">Interfaz del personal, entrada e identidad</text>
+<rect x="1176" y="1011" width="30" height="16" rx="0" fill="#102647" stroke="#102647" stroke-width="1"/>
+<rect x="1218" y="1012" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1218.0" y="1022.4" font-size="11" fill="#0f1e36" text-anchor="start">API: reglas de negocio y autorización</text>
+<rect x="1176" y="1036" width="30" height="16" rx="0" fill="#0e5a66" stroke="#0e5a66" stroke-width="1"/>
+<rect x="1218" y="1037" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1218.0" y="1047.4" font-size="11" fill="#0f1e36" text-anchor="start">Portal público y datos del negocio</text>
+<rect x="1176" y="1061" width="30" height="16" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<rect x="1218" y="1062" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1218.0" y="1072.4" font-size="11" fill="#0f1e36" text-anchor="start">Servicio auxiliar</text>
+<rect x="1530" y="986" width="30" height="16" rx="0" fill="#fff6e0" stroke="#c98a12" stroke-width="1"/>
+<rect x="1572" y="987" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1572.0" y="997.4" font-size="11" fill="#0f1e36" text-anchor="start">Solo del entorno local</text>
+<rect x="1530" y="1011" width="30" height="16" rx="0" fill="#eff4fb" stroke="#21508f" stroke-width="1"/>
+<rect x="1572" y="1012" width="280" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1572.0" y="1022.4" font-size="11" fill="#0f1e36" text-anchor="start">Red de Docker Compose</text>
+<rect x="1530" y="1042" width="4" height="4" rx="0" fill="#a3261d" stroke="#a3261d" stroke-width="1"/>
+<rect x="1564" y="1042" width="4" height="4" rx="0" fill="#a3261d" stroke="#a3261d" stroke-width="1"/>
+<path d="M1534 1044L1564 1044" fill="none" stroke="#a3261d" stroke-width="1.8" stroke-dasharray="6 4"/>
+<rect x="1580" y="1037" width="270" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1580.0" y="1047.4" font-size="11" fill="#0f1e36" text-anchor="start">Frontera de confianza</text>
+<rect x="1530" y="1067" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<rect x="1564" y="1067" width="4" height="4" rx="0" fill="#55657c" stroke="#55657c" stroke-width="1"/>
+<path d="M1534 1069L1564 1069" fill="none" stroke="#55657c" stroke-width="1.8" stroke-dasharray="6 4"/>
+<path d="M1564 1069L1555 1065L1557.5 1069L1555 1073Z" fill="#55657c" stroke="#55657c" stroke-width="1.8"/>
+<rect x="1580" y="1062" width="270" height="16" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1580.0" y="1072.4" font-size="11" fill="#0f1e36" text-anchor="start">Conexión solo durante el arranque</text>
+<rect x="1176" y="1100" width="680" height="104" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="1176.0" y="1110.4" font-size="11" fill="#0f1e36" text-anchor="start">Frontera 1: nada de lo que llega del navegador es de confianza. Nginx limita las peticiones y</text>
+<text x="1176.0" y="1123.6" font-size="11" fill="#0f1e36" text-anchor="start">la API valida el token, la sesión, el rol y los datos.</text>
+<text x="1176.0" y="1136.8" font-size="11" fill="#0f1e36" text-anchor="start">Frontera 2: en las redes de Docker, solo la API, Keycloak y db-init llegan a las bases. Nginx no</text>
+<text x="1176.0" y="1150.0" font-size="11" fill="#0f1e36" text-anchor="start">comparte red con ninguna, ni Keycloak con SQL Server.</text>
+<text x="1176.0" y="1170.4" font-size="11" fill="#5f3b00" text-anchor="start" font-weight="700">Fuera de un equipo local hacen falta HTTPS y certificados válidos.</text>
+<rect x="30" y="1246" width="1500" height="18" rx="0" fill="none" stroke="none" stroke-width="1"/>
+<text x="30.0" y="1256.4" font-size="11" fill="#44546c" text-anchor="start">Un servicio situado dentro de varios recuadros de red pertenece a todas esas redes.</text>
+<rect x="586.2" y="307.7" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="616.0" y="318.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">HTTP 3000</text>
+<ellipse cx="545" cy="315" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="545.0" y="318.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<rect x="586.2" y="432.7" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="616.0" y="443.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">HTTP 3000</text>
+<ellipse cx="545" cy="456.5" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="545.0" y="460.3" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<rect x="586.2" y="713.2" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="616.0" y="724.1" font-size="10.5" fill="#0f1e36" text-anchor="middle">HTTP 8081</text>
+<ellipse cx="545" cy="720.5" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="545.0" y="724.3" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<rect x="1025.2" y="348.7" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="1055.0" y="359.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">HTTP 8080</text>
+<ellipse cx="1005" cy="356" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="1005.0" y="359.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<rect x="1245.2" y="587.7" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="1275.0" y="598.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">HTTP 8080</text>
+<ellipse cx="1275" cy="530" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="1275.0" y="533.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<rect x="1504.4" y="322.7" width="53.3" height="14.6" fill="#ffffff"/>
+<text x="1531.0" y="333.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">TDS 1433</text>
+<ellipse cx="1437" cy="330" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="1437.0" y="333.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<rect x="1501.2" y="756.7" width="59.7" height="14.6" fill="#ffffff"/>
+<text x="1531.0" y="767.6" font-size="10.5" fill="#0f1e36" text-anchor="middle">JDBC 5432</text>
+<ellipse cx="1437" cy="764" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="1437.0" y="767.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
+<ellipse cx="1710" cy="443" rx="11.0" ry="11.0" fill="#102647" stroke="#ffffff"/>
+<text x="1710.0" y="446.8" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">8</text>
+</svg>
