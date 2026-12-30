@@ -20,6 +20,9 @@ public interface ApplicationRepository extends JpaRepository<LoanApplication, Lo
 
     int countByClientIdAndStatus(long clientId, ApplicationStatus status);
 
+    // Solicitudes del portal que nadie ha atendido.
+    int countByStatusAndClientIdIsNullAndAssignedToIsNull(ApplicationStatus status);
+
     @Query("SELECT a.id FROM LoanApplication a WHERE a.clientId = :clientId ORDER BY a.id")
     List<Long> findIdsByClient(long clientId);
 

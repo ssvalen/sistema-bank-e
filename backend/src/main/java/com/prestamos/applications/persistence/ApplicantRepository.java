@@ -9,9 +9,17 @@ import org.springframework.data.repository.Repository;
 /** Guarda y consulta los datos declarados en el portal, que solo se borran al eliminar al cliente */
 public interface ApplicantRepository extends Repository<Applicant, Long> {
 
-    Applicant save(Applicant applicant);
+    Applicant saveAndFlush(Applicant applicant);
 
     Optional<Applicant> findById(long applicationId);
+
+    // Bloquea también una clave que aún no existe: la repetición espera a que termine el primer envío.
+    // Sin la conversión, el parámetro llegaría como NVARCHAR y se bloquearía más que esa clave.
+    @Query(nativeQuery = true, value = """
+            SELECT application_id FROM applicant WITH (UPDLOCK, HOLDLOCK)
+            WHERE submission_hash = CAST(:submissionHash AS CHAR(64))
+            """)
+    Optional<Long> lockSubmission(String submissionHash);
 
     @Query("SELECT d.applicationId FROM Applicant d WHERE d.trackingHash = :trackingHash")
     Optional<Long> findApplicationId(String trackingHash);

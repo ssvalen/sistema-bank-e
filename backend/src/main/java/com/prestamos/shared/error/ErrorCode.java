@@ -20,6 +20,7 @@ public enum ErrorCode {
     APPLICATION_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "La solicitud ya tiene responsable"),
     NOT_ASSIGNEE(HttpStatus.CONFLICT, "Solo puede decidir la solicitud quien la tiene asignada"),
     ALREADY_VERIFIED(HttpStatus.CONFLICT, "La solicitud ya está vinculada a un cliente"),
+    PRIVACY_NOTICE_CHANGED(HttpStatus.CONFLICT, "El aviso de privacidad cambió. Léalo y acéptelo de nuevo"),
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "La clave de idempotencia ya se usó en otro pago"),
     PAYMENT_ALREADY_REVERSED(HttpStatus.CONFLICT, "El pago ya fue revertido"),
     NOT_LAST_PAYMENT(HttpStatus.CONFLICT, "Solo se puede revertir el último pago vigente"),
@@ -35,6 +36,7 @@ public enum ErrorCode {
     PREPAYMENT_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT, "El préstamo no admite un abono a capital ahora"),
     PREPAYMENT_EXCEEDS_BALANCE(HttpStatus.UNPROCESSABLE_CONTENT, "El abono debe ser menor que el saldo pendiente"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
+    PORTAL_FULL(HttpStatus.SERVICE_UNAVAILABLE, "Por ahora no se reciben más solicitudes. Intente más tarde"),
     IDENTITY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "No se pudo comprobar la sesión. Intente de nuevo");
 
     private final HttpStatus status;

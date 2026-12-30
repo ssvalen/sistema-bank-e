@@ -1,6 +1,7 @@
 package com.prestamos.applications.api;
 
 import com.prestamos.applications.domain.NewApplication;
+import com.prestamos.applications.domain.Submission;
 import com.prestamos.clients.api.AsciiEmail;
 import com.prestamos.clients.api.ValidBirthDate;
 import com.prestamos.clients.api.ValidDocument;
@@ -16,6 +17,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /** Datos declarados por un visitante, validados como los de un cliente y los de una solicitud */
 @ValidDocument
@@ -35,7 +37,8 @@ record PublicApplicationInput(
         @NotNull @Positive Integer requestedTerm,
         @NotBlank @Size(max = 250) @SafeText String purpose,
         @NotNull @PositiveOrZero @Money BigDecimal monthlyIncome,
-        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String occupation) implements ClientData {
+        @NotBlank @Size(max = 100) @SafeText(requireLetterOrDigit = true) String occupation,
+        @NotBlank @Size(max = 20) String privacyVersion) implements ClientData {
 
     PublicApplicationInput {
         documentNumber = Texts.strip(documentNumber);
@@ -49,8 +52,8 @@ record PublicApplicationInput(
         occupation = Texts.strip(occupation);
     }
 
-    NewApplication application() {
-        return new NewApplication(null, productId, requestedAmount, requestedTerm, purpose, monthlyIncome,
-                occupation, null);
+    Submission submission(UUID key) {
+        return new Submission(key, new NewApplication(null, productId, requestedAmount, requestedTerm, purpose,
+                monthlyIncome, occupation, null), this, privacyVersion);
     }
 }

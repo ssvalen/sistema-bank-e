@@ -47,6 +47,7 @@ public class SecurityConfig {
         PathPatternRequestMatcher.Builder path = PathPatternRequestMatcher.withDefaults();
         return http
                 .securityMatcher(new OrRequestMatcher(
+                        path.matcher(GET, API + "/public/info"),
                         path.matcher(GET, API + "/public/products"),
                         path.matcher(POST, API + "/public/applications"),
                         path.matcher(POST, API + "/public/applications/status")))
