@@ -11,15 +11,12 @@ import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.user.StaffDirectory;
 import java.util.List;
 import java.util.Map;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Atiende a los visitantes del portal y muestra al personal lo que declaró cada solicitante */
 @Service
 public class PortalService {
-
-    private static final String UNIQUE_SUBMISSION = "uq_applicant_submission_hash";
 
     private final SubmissionRecorder recorder;
     private final ApplicantRepository applicants;
@@ -44,16 +41,8 @@ public class PortalService {
         return new PortalInfo(settings, recorder.hasRoom(), notice);
     }
 
-    // Respaldo del bloqueo de la clave: si aun así chocan dos envíos, el segundo intento encuentra el primero.
     public PortalReceipt submit(Submission submission) {
-        try {
-            return recorder.record(submission);
-        } catch (DataIntegrityViolationException ex) {
-            if (!String.valueOf(ex.getMostSpecificCause().getMessage()).contains(UNIQUE_SUBMISSION)) {
-                throw ex;
-            }
-            return recorder.record(submission);
-        }
+        return recorder.record(submission);
     }
 
     @Transactional(readOnly = true)
