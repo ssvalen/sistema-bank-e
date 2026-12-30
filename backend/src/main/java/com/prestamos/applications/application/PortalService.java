@@ -11,6 +11,7 @@ import com.prestamos.shared.error.ErrorCode;
 import com.prestamos.shared.user.StaffDirectory;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,11 +53,14 @@ public class PortalService {
         return PublicStatus.of(access.get(id));
     }
 
+    /** Vacío si la solicitud existe pero la registró el personal. */
     @Transactional(readOnly = true)
-    public ApplicantDetails applicant(long applicationId) {
+    public Optional<ApplicantDetails> applicant(long applicationId) {
         access.get(applicationId);
-        Applicant applicant = applicants.findById(applicationId)
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        return applicants.findById(applicationId).map(this::describe);
+    }
+
+    private ApplicantDetails describe(Applicant applicant) {
         Long verifiedBy = applicant.verifiedBy();
         Map<Long, String> names = staff.displayNames(verifiedBy == null ? List.of() : List.of(verifiedBy));
         return new ApplicantDetails(applicant, names.get(verifiedBy),

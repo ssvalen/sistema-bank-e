@@ -244,6 +244,7 @@ paths:
       summary: Datos declarados en el portal (OFFICER, SUPERVISOR)
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Applicant"}}}}
+        "204": {description: La solicitud la registró el personal y no tiene datos declarados}
         default: {$ref: "#/components/responses/Error"}
   /applications/{id}/verify:
     parameters: [{$ref: "#/components/parameters/Id"}]
