@@ -131,6 +131,7 @@ Gitflow: `main` es la versión estable, `develop` integra y cada cambio va en un
 - **Solo para uso local.** Usa HTTP, Keycloak en modo `start-dev` y `trustServerCertificate=true` hacia SQL Server. Fuera de un equipo local hacen falta HTTPS y certificados válidos.
 - **Un error de caja no se puede corregir** desde la aplicación: los pagos no se editan ni se anulan.
 - **Un pago sin respuesta** se puede reintentar sin cobrarlo dos veces, también después de recargar la página o de volver a iniciar sesión. Esa protección se pierde al cerrar la pestaña, al descartar el intento o si el navegador bloquea el almacenamiento: en esos casos, revise el historial de pagos antes de cobrar de nuevo.
+- **El portal público limita las peticiones por IP:** unas 10 solicitudes seguidas y después 3 por minuto; unas 20 consultas de código y después 10 por minuto. Al superarlo responde 429. Detrás de otro proxy, o si Docker oculta la IP de origen, todas las personas comparten el mismo límite.
 - Si Keycloak no arranca y su registro muestra `invalidPassword`, `KC_ADMIN_PASSWORD` no cumple su regla. Corríjala en `.env` y ejecute `docker compose down -v` antes de volver a arrancar.
 - Si recrea solo el backend y la aplicación responde con error 502, ejecute `docker compose restart frontend`.
 - Las redes que interceptan TLS o bloquean Maven Central y el registro de npm impiden construir las imágenes. Construya en una red sin ese filtro.
