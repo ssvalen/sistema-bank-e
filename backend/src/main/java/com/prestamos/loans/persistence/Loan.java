@@ -104,6 +104,11 @@ public class Loan {
         PrincipalBreakdown.requireConsistent(principal, principalPrepaid, states());
     }
 
+    /** Capital abonado sin revertir. */
+    public BigDecimal principalPrepaid() {
+        return principalPrepaid;
+    }
+
     public int scheduleVersion() {
         return scheduleVersion;
     }

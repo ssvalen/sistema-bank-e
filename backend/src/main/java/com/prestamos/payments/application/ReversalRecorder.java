@@ -78,7 +78,7 @@ class ReversalRecorder {
     // Solo un abono cambió el cronograma: los demás pagos se descuentan de las mismas cuotas.
     private List<InstallmentState> restore(Payment payment, PayableLoan loan) {
         if (payment.kind() == PaymentKind.PRINCIPAL) {
-            long later = payments.countLater(loan.id(), PaymentKind.PRINCIPAL, payment.paidAt(), payment.id());
+            long later = payments.countLater(loan.id(), PaymentKind.PRINCIPAL, payment.id());
             return loans.revertPrepayment(loan.id(), payment.amount(), Math.toIntExact(later));
         }
         List<InstallmentState> after =
