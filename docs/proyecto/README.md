@@ -10,18 +10,10 @@ Sistema web de gestión de préstamos, versión 2.0.0, 30/12/2026.
 
 ## Diagramas
 
-Los archivos `.drawio` se abren y editan en draw.io. Las imágenes muestran cada página.
+**Arquitectura** ([editar en draw.io](diagramas/arquitectura.drawio))
 
-**Arquitectura** ([`arquitectura.drawio`](diagramas/arquitectura.drawio))
+![Arquitectura](diagramas/arquitectura.png)
 
-![Arquitectura general](diagramas/arquitectura-1-general.png)
+**Entidad relación** ([editar en draw.io](diagramas/entidad-relacion.drawio))
 
-![Interior de la API](diagramas/arquitectura-2-api.png)
-
-**Entidad relación** ([`entidad-relacion.drawio`](diagramas/entidad-relacion.drawio))
-
-![Vista general de tablas y relaciones](diagramas/entidad-relacion-1-general.png)
-
-![Personal, clientes y solicitudes](diagramas/entidad-relacion-2-solicitudes.png)
-
-![Préstamos y pagos](diagramas/entidad-relacion-3-prestamos.png)
+![Entidad relación](diagramas/entidad-relacion.png)
