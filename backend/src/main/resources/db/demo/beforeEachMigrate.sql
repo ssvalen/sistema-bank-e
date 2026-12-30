@@ -7,4 +7,5 @@ SELECT @defaults = CONCAT(N'ALTER TABLE loan_application ADD
     CONSTRAINT df_demo_max_term DEFAULT ', max_term, N' FOR max_term')
 FROM loan_product
 WHERE name = N'Préstamo personal';
-EXEC sp_executesql @defaults;
+IF @defaults IS NOT NULL
+    EXEC sp_executesql @defaults;
