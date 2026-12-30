@@ -1,0 +1,157 @@
+name: prestamos
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta en .env}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 5 -Q 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+    networks: [data]
+    cap_drop: [ALL]
+    # El ejecutable de SQL Server la exige para arrancar.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
+    # SQL Server puede aceptar conexiones cuando sus bases aún no están disponibles.
+    command:
+      - bash
+      - -c
+      - |
+        for attempt in 1 2 3 4 5 6 7 8 9 10; do
+          /opt/mssql-tools18/bin/sqlcmd -S db -U sa -C -b -l 30 -i /init/init.sql && exit 0
+          sleep 5
+        done
+        exit 1
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Falta en .env}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Falta en .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Falta en .env}
+    volumes:
+      - ./infra/db-init/init.sql:/init/init.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  keycloak-db:
+    image: docker.io/library/postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    user: postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD:?Falta en .env}
+    volumes:
+      - keycloak-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "keycloak", "-d", "keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [identity-data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  keycloak:
+    image: docker.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?Falta en .env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USERNAME:?Falta en .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?Falta en .env}
+      KC_HOSTNAME: http://localhost:8081
+      KC_HEALTH_ENABLED: "true"
+      KC_API_CLIENT_SECRET: ${KC_API_CLIENT_SECRET:?Falta en .env}
+      DEMO_OFFICER_PASSWORD: ${DEMO_OFFICER_PASSWORD:?Falta en .env}
+      DEMO_CASHIER_PASSWORD: ${DEMO_CASHIER_PASSWORD:?Falta en .env}
+      DEMO_SUPERVISOR_PASSWORD: ${DEMO_SUPERVISOR_PASSWORD:?Falta en .env}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./infra/keycloak/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
+      - ./infra/keycloak/loans-realm.json:/opt/keycloak/data/import/loans-realm.json:ro
+      - ./infra/keycloak/password-blacklists/common-passwords.txt:/opt/keycloak/data/password-blacklists/common-passwords.txt:ro
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      # La imagen no incluye curl ni wget.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+    networks: [identity, identity-data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:sqlserver://db:1433;databaseName=loans;encrypt=true;trustServerCertificate=true
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Falta en .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Falta en .env}
+      JWT_ISSUER_URI: http://localhost:8081/realms/loans
+      JWT_JWK_SET_URI: http://keycloak:8080/realms/loans/protocol/openid-connect/certs
+      JWT_INTROSPECTION_URI: http://keycloak:8080/realms/loans/protocol/openid-connect/token/introspect
+      JWT_AUDIENCE: loans-api
+      KC_API_CLIENT_SECRET: ${KC_API_CLIENT_SECRET:?Falta en .env}
+      DEMO_DATA: "true"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    networks: [web, identity, data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+        # Nginx resuelve el nombre solo al arrancar.
+        restart: true
+      keycloak:
+        condition: service_healthy
+    networks: [web]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+# Nginx no llega a las bases de datos ni Keycloak a SQL Server.
+networks:
+  web:
+  identity:
+  identity-data:
+  data:
+
+volumes:
+  db-data:
+  keycloak-data:

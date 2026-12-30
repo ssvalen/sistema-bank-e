@@ -240,7 +240,7 @@ components:
         version: {type: integer}
     Installment:
       type: object
-      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, status]
+      required: [number, dueDate, principalDue, interestDue, principalPaid, interestPaid, totalDue, pendingAmount, status]
       properties:
         number: {type: integer}
         dueDate: {type: string, format: date}
@@ -248,6 +248,8 @@ components:
         interestDue: {$ref: "#/components/schemas/Money"}
         principalPaid: {$ref: "#/components/schemas/Money"}
         interestPaid: {$ref: "#/components/schemas/Money"}
+        totalDue: {type: number, description: Capital e interés programados}
+        pendingAmount: {type: number, description: Capital e interés no pagados}
         status: {type: string, enum: [PENDING, PARTIAL, PAID]}
     LoanSummary:
       type: object

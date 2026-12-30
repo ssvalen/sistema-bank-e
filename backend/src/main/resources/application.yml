@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: prestamos-backend
+  datasource:
+    url: ${DB_URL}
+    username: loans_app
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    user: loans_migrator
+    password: ${DB_MIGRATOR_PASSWORD}
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        # Los instantes se guardan en DATETIME2, no en DATETIMEOFFSET.
+        type.preferred_instant_jdbc_type: TIMESTAMP
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI}
+          jwk-set-uri: ${JWT_JWK_SET_URI}
+          audiences: ${JWT_AUDIENCE}
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+  web:
+    locale: es_GT
+    locale-resolver: fixed
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    # Los errores SQL incluyen valores de las filas, que son datos personales.
+    org.hibernate.orm.jdbc.error: "off"
+    org.hibernate.orm.jdbc.warn: "off"
+
+app:
+  introspection:
+    uri: ${JWT_INTROSPECTION_URI}
+    client-secret: ${KC_API_CLIENT_SECRET}
+  demo-data: ${DEMO_DATA:false}

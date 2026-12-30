@@ -1,0 +1,108 @@
+import Stack from '@mui/material/Stack';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { api } from '../api/endpoints';
+import { hasCode } from '../api/errors';
+import { queries } from '../api/queries';
+import type { Client } from '../api/types';
+import { useCurrentUser } from '../auth/user';
+import { NoPermission, NotFoundPage } from '../layout/MessagePages';
+import { BackLink } from '../shared/BackLink';
+import { LoadError, Loading } from '../shared/Feedback';
+import { useNotify } from '../shared/notifications';
+import { PageHeader } from '../shared/PageHeader';
+import { useRouteId } from '../shared/routeId';
+import { ClientForm } from './ClientForm';
+import { EMPTY_CLIENT, toFormValues } from './clientFields';
+
+function useSaved(message: string) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const notify = useNotify();
+  return (client: Client) => {
+    queryClient.setQueryData(queries.client(client.id).queryKey, client);
+    void queryClient.invalidateQueries({ queryKey: queries.clientLists });
+    notify({ message });
+    void navigate(`/clientes/${client.id}`, { replace: true });
+  };
+}
+
+export function NewClientPage() {
+  const { canManage } = useCurrentUser();
+  const onSaved = useSaved('Cliente registrado.');
+  if (!canManage) return <NoPermission />;
+  return (
+    <Stack spacing={2.5}>
+      <BackLink to="/clientes">Clientes</BackLink>
+      <PageHeader title="Nuevo cliente" />
+      <ClientForm
+        defaultValues={EMPTY_CLIENT}
+        submitLabel="Registrar cliente"
+        cancelTo="/clientes"
+        save={api.createClient}
+        onSaved={onSaved}
+      />
+    </Stack>
+  );
+}
+
+export function EditClientPage() {
+  const { canManage } = useCurrentUser();
+  const id = useRouteId();
+  if (id === null) return <NotFoundPage />;
+  return canManage ? <EditClient key={id} id={id} /> : <NoPermission />;
+}
+
+function EditClient({ id }: { id: number }) {
+  const { data, error, isFetchedAfterMount, refetch } = useQuery(queries.client(id));
+  const onSaved = useSaved('Cambios guardados.');
+
+  if (hasCode(error, 'NOT_FOUND')) return <NotFoundPage />;
+  return (
+    <Stack spacing={2.5}>
+      <BackLink to={`/clientes/${id}`}>Ficha del cliente</BackLink>
+      <PageHeader title="Editar cliente" />
+      {data && isFetchedAfterMount ? (
+        <EditForm initial={data} onSaved={onSaved} />
+      ) : error ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : (
+        <Loading label="Cargando cliente" rows={6} />
+      )}
+    </Stack>
+  );
+}
+
+// La versión se fija al abrir el formulario: una recarga en segundo plano no debe ocultar un conflicto.
+function EditForm({ initial, onSaved }: { initial: Client; onSaved: (client: Client) => void }) {
+  const queryClient = useQueryClient();
+  const [client, setClient] = useState(initial);
+  const [loads, setLoads] = useState(0);
+  const [reloadError, setReloadError] = useState<unknown>(null);
+
+  async function reload() {
+    try {
+      setClient(await queryClient.fetchQuery({ ...queries.client(client.id), staleTime: 0 }));
+      setLoads((value) => value + 1);
+      setReloadError(null);
+    } catch (error) {
+      setReloadError(error);
+    }
+  }
+
+  return (
+    <>
+      {reloadError !== null && <LoadError error={reloadError} onRetry={() => void reload()} />}
+      <ClientForm
+        key={loads}
+        defaultValues={toFormValues(client)}
+        submitLabel="Guardar cambios"
+        cancelTo={`/clientes/${client.id}`}
+        save={(input) => api.updateClient(client.id, { ...input, version: client.version })}
+        onSaved={onSaved}
+        onReload={() => void reload()}
+      />
+    </>
+  );
+}
