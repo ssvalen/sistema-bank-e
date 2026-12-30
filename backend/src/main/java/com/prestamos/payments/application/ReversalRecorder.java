@@ -4,6 +4,7 @@ import com.prestamos.loans.LoanPayments;
 import com.prestamos.loans.PayableLoan;
 import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.InstallmentLedger;
+import com.prestamos.payments.persistence.IdempotencyLock;
 import com.prestamos.payments.persistence.Payment;
 import com.prestamos.payments.persistence.PaymentRepository;
 import com.prestamos.payments.persistence.PaymentReversal;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class ReversalRecorder {
 
+    private final IdempotencyLock keys;
     private final LoanPayments loans;
     private final PaymentRepository payments;
     private final ReversalRepository reversals;
@@ -31,8 +33,9 @@ class ReversalRecorder {
     private final PaymentViews views;
     private final Clock clock;
 
-    ReversalRecorder(LoanPayments loans, PaymentRepository payments, ReversalRepository reversals,
-            PaymentPlanner planner, PaymentViews views, Clock clock) {
+    ReversalRecorder(IdempotencyLock keys, LoanPayments loans, PaymentRepository payments,
+            ReversalRepository reversals, PaymentPlanner planner, PaymentViews views, Clock clock) {
+        this.keys = keys;
         this.loans = loans;
         this.payments = payments;
         this.reversals = reversals;
@@ -44,6 +47,7 @@ class ReversalRecorder {
     @RetryOnDeadlock
     @Transactional
     public PaymentOutcome reverse(long loanId, long paymentId, String reason, String idempotencyKey, long userId) {
+        keys.acquire(idempotencyKey);
         PayableLoan loan = loans.lockWithClient(loanId);
         String hash = RequestHash.reversal(loanId, paymentId, reason);
         Optional<PaymentReversal> original = reversals.findByIdempotencyKey(idempotencyKey);

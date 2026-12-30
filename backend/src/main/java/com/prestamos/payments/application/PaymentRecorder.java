@@ -5,6 +5,7 @@ import com.prestamos.loans.PayableLoan;
 import com.prestamos.loans.domain.InstallmentState;
 import com.prestamos.payments.domain.Allocation;
 import com.prestamos.payments.domain.Settlement;
+import com.prestamos.payments.persistence.IdempotencyLock;
 import com.prestamos.payments.persistence.Payment;
 import com.prestamos.payments.persistence.PaymentKind;
 import com.prestamos.payments.persistence.PaymentRepository;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class PaymentRecorder {
 
+    private final IdempotencyLock keys;
     private final LoanPayments loans;
     private final PaymentRepository payments;
     private final ReversalRepository reversals;
@@ -36,8 +38,9 @@ class PaymentRecorder {
     private final PaymentViews views;
     private final Clock clock;
 
-    PaymentRecorder(LoanPayments loans, PaymentRepository payments, ReversalRepository reversals,
-            PaymentPlanner planner, PaymentViews views, Clock clock) {
+    PaymentRecorder(IdempotencyLock keys, LoanPayments loans, PaymentRepository payments,
+            ReversalRepository reversals, PaymentPlanner planner, PaymentViews views, Clock clock) {
+        this.keys = keys;
         this.loans = loans;
         this.payments = payments;
         this.reversals = reversals;
@@ -50,6 +53,7 @@ class PaymentRecorder {
     @RetryOnDeadlock
     @Transactional
     public PaymentOutcome record(long loanId, BigDecimal amount, String idempotencyKey, long cashierId) {
+        keys.acquire(idempotencyKey);
         PayableLoan loan = loans.lock(loanId);
         String hash = RequestHash.payment(loanId, amount);
         Optional<PaymentOutcome> original = findOriginal(idempotencyKey, hash, loan);
@@ -66,6 +70,7 @@ class PaymentRecorder {
     @RetryOnDeadlock
     @Transactional
     public PaymentOutcome settle(long loanId, BigDecimal confirmed, String idempotencyKey, long cashierId) {
+        keys.acquire(idempotencyKey);
         PayableLoan loan = loans.lock(loanId);
         String hash = RequestHash.settlement(loanId, confirmed);
         Optional<PaymentOutcome> original = findOriginal(idempotencyKey, hash, loan);

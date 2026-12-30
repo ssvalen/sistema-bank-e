@@ -65,7 +65,7 @@ public class PaymentService {
         try {
             return operation.apply(userId);
         } catch (DataIntegrityViolationException ex) {
-            // El bloqueo del préstamo no evita que otro préstamo use la misma clave a la vez.
+            // Respaldo del bloqueo de la clave, que ya impide usarla dos veces a la vez.
             if (ex.getCause() instanceof ConstraintViolationException cause && cause.getConstraintName() != null
                     && cause.getConstraintName().endsWith(UNIQUE_KEY_SUFFIX)) {
                 throw new ApiException(ErrorCode.IDEMPOTENCY_KEY_REUSED);
