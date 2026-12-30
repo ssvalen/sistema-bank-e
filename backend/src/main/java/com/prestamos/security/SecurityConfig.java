@@ -79,6 +79,10 @@ public class SecurityConfig {
 
         allow(requests, GET, "/me", OFFICER, CASHIER, SUPERVISOR);
         allow(requests, GET, "/products", OFFICER, SUPERVISOR);
+        allow(requests, GET, "/catalog/products", SUPERVISOR);
+        allow(requests, POST, "/catalog/products", SUPERVISOR);
+        allow(requests, PUT, "/catalog/products/{id}", SUPERVISOR);
+        allow(requests, GET, "/staff/assignable", SUPERVISOR);
 
         allow(requests, GET, "/clients", OFFICER, CASHIER, SUPERVISOR);
         allow(requests, POST, "/clients", OFFICER, SUPERVISOR);
@@ -89,6 +93,11 @@ public class SecurityConfig {
 
         allow(requests, GET, "/clients/{id}/applications", OFFICER, SUPERVISOR);
         allow(requests, POST, "/clients/{id}/applications", OFFICER, SUPERVISOR);
+        allow(requests, GET, "/applications/inbox", OFFICER, SUPERVISOR);
+        allow(requests, GET, "/applications/{id}", OFFICER, SUPERVISOR);
+        allow(requests, GET, "/applications/{id}/assignments", OFFICER, SUPERVISOR);
+        allow(requests, POST, "/applications/{id}/take", OFFICER, SUPERVISOR);
+        allow(requests, POST, "/applications/{id}/reassign", SUPERVISOR);
         allow(requests, POST, "/applications/{id}/approve", OFFICER, SUPERVISOR);
         allow(requests, POST, "/applications/{id}/reject", OFFICER, SUPERVISOR);
 
