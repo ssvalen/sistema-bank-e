@@ -18,6 +18,7 @@ interface ProductChoiceProps<T extends FieldValues> {
   products: Product[];
   rules: ReturnType<typeof buildRules>;
   onChosen: () => void;
+  label?: string;
 }
 
 /** Elige el modelo viendo su tasa y sus límites. */
@@ -27,6 +28,7 @@ export function ProductChoice<T extends FieldValues>({
   products,
   rules,
   onChosen,
+  label = 'Modelo de préstamo',
 }: ProductChoiceProps<T>) {
   const labelId = useId();
   const errorId = useId();
@@ -38,7 +40,7 @@ export function ProductChoice<T extends FieldValues>({
   return (
     <FormControl error={Boolean(error)}>
       <FormLabel id={labelId} sx={{ mb: 0.75, fontSize: '0.875rem', fontWeight: 600 }}>
-        Modelo de préstamo
+        {label}
       </FormLabel>
       <RadioGroup
         aria-labelledby={labelId}

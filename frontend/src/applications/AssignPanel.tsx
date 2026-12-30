@@ -73,7 +73,7 @@ export function AssignPanel({ application, clientName, onClose, onAssigned }: As
         <SidePanelBody>
           <AmountList
             items={[
-              ...(clientName ? [{ label: 'Cliente', value: clientName }] : []),
+              ...(clientName ? [{ label: application.verified ? 'Cliente' : 'Solicitante', value: clientName }] : []),
               { label: 'Monto y plazo', value: `${formatMoney(requestedAmount)} a ${formatMonths(requestedTerm)}` },
               {
                 label: 'Responsable actual',

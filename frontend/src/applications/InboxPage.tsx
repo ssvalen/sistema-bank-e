@@ -18,6 +18,7 @@ import { PageHeader } from '../shared/PageHeader';
 import { Pagination } from '../shared/Pagination';
 import { Panel } from '../shared/Panel';
 import { ResponsiveTable, type Column } from '../shared/ResponsiveTable';
+import { VerificationChip } from '../shared/StatusChip';
 import { ApplicationLink, Assignee } from './Assignee';
 import { AssignPanel } from './AssignPanel';
 import { fromSort, PAGE_SIZES, readSearch, SORT_HEADER, toSort, writeSearch } from './inboxSearch';
@@ -212,10 +213,15 @@ const columns = (actions: (item: InboxItem) => ReactNode): Column<InboxItem>[] =
   {
     header: SORT_HEADER.CLIENT,
     sortable: true,
-    render: ({ clientName, purpose }) => (
+    render: ({ clientName, purpose, verified }) => (
       <Box sx={{ overflowWrap: 'anywhere' }}>
         <b>{clientName}</b>
         <Box sx={muted}>{purpose}</Box>
+        {!verified && (
+          <Box sx={{ mt: 0.5 }}>
+            <VerificationChip verified={false} />
+          </Box>
+        )}
       </Box>
     ),
   },
@@ -326,6 +332,11 @@ function InboxSummary({ item, actions }: { item: InboxItem; actions: ReactNode }
           {formatMonths(item.requestedTerm)}
         </Box>
       </div>
+      {!item.verified && (
+        <div>
+          <VerificationChip verified={false} />
+        </div>
+      )}
       <Box sx={{ color: 'text.secondary', mb: 0.75 }}>
         <Assignee application={item} />
         <span>{formatAge(item.createdAt)}</span>

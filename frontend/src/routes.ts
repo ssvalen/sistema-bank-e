@@ -41,6 +41,9 @@ export const routes: RouteObject[] = [
       page('solicitudes/:id', () =>
         import('./applications/ApplicationPage').then((module) => module.ApplicationPage),
       ),
+      page('solicitudes/:id/cliente', () =>
+        import('./applications/ApplicantClientPage').then((module) => module.ApplicantClientPage),
+      ),
       page('modelos', () => import('./products/ProductsPage').then((module) => module.ProductsPage)),
       page('prestamos/:id', () => import('./loans/LoanPage').then((module) => module.LoanPage)),
       { path: '*', Component: NotFoundPage },
