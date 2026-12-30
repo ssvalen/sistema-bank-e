@@ -80,7 +80,7 @@ export function ConfirmPaymentStep({
           </>
         )}
         <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
-        <Typography>Un pago confirmado no se puede corregir ni anular.</Typography>
+        <Typography>Revise antes de confirmar: solo un supervisor puede revertir un pago.</Typography>
         {narrow && covered && (
           <div>
             <Typography component="h3" variant="h3" sx={{ mb: 1 }}>
