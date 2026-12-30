@@ -38,6 +38,11 @@ export const routes: RouteObject[] = [
           page('prestamos', () => import('./loans/ClientLoansTab').then((module) => module.ClientLoansTab)),
         ],
       },
+      page('solicitudes', () => import('./applications/InboxPage').then((module) => module.InboxPage)),
+      page('solicitudes/:id', () =>
+        import('./applications/ApplicationPage').then((module) => module.ApplicationPage),
+      ),
+      page('modelos', () => import('./products/ProductsPage').then((module) => module.ProductsPage)),
       page('prestamos/:id', () => import('./loans/LoanPage').then((module) => module.LoanPage)),
       { path: '*', Component: NotFoundPage },
     ],
