@@ -1,0 +1,6 @@
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+}
