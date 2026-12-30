@@ -19,7 +19,7 @@ export function ErrorSummary<Name extends string>({ fields, onSelect }: ErrorSum
       <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
         {fields.map(({ name, label }) => (
           <li key={name}>
-            <Link component="button" type="button" color="inherit" onClick={() => onSelect(name)}>
+            <Link component="button" type="button" color="inherit" onClick={() => onSelect(name)} sx={{ py: 0.25 }}>
               {label}
             </Link>
           </li>

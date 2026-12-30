@@ -71,7 +71,7 @@ function ActiveLoan({ loan }: { loan: LoanSummary }) {
       }}
     >
       <div>
-        <Link component={RouterLink} to={`/prestamos/${loan.id}`} sx={{ fontWeight: 600 }}>
+        <Link component={RouterLink} to={`/prestamos/${loan.id}`} sx={{ fontWeight: 600, py: 0.25 }}>
           Préstamo {loan.id}
         </Link>
         <LoanConditionChip loan={loan} />
