@@ -103,7 +103,7 @@ export function FindClientPanel({ applicationId, onChoose, onClose }: FindClient
 
 function describe(total: number): string {
   if (total === 0) return 'Ningún cliente coincide. Revise el nombre o el número.';
-  if (total > RESULTS) return `${total} clientes encontrados. Se muestran ${RESULTS}: escriba más para reducir la lista.`;
+  if (total > RESULTS) return `${total} clientes encontrados. Se muestran ${RESULTS}. Escriba más para reducir la lista.`;
   return total === 1 ? '1 cliente encontrado' : `${total} clientes encontrados`;
 }
 

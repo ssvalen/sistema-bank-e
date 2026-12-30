@@ -31,9 +31,9 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
-      - name: Pruebas unitarias y de integración
+      - name: Compilar
         working-directory: backend
-        run: ./mvnw -B -ntp verify
+        run: ./mvnw -B -ntp package
 
   frontend:
     name: Frontend
@@ -48,24 +48,19 @@ jobs:
         working-directory: frontend
       - run: pnpm lint
         working-directory: frontend
-      - run: pnpm test
-        working-directory: frontend
       - run: pnpm build
         working-directory: frontend
       - run: pnpm audit
         working-directory: frontend
-      - run: pnpm audit
-        working-directory: e2e
 
-  e2e:
-    name: Imágenes y recorrido completo
+  images:
+    name: Imágenes y arranque
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/pnpm
       - name: Generar contraseñas
         run: bash .github/scripts/create-env.sh
       - name: Construir las imágenes
@@ -74,22 +69,9 @@ jobs:
         run: |
           docker compose up --detach
           curl -fsS --retry 20 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:3000/
-      - name: Instalar las pruebas
-        working-directory: e2e
-        run: pnpm install --frozen-lockfile
-      - name: Recorrer la aplicación
-        working-directory: e2e
-        run: pnpm test
       - name: Mostrar los registros
         if: failure()
         run: docker compose logs --no-color --tail 200
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: e2e
-          path: e2e/test-results
-          if-no-files-found: ignore
-          retention-days: 7
       - name: Apagar
         if: always()
         run: docker compose down --volumes

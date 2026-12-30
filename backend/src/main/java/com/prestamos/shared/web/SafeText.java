@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.Set;
 
-/** Rechaza textos que se ven vacíos o con caracteres ocultos, que alteran la lectura o sin significado fijo */
+/** Rechaza textos que se ven vacíos o llevan caracteres ocultos, que alteran la lectura o sin significado fijo */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = SafeText.Validator.class)

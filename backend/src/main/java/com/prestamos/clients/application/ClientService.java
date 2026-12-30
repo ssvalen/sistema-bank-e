@@ -91,7 +91,7 @@ public class ClientService {
             }
             case LOGICAL -> client.markDeleted(userId, now());
             case BLOCKED -> throw new ApiException(ErrorCode.CLIENT_HAS_BALANCE,
-                    "No se puede eliminar: el cliente tiene préstamos con saldo pendiente");
+                    "No se puede eliminar al cliente porque tiene préstamos con saldo pendiente");
         }
         return outcome;
     }

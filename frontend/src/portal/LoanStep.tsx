@@ -12,7 +12,7 @@ import { useRequest } from './request';
 import { findProduct, LABELS, requestRules } from './requestForm';
 import { FieldRow, Step } from './Step';
 
-/** Paso 1: qué préstamo, cuánto, a qué plazo y para qué. */
+/** Primer paso, donde se indica qué préstamo, cuánto, a qué plazo y para qué. */
 export function LoanStep({ products }: { products: Product[] }) {
   const { form } = useRequest();
   const { control, clearErrors, getValues } = form;

@@ -94,12 +94,12 @@ export function VerificationPanel({ applicationId, applicant, chosen, onSearch, 
           </div>
         ) : identical ? (
           <div>
-            <b>{same}:</b> {client.firstName} {client.lastName}, {document} {client.documentNumber}, nació el{' '}
+            <b>{same}.</b> {client.firstName} {client.lastName}, {document} {client.documentNumber}, nació el{' '}
             {formatDate(client.birthDate)}. Todos los datos coinciden.
           </div>
         ) : (
           <div>
-            <b>{same}.</b> Es solo una sugerencia: compruebe la identidad de la persona antes de vincular.
+            <b>{same}.</b> Es solo una sugerencia. Compruebe la identidad de la persona antes de vincular.
           </div>
         )}
       </Box>

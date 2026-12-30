@@ -8,7 +8,7 @@ import { session } from '../auth/session';
 import { useAttemptStore, usePaymentAttempts } from './attempts';
 import type { Operation, PaymentAttempt } from './attemptStore';
 
-// El servidor responde así después de buscar la clave: la operación no existe.
+// El servidor responde así cuando ya buscó la clave y la operación no existe.
 const DEFINITIVE_STATUS = [400, 404, 422];
 const DEFINITIVE_CODES = [
   'IDEMPOTENCY_KEY_REUSED',
@@ -18,7 +18,7 @@ const DEFINITIVE_CODES = [
 ];
 
 export function isDefinitiveRejection(error: unknown): boolean {
-  // VERSION_CONFLICT es un bloqueo entre operaciones: no aclara si un envío anterior quedó registrado.
+  // VERSION_CONFLICT es un bloqueo entre operaciones y no aclara si un envío anterior quedó registrado.
   return (
     hasCode(error, ...DEFINITIVE_CODES) || (error instanceof ApiError && DEFINITIVE_STATUS.includes(error.status))
   );
@@ -56,13 +56,13 @@ export function usePayment(loanId: number) {
     }
   }
 
-  // Los mismos datos conservan la clave; otros datos son otra operación.
+  // Los mismos datos conservan la clave. Otros datos son otra operación.
   function prepare(draft: Draft) {
     const key = attempt && isSameOperation(attempt, draft) ? attempt.key : crypto.randomUUID();
     store.put({ ...draft, loanId, key, sub, sentAt: Date.now(), unresolved: false });
   }
 
-  // Un intento sin respuesta no se reemplaza por otro: se perdería su clave.
+  // Un intento sin respuesta no se reemplaza por otro porque se perdería su clave.
   function exclusivelyNew<T>(operation: () => Promise<T>): Promise<T | undefined> {
     return attempt?.unresolved ? Promise.resolve(undefined) : exclusively(operation);
   }
@@ -98,7 +98,7 @@ export function usePayment(loanId: number) {
     confirm: (reason?: string): Promise<Payment | undefined> =>
       exclusively(async () => {
         if (!attempt) return undefined;
-        // Se guarda antes de enviar: la página podría recargarse sin recibir la respuesta.
+        // Se guarda antes de enviar porque la página podría recargarse sin recibir la respuesta.
         const sent: PaymentAttempt = {
           ...attempt,
           reason: reason ?? attempt.reason,
@@ -108,7 +108,7 @@ export function usePayment(loanId: number) {
         store.put({ ...sent, sending: true });
         try {
           const payment = await send(sent);
-          // Si la sesión venció no se vio el recibo: el intento queda para recuperarlo al volver.
+          // Si la sesión venció no se vio el recibo y el intento queda para recuperarlo al volver.
           if (session.hasEnded()) store.put(sent);
           else store.remove(sent);
           return payment;

@@ -50,7 +50,7 @@ export function DeleteClientDialog({ client, onClose }: DeleteClientDialogProps)
         </DialogContentText>
       ) : preview.data ? (
         <DialogContentText>
-          {client.firstName} {client.lastName}: {consequences(preview.data)}
+          {client.firstName} {client.lastName} {consequences(preview.data)}
         </DialogContentText>
       ) : (
         !preview.error && <Loading label="Revisando solicitudes y préstamos" rows={2} />
@@ -62,13 +62,13 @@ export function DeleteClientDialog({ client, onClose }: DeleteClientDialogProps)
 function consequences({ applicationCount, loanCount, outcome }: DeletionPreview): string {
   const applications = count(applicationCount, 'solicitud', 'solicitudes');
   if (outcome === 'LOGICAL') {
-    return `el cliente y ${applications} dejarán de mostrarse. Se conserva el historial financiero de ${count(
+    return `y ${applications} dejarán de mostrarse. Se conserva el historial financiero de ${count(
       loanCount,
       'préstamo pagado',
       'préstamos pagados',
     )}. Esta acción no se puede deshacer.`;
   }
-  return `se borrarán de forma definitiva el cliente y ${applications}. Esta acción no se puede deshacer.`;
+  return `y ${applications} se borrarán de forma definitiva. Esta acción no se puede deshacer.`;
 }
 
 function count(value: number, singular: string, plural: string): string {

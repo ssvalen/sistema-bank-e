@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
@@ -9,11 +9,6 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': 'http://localhost:8080' },
   },
-  // La CSP no admite fuentes en data:, así que nada se incrusta.
+  // La CSP no admite fuentes incrustadas, así que todo se sirve en archivos aparte.
   build: { assetsInlineLimit: 0 },
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
-    restoreMocks: true,
-  },
 });

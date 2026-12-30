@@ -20,7 +20,7 @@ import {
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const NARROW = '@container (max-width: 560px)';
 
-// Cada estado cambia el borde, el relleno y el icono: no depende solo del color.
+// Cada estado cambia el borde, el relleno y el icono para no depender solo del color.
 const KINDS: Record<InstallmentKind, { icon?: IconComponent; style: object }> = {
   paid: { icon: Check, style: { bgcolor: color.indigo600, border: `1px solid ${color.indigo600}`, color: '#ffffff' } },
   overdue: {

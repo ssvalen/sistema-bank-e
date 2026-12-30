@@ -9,7 +9,7 @@ interface PanelProps {
   /** Nombre accesible cuando no hay título visible. */
   label?: string;
   action?: ReactNode;
-  /** Deja margen interior; las tablas y listas llegan hasta el borde. */
+  /** Deja margen interior. Las tablas y listas llegan hasta el borde. */
   padded?: boolean;
 }
 

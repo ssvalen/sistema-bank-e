@@ -1,4 +1,4 @@
-/** sessionStorage puede estar bloqueado por el navegador: la aplicación debe funcionar sin él. */
+/** sessionStorage puede estar bloqueado por el navegador y la aplicación debe funcionar sin él. */
 export const tabStorage = {
   read(key: string): string | null {
     try {

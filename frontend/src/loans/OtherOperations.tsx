@@ -10,7 +10,7 @@ export type OtherOperation = 'PREPAYMENT' | 'SETTLEMENT';
 
 interface OtherOperationsProps {
   loan: LoanDetail;
-  /** Operación abierta: su botón se conserva para devolverle el foco al cerrar. */
+  /** Operación abierta. Su botón se conserva para devolverle el foco al cerrar. */
   open: OtherOperation | null;
   /** Hay una operación sin respuesta en este préstamo. */
   unresolved: boolean;

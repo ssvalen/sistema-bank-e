@@ -29,7 +29,7 @@ function ApplicantClient({ id }: { id: number }) {
   const notify = useNotify();
   const { data: applicant, error, refetch } = useQuery(queries.applicant(id));
   const back = `/solicitudes/${id}`;
-  // Ya está vinculada: no hace falta registrar a nadie.
+  // Ya está vinculada y no hace falta registrar a nadie.
   const verified = applicant?.verified === true;
   useEffect(() => {
     if (verified) void navigate(back, { replace: true });
@@ -51,7 +51,7 @@ function ApplicantClient({ id }: { id: number }) {
         <>
           <Alert severity="info">
             El formulario trae los datos que declaró la persona. Compárelos con su documento y corrija lo que haga
-            falta. Registrar al cliente no vincula la solicitud: ese es el paso siguiente.
+            falta. Después de registrar al cliente todavía deberá vincular la solicitud.
           </Alert>
           <ClientForm
             defaultValues={toFormValues(applicant)}
@@ -61,7 +61,7 @@ function ApplicantClient({ id }: { id: number }) {
             onSaved={(client) => {
               queryClient.setQueryData(queries.client(client.id).queryKey, client);
               void queryClient.invalidateQueries({ queryKey: queries.clientLists });
-              // Se quita lo guardado para no mostrar un momento que nadie tiene ese documento.
+              // Se quita lo guardado para no mostrar por un momento que nadie tiene ese documento.
               queryClient.removeQueries({ queryKey: queries.applicant(id).queryKey });
               notify({ message: 'Cliente registrado. Falta vincular la solicitud.' });
               void navigate(back, { replace: true });

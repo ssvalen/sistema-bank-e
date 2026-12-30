@@ -25,7 +25,7 @@ public enum ErrorCode {
     NOT_LAST_PAYMENT(HttpStatus.CONFLICT, "Solo se puede revertir el último pago vigente"),
     SETTLEMENT_AMOUNT_CHANGED(HttpStatus.CONFLICT, "El importe para liquidar cambió"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de contenido no admitido"),
-    OUT_OF_PRODUCT_LIMITS(HttpStatus.UNPROCESSABLE_CONTENT, "Fuera de los límites del producto"),
+    OUT_OF_PRODUCT_LIMITS(HttpStatus.UNPROCESSABLE_CONTENT, "Fuera de los límites del modelo"),
     TOO_MANY_OPEN_APPLICATIONS(HttpStatus.UNPROCESSABLE_CONTENT, "El cliente tiene demasiadas solicitudes en proceso"),
     PRODUCT_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "El modelo está desactivado y no admite solicitudes nuevas"),
     APPLICANT_NOT_VERIFIED(HttpStatus.UNPROCESSABLE_CONTENT, "Verifique la identidad del solicitante antes de aprobar"),

@@ -6,9 +6,6 @@ dist/
 build/
 target/
 .gradle/
-coverage/
-playwright-report/
-test-results/
 *.log
 .idea/
 .vscode/
