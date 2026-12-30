@@ -40,13 +40,6 @@ class ClientLoansService implements ClientLoans {
     }
 
     @Override
-    public Map<Long, Long> findLoanIds(Collection<Long> applicationIds) {
-        return IdBatches.of(applicationIds)
-                .flatMap(batch -> loans.findReferences(batch).stream())
-                .collect(Collectors.toMap(LoanReference::applicationId, LoanReference::loanId));
-    }
-
-    @Override
     public Map<Long, ApprovedLoan> findApprovedLoans(Collection<Long> applicationIds) {
         return IdBatches.of(applicationIds)
                 .flatMap(batch -> loans.findReferences(batch).stream())

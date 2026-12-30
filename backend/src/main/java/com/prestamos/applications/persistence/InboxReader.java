@@ -6,14 +6,16 @@ import jakarta.persistence.TypedQuery;
 import java.util.List;
 import org.springframework.stereotype.Repository;
 
-/** Lee las solicitudes en proceso de clientes activos que cada persona puede ver en el buzón */
+/** Lee las solicitudes en proceso, de clientes activos o sin verificar, que cada persona puede ver en el buzón */
 @Repository
 public class InboxReader {
 
     // Las relaciones con otros módulos se resuelven aquí para paginar y ordenar en la base de datos.
+    // Sin cliente, deletedAt también es nulo: solo se excluyen las de clientes dados de baja.
     private static final String VISIBLE = """
             FROM LoanApplication a
-            JOIN Client c ON c.id = a.clientId
+            LEFT JOIN Client c ON c.id = a.clientId
+            LEFT JOIN Applicant d ON d.applicationId = a.id
             JOIN LoanProduct p ON p.id = a.productId
             LEFT JOIN AppUser u ON u.id = a.assignedTo
             WHERE a.status = IN_PROCESS AND c.deletedAt IS NULL
@@ -28,7 +30,7 @@ public class InboxReader {
         this.entities = entities;
     }
 
-    /** Solicitud con el nombre de su cliente */
+    /** Solicitud con el nombre de su cliente, o el declarado si no está verificada */
     public record Row(LoanApplication application, String clientName) {}
 
     /** Total de solicitudes visibles de un modelo, según tengan responsable */
@@ -36,7 +38,8 @@ public class InboxReader {
 
     public List<Row> find(InboxFilter filter, long userId, boolean seesEveryone, int page, int size) {
         InboxView view = filter.assignment();
-        String jpql = "SELECT new " + Row.class.getName() + "(a, CONCAT(c.firstName, ' ', c.lastName)) " + VISIBLE
+        String jpql = "SELECT new " + Row.class.getName() + "(a, CONCAT(" + InboxSort.FIRST_NAME + ", ' ', "
+                + InboxSort.LAST_NAME + ")) " + VISIBLE
                 + " AND (:productId IS NULL OR p.id = :productId) ORDER BY "
                 + filter.sort().orderBy(filter.direction());
         return visibleTo(entities.createQuery(jpql, Row.class), userId,

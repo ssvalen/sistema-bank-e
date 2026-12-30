@@ -11,7 +11,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Solicitud de préstamo de un cliente, con las condiciones del modelo, su responsable y una sola decisión */
+/** Solicitud de préstamo con las condiciones del modelo y una sola decisión, sin cliente si aún no se verificó */
 @Entity
 @Table(name = "loan_application")
 public class LoanApplication {
@@ -20,7 +20,7 @@ public class LoanApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private long clientId;
+    private Long clientId;
 
     private long productId;
 
@@ -95,7 +95,22 @@ public class LoanApplication {
         assignedAt = at;
     }
 
+    public boolean isVerified() {
+        return clientId != null;
+    }
+
+    public void verify(long clientId) {
+        requireInProcess();
+        if (isVerified()) {
+            throw new IllegalStateException("La solicitud ya tiene cliente");
+        }
+        this.clientId = clientId;
+    }
+
     public void approve(String comment, long userId, Instant at) {
+        if (!isVerified()) {
+            throw new IllegalStateException("La solicitud no tiene cliente");
+        }
         decide(ApplicationStatus.APPROVED, comment, userId, at);
     }
 
@@ -121,7 +136,7 @@ public class LoanApplication {
         return id;
     }
 
-    public long clientId() {
+    public Long clientId() {
         return clientId;
     }
 
