@@ -37,13 +37,13 @@ export function ConfirmPaymentStep({ loan, ...controls }: ConfirmStepControls & 
           <div>
             <AllocationTable allocations={preview.allocations} totals={preview.allocationTotals} />
             <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
-              Primero la cuota más antigua; en cada una, el interés y luego el capital.
+              Primero se cubre la cuota más antigua. En cada cuota se paga el interés y luego el capital.
             </Typography>
           </div>
         </>
       )}
       <AmountList items={[{ label: 'Efectivo por recibir', value: formatMoney(amount), total: true }]} />
-      <Typography>Revise antes de confirmar: solo un supervisor puede revertir un pago.</Typography>
+      <Typography>Revise antes de confirmar, porque solo un supervisor puede revertir un pago.</Typography>
       {narrow && covered && (
         <div>
           <Typography component="h3" variant="h3" sx={{ mb: 1 }}>

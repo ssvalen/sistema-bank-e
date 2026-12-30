@@ -157,7 +157,7 @@ export function ClientForm({ defaultValues, submitLabel, cancelTo, save, onSaved
           type="tel"
           required
           rules={phoneRules}
-          helperText="Solo dígitos; puede iniciar con +"
+          helperText="Solo dígitos. Puede iniciar con +"
         />
         {/* Con type="email" el navegador cambia la ñ del dominio por otro texto y la regla no la detecta. */}
         <TextInput

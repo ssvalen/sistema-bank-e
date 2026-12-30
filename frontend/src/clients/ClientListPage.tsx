@@ -75,7 +75,7 @@ export function ClientListPage() {
   return (
     <>
       <PageHeader title="Clientes" actions={newClient}>
-        <span>Consulta de clientes, solicitudes y préstamos</span>
+        <span>Consulte los datos, las solicitudes y los préstamos de cada cliente</span>
       </PageHeader>
       <Panel label="Listado de clientes">
         <ListTools>

@@ -73,7 +73,7 @@ export function TrackingCodePage({ code }: { code: string }) {
       <IconList
         items={[
           { icon: InfoOutlined, text: 'No se envía por correo ni por mensaje' },
-          { icon: InfoOutlined, text: 'No lo comparta: quien lo tenga puede ver el estado de su solicitud' },
+          { icon: InfoOutlined, text: 'No lo comparta, porque quien lo tenga puede ver el estado de su solicitud' },
           { icon: InfoOutlined, text: 'Antes de aprobar un préstamo comprobamos la identidad de la persona' },
         ]}
       />

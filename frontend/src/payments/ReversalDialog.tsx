@@ -116,7 +116,7 @@ export function ReversalDialog({ loan, payment, payments, clientName, onClose }:
             ]}
           />
           <Typography>
-            {effect} El pago original no se borra: queda en el historial como revertido.
+            {effect} El pago original no se borra y queda en el historial como revertido.
           </Typography>
           <Typography>
             <b>Un reverso no se puede deshacer.</b> Si el cobro era correcto, habrá que registrar un pago nuevo.

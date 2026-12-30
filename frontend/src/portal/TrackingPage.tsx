@@ -80,7 +80,7 @@ export function TrackingPage() {
           {info && (info.contactPhone || info.contactEmail) && (
             <>
               {' '}
-              Comuníquese con nosotros para preguntar por su solicitud: <ContactOptions {...info} />.
+              Para preguntar por su solicitud, comuníquese con nosotros por medio de <ContactOptions {...info} />.
             </>
           )}
         </Typography>
