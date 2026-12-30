@@ -37,6 +37,8 @@ export const color = {
 } as const;
 
 export const TOP_BAR_HEIGHT = 56;
+/** Ancho del panel de cobro, que el préstamo deja libre a su lado. */
+export const SIDE_PANEL_WIDTH = { md: 424, lg: 480 };
 
 const focusRing: CSSObject = { outline: `3px solid ${color.focus}`, outlineOffset: 2 };
 const phone = (theme: Theme) => theme.breakpoints.down('md');
@@ -85,6 +87,8 @@ export const theme = createTheme(
         styleOverrides: {
           html: { scrollPaddingTop: TOP_BAR_HEIGHT + 16 },
           body: { fontVariantNumeric: 'tabular-nums' },
+          // El navegador da otra fuente a los botones y campos nativos.
+          'button, input, select, textarea': { font: 'inherit', letterSpacing: 'inherit' },
           '::selection': { background: color.indigo600, color: '#ffffff' },
           ':focus-visible': focusRing,
           '[tabindex="-1"]:focus': { outline: 0 },
@@ -95,7 +99,7 @@ export const theme = createTheme(
       },
       MuiButtonBase: {
         defaultProps: { disableRipple: true },
-        styleOverrides: { root: { '&.Mui-focusVisible': focusRing } },
+        styleOverrides: { root: { font: 'inherit', '&.Mui-focusVisible': focusRing } },
       },
       MuiLink: { styleOverrides: { root: { textUnderlineOffset: '3px', textDecorationThickness: '1px' } } },
       MuiButton: {
@@ -218,14 +222,19 @@ export const theme = createTheme(
       },
       MuiTableCell: {
         styleOverrides: {
-          root: {
+          root: ({ theme: current }) => ({
             padding: '9px 10px',
             borderColor: color.gray200,
             '&:first-of-type': { paddingLeft: 18 },
             '&:last-of-type': { paddingRight: 18 },
-          },
+            [current.breakpoints.between('md', 'lg')]: {
+              paddingInline: 7,
+              '&:first-of-type': { paddingLeft: 14 },
+              '&:last-of-type': { paddingRight: 14 },
+            },
+          }),
           head: {
-            padding: '7px 10px',
+            paddingBlock: 7,
             backgroundColor: color.gray100,
             borderColor: color.gray300,
             color: color.gray700,
@@ -234,6 +243,27 @@ export const theme = createTheme(
             whiteSpace: 'nowrap',
           },
           body: { fontSize: '0.875rem' },
+          footer: {
+            borderTop: `1px solid ${color.gray400}`,
+            borderBottom: 0,
+            backgroundColor: color.gray50,
+            color: color.ink,
+            fontSize: '0.875rem',
+            fontWeight: 700,
+          },
+        },
+      },
+      MuiTable: {
+        styleOverrides: {
+          root: {
+            '& caption': {
+              captionSide: 'top',
+              padding: '0 0 8px',
+              color: color.ink,
+              fontSize: '0.875rem',
+              fontWeight: 650,
+            },
+          },
         },
       },
       MuiTableRow: { styleOverrides: { root: { '&.MuiTableRow-hover:hover': { backgroundColor: color.indigo50 } } } },
@@ -268,6 +298,30 @@ export const theme = createTheme(
       MuiAlertTitle: { styleOverrides: { root: { fontSize: '0.875rem', fontWeight: 650 } } },
       MuiBackdrop: {
         styleOverrides: { root: { backgroundColor: 'rgb(11 26 51 / 0.45)' }, invisible: { backgroundColor: 'transparent' } },
+      },
+      MuiToggleButtonGroup: { styleOverrides: { root: { backgroundColor: '#ffffff' } } },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: ({ theme: current }) => ({
+            minHeight: 32,
+            padding: '4px 11px',
+            borderColor: color.gray400,
+            color: color.gray600,
+            fontSize: '0.875rem',
+            fontWeight: 550,
+            lineHeight: 1.2,
+            textTransform: 'none',
+            '&:hover': { backgroundColor: color.indigo50 },
+            '&.Mui-selected, &.Mui-selected:hover': {
+              backgroundColor: color.indigo100,
+              color: color.indigo700,
+              fontWeight: 650,
+              boxShadow: `inset 0 -2px ${color.indigo600}`,
+            },
+            '&.Mui-focusVisible': { zIndex: 1 },
+            [phone(current)]: { flex: 1, minHeight: 44, padding: '4px 6px', fontSize: '0.8125rem' },
+          }),
+        },
       },
       MuiDialog: { styleOverrides: { paper: { boxShadow: '0 16px 44px rgb(15 30 54 / 0.24)' } } },
       MuiDialogTitle: {

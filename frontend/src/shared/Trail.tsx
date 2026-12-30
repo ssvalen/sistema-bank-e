@@ -54,7 +54,7 @@ export function Trail({ parents = [], current }: TrailProps) {
                 </Box>
               </Link>
             </Box>
-            <Box component="li" aria-hidden="true" sx={{ display: { xs: 'none', md: 'block' }, color: color.gray400 }}>
+            <Box component="li" aria-hidden="true" sx={{ display: { xs: 'none', md: 'block' }, color: color.gray500 }}>
               /
             </Box>
           </Fragment>
