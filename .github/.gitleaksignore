@@ -1,0 +1,8 @@
+# Referencia a la variable KC_DB_PASSWORD, sin valor.
+85bb3f046d989d2b7d75fa0ffdaa8c71d63a793c:docker-compose.yml:generic-api-key:57
+# Identificadores de usuarios ficticios de demostración, ya visibles en el Realm.
+66538f1761a0740a8f313d762f31fc8047fd5337:backend/src/main/resources/db/demo/V2__buzon_y_catalogo.sql:generic-api-key:18
+66538f1761a0740a8f313d762f31fc8047fd5337:backend/src/main/resources/db/demo/V2__buzon_y_catalogo.sql:generic-api-key:19
+c8b1dfe8abcb1fa606e71619db740daa9134e38e:backend/src/main/resources/db/demo/V3__reverso_y_liquidacion.sql:generic-api-key:8
+c8b1dfe8abcb1fa606e71619db740daa9134e38e:backend/src/main/resources/db/demo/V3__reverso_y_liquidacion.sql:generic-api-key:9
+e53d11574378b2d3c05ec4d01b732eb2c4416a36:backend/src/main/resources/db/demo/V4__portal_y_abonos.sql:generic-api-key:9
