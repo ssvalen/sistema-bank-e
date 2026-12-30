@@ -1,5 +1,6 @@
 import Check from '@mui/icons-material/Check';
 import Close from '@mui/icons-material/Close';
+import RemoveCircleOutlined from '@mui/icons-material/RemoveCircleOutlined';
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import type { IconComponent } from './icon';
@@ -14,6 +15,7 @@ const TONES = {
   good: { bgcolor: color.teal50, borderColor: color.teal600, color: color.teal600 },
   done: { bgcolor: color.indigo600, borderColor: color.indigo600, color: '#ffffff' },
   open: { bgcolor: color.sky100, borderColor: color.indigo400, color: color.indigo700 },
+  off: { bgcolor: color.gray100, borderColor: color.gray500, borderStyle: 'dashed', color: color.gray700 },
   rejected: { bgcolor: color.red50, borderColor: color.red600, color: color.red700 },
 };
 
@@ -57,6 +59,14 @@ const APPLICATION_CHIP: Record<ApplicationStatus, Omit<StatusChipProps, 'label'>
 
 export function ApplicationStatusChip({ status }: { status: ApplicationStatus }) {
   return <StatusChip {...APPLICATION_CHIP[status]} label={APPLICATION_STATUS_LABEL[status]} />;
+}
+
+export function ProductStatusChip({ active }: { active: boolean }) {
+  return active ? (
+    <StatusChip tone="good" icon={Check} label="Activo" />
+  ) : (
+    <StatusChip tone="off" icon={RemoveCircleOutlined} label="Desactivado" />
+  );
 }
 
 type LoanStatusProps = { loan: Pick<LoanSummary, 'status' | 'paymentCondition'> };

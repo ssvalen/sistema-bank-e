@@ -17,8 +17,8 @@ export const DOCUMENT_LABEL: Record<DocumentType, string> = { DPI: 'DPI', PASSPO
 
 export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   IN_PROCESS: 'En proceso',
-  APPROVED: 'Aprobado',
-  REJECTED: 'Rechazado',
+  APPROVED: 'Aprobada',
+  REJECTED: 'Rechazada',
 };
 
 export const LOAN_STATUS_LABEL: Record<LoanStatus, string> = { ACTIVE: 'Activo', PAID_OFF: 'Pagado' };

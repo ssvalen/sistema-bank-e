@@ -40,6 +40,22 @@ export function formatInstant(value: string): string {
   return instant.format(new Date(value)).replace(', ', ' ');
 }
 
+/** Día en Guatemala de un instante, sin la hora. */
+export function formatInstantDay(value: string): string {
+  return formatDate(isoDay.format(new Date(value)));
+}
+
+/** Antigüedad en días de calendario de Guatemala: "Hoy" o "Hace 3 días". */
+export function formatAge(value: string): string {
+  const days = Math.round((Date.parse(today()) - Date.parse(isoDay.format(new Date(value)))) / 86_400_000);
+  if (days <= 0) return 'Hoy';
+  return days === 1 ? 'Hace 1 día' : `Hace ${days} días`;
+}
+
+export function formatRange(min: number, max: number): string {
+  return `${formatMoney(min)} a ${formatMoney(max)}`;
+}
+
 export function formatMonths(months: number): string {
   return months === 1 ? '1 mes' : `${months} meses`;
 }

@@ -31,6 +31,10 @@ const BY_CODE: Record<string, string> = {
   VERSION_CONFLICT: 'Otro usuario modificó este registro. Sus cambios no se guardaron.',
   CLIENT_HAS_BALANCE: 'El cliente tiene préstamos con saldo pendiente y no puede eliminarse.',
   APPLICATION_ALREADY_DECIDED: 'Esta solicitud ya fue aprobada o rechazada por otra persona.',
+  APPLICATION_ALREADY_ASSIGNED: 'Otra persona ya tiene asignada esta solicitud.',
+  NOT_ASSIGNEE: 'Ya no tiene asignada esta solicitud. Solo quien la tiene asignada puede aprobarla o rechazarla.',
+  DUPLICATE_PRODUCT_NAME: 'Ya existe un modelo con ese nombre.',
+  PRODUCT_INACTIVE: 'El modelo se desactivó y ya no admite solicitudes nuevas. Elija otro modelo.',
   IDEMPOTENCY_KEY_REUSED: 'Este intento de pago no coincide con uno anterior. Vuelva a previsualizar el pago.',
   OUT_OF_PRODUCT_LIMITS: 'El monto o el plazo están fuera de los límites permitidos.',
   TOO_MANY_OPEN_APPLICATIONS:
