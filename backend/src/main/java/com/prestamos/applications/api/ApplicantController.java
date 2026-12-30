@@ -2,6 +2,7 @@ package com.prestamos.applications.api;
 
 import com.prestamos.applications.application.ApplicationService;
 import com.prestamos.applications.application.PortalService;
+import com.prestamos.applications.application.VerifiedApplication;
 import com.prestamos.shared.error.ApiException;
 import com.prestamos.shared.user.CurrentUser;
 import jakarta.validation.Valid;
@@ -41,11 +42,10 @@ class ApplicantController {
     ApplicationResponse verify(@PathVariable long id, @Valid @RequestBody Verification input) {
         long userId = currentUser.id();
         try {
-            ApplicationResponse response = ApplicationResponse.from(
-                    applications.verify(id, input.version(), input.clientId(), userId), userId);
-            log.info("Verificación de solicitud: result=VERIFIED user={} application={} client={}",
-                    userId, id, response.clientId());
-            return response;
+            VerifiedApplication verified = applications.verify(id, input.version(), input.clientId(), userId);
+            log.info("Verificación de solicitud: result=VERIFIED user={} application={} client={} documentMatches={}",
+                    userId, id, input.clientId(), verified.documentMatches());
+            return ApplicationResponse.from(verified.details(), userId);
         } catch (RuntimeException ex) {
             log.warn("Verificación de solicitud: result={} user={} application={}",
                     ex instanceof ApiException api ? api.code() : "ERROR", userId, id);
