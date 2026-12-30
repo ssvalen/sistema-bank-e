@@ -91,11 +91,38 @@ Java, Spring Boot, JPA, SQL Server, React y Docker Compose forman la base solici
 
 **Flyway** controla los cambios en la estructura de la base de datos. Cada cambio es un script de T-SQL numerado que se aplica una sola vez y en orden. Así, todas las instalaciones tienen la misma estructura y se conoce la historia de cada modificación.
 
-### Interfaz
+### Interfaz con React y MUI
 
-**TypeScript** agrega tipos a JavaScript y descubre durante el desarrollo errores como confundir un texto con un importe.
+React permite construir las pantallas a partir de componentes, que son piezas reutilizables con su propia apariencia y comportamiento. React deja abierta la elección del diseño visual, y para esa parte se eligió MUI, una biblioteca de componentes creada para React y basada en Material Design.
 
-**MUI** aporta componentes visuales consistentes, con soporte en español y buenas prácticas de accesibilidad. Permitió dedicar el esfuerzo a los flujos de trabajo.
+La aplicación es una herramienta de trabajo con muchos formularios, tablas, ventanas de confirmación y avisos. MUI ofrece esos elementos ya resueltos, con un comportamiento uniforme. Su elección responde a cinco motivos.
+
+- **Integración con React.** Cada elemento de MUI es un componente de React, por lo que se combina con los propios y comparte la misma forma de trabajo.
+- **Diseño consistente.** Los colores, la tipografía y los espacios se definen en un tema central. Un cambio en ese tema se refleja en toda la aplicación, y el portal público lo reutiliza con sus propios ajustes.
+- **Accesibilidad.** Los componentes incluyen manejo del foco, navegación con teclado y las etiquetas que utilizan los lectores de pantalla.
+- **Adaptación al idioma y al dispositivo.** Los textos internos y el calendario están disponibles en español, y las pantallas se ajustan a computadoras y teléfonos.
+- **Mantenibilidad.** Un campo o un botón se corrige en un solo lugar, y la documentación pública de la biblioteca facilita que otra persona continúe el desarrollo.
+
+Construir estos componentes desde cero habría dado mayor libertad visual a cambio de más tiempo de desarrollo y mantenimiento. MUI agrega peso a la descarga inicial y establece un estilo propio, que se personalizó para darle a la aplicación una identidad empresarial en tonos azules.
+
+### TypeScript
+
+TypeScript es JavaScript con tipos. Permite declarar qué datos contiene un cliente, un préstamo o un pago, y revisa que el código los use correctamente antes de generar la aplicación.
+
+En un sistema financiero, un error pequeño puede mostrar una cifra equivocada. JavaScript acepta que un texto se sume a un número y produce un resultado inesperado durante el uso. TypeScript detecta ese error mientras se programa.
+
+Su uso aporta cuatro beneficios concretos al proyecto.
+
+- **Datos bien definidos.** Las respuestas de la API están descritas con tipos. Si un campo cambia de nombre y se actualiza su definición, el compilador señala cada pantalla que debe corregirse.
+- **Estados controlados.** Una solicitud solo puede estar en proceso, aprobada o rechazada. Escribir un estado inexistente impide generar la aplicación.
+- **Cambios más seguros.** Al modificar un componente compartido se conocen de inmediato los lugares afectados.
+- **Código más fácil de leer.** Los tipos muestran qué recibe y qué entrega cada pieza, lo que ayuda a quien se incorpora al proyecto.
+
+Se activó el modo estricto, que obliga a considerar los datos ausentes, por ejemplo un préstamo que todavía no se ha cargado. TypeScript requiere un esfuerzo inicial para definir los tipos y trabaja únicamente durante el desarrollo, por lo que la API valida de nuevo toda la información que recibe.
+
+React, MUI y TypeScript se complementan. MUI publica los tipos de sus componentes, de modo que una opción mal escrita en un botón o en un campo se descubre al programar.
+
+### Otras herramientas de la interfaz
 
 **TanStack Query** administra la información que llega del servidor. Evita consultas repetidas y actualiza las pantallas después de cada operación, de modo que el saldo mostrado corresponde al último dato conocido.
 

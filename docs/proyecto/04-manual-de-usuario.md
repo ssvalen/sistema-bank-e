@@ -286,7 +286,7 @@ Hágalo para entregar un comprobante o consultar un pago anterior.
 
 ![Recibo de un pago, con el monto, el cajero, la distribución y el saldo](manual/08-recibo.png)
 
-Al terminar, el recibo impreso incluye un espacio para la firma del cajero.
+El recibo impreso incluye un espacio para la firma del cajero.
 
 Si el pago fue revertido, el recibo muestra **Pago revertido** y ya no sirve como comprobante.
 
@@ -360,7 +360,7 @@ Hágalo para repartir el trabajo o cuando la persona responsable no puede atende
 
 ![Reasignación de una solicitud, con la nueva persona responsable y el motivo](manual/12-reasignar.png)
 
-Al terminar, desde ese momento solo la nueva persona responsable puede aprobarla o rechazarla. El cambio y su motivo quedan en **Historial de asignaciones**.
+Desde ese momento, solo la nueva persona responsable puede aprobarla o rechazarla. El cambio y su motivo quedan en **Historial de asignaciones**.
 
 Si una persona no aparece en la lista, pídale que entre al sistema al menos una vez. Si desea atender usted la solicitud y nadie la tiene, presione **Tomar**.
 
@@ -385,14 +385,14 @@ Se admiten tasas mayores que 0 y hasta 100 %, montos de Q1.00 a Q10,000,000.00 y
 1. Presione **Editar** en su fila.
 2. Haga los cambios y presione **Guardar cambios**.
 
-Al terminar, los cambios se aplican solo a las solicitudes nuevas. Las ya registradas y los préstamos existentes conservan sus condiciones.
+Los cambios se aplican solo a las solicitudes nuevas. Las ya registradas y los préstamos existentes conservan sus condiciones.
 
 **Dejar de ofrecer un modelo**
 
 1. Presione **Desactivar** en su fila.
 2. Presione **Desactivar modelo**.
 
-Al terminar, el modelo ya no admite solicitudes nuevas. Las que están en proceso se pueden aprobar o rechazar. Para ofrecerlo otra vez, presione **Reactivar** y luego **Reactivar modelo**. Los modelos no se eliminan.
+El modelo ya no admite solicitudes nuevas. Las que están en proceso se pueden aprobar o rechazar. Para ofrecerlo otra vez, presione **Reactivar** y luego **Reactivar modelo**. Los modelos no se eliminan.
 
 ### 5.3 Revertir un pago
 
@@ -451,7 +451,7 @@ Tenga a mano su DPI o pasaporte y un lugar donde anotar un código. Debe ser may
 
 ![Primer paso de la solicitud en el portal](manual/15-portal-solicitar.png)
 
-Al terminar, aparece **Recibimos su solicitud** con su código de seguimiento.
+Al enviar la solicitud, aparece **Recibimos su solicitud** con su código de seguimiento.
 
 ![Código de seguimiento que se muestra al enviar la solicitud](manual/16-portal-codigo.png)
 
@@ -467,7 +467,7 @@ Hágalo para saber en qué estado está su solicitud.
 2. Escriba su **Código de seguimiento**, con o sin espacios.
 3. Presione **Consultar estado**.
 
-Al terminar, aparece uno de estos estados.
+La consulta muestra uno de estos estados.
 
 | Estado | Qué significa |
 |---|---|
