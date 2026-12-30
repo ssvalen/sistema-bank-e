@@ -38,10 +38,16 @@ export function TextInput<T extends FieldValues>({
   );
 }
 
-export function AmountInput<T extends FieldValues>(props: TextInputProps<T>) {
+type AmountInputProps<T extends FieldValues> = TextInputProps<T> & {
+  /** Aumenta el campo cuando el importe es el dato principal. */
+  prominent?: boolean;
+};
+
+export function AmountInput<T extends FieldValues>({ prominent = false, ...props }: AmountInputProps<T>) {
   return (
     <TextInput
       autoComplete="off"
+      sx={prominent ? { '& .MuiInputBase-root': { minHeight: 52, fontSize: '1.375rem', fontWeight: 600 } } : undefined}
       {...props}
       slotProps={{
         input: { startAdornment: <InputAdornment position="start">Q</InputAdornment> },
