@@ -75,7 +75,7 @@ class ReversalRecorder {
         return new PaymentOutcome(views.of(payment, reversal, loan), false);
     }
 
-    // Solo un abono cambió el cronograma: los demás pagos se descuentan de las mismas cuotas.
+    // Solo un abono cambió el cronograma. Los demás pagos se descuentan de las mismas cuotas.
     private List<InstallmentState> restore(Payment payment, PayableLoan loan) {
         if (payment.kind() == PaymentKind.PRINCIPAL) {
             long later = payments.countLater(loan.id(), PaymentKind.PRINCIPAL, payment.id());

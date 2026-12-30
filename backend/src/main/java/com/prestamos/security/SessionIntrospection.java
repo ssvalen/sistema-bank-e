@@ -75,7 +75,7 @@ class SessionIntrospection {
         try {
             return json.readValue(body, Object.class);
         } catch (JacksonException ex) {
-            // Sin la causa: su mensaje puede citar la respuesta.
+            // Sin la causa, porque su mensaje puede citar la respuesta.
             throw unavailable("respuesta no válida", null);
         }
     }

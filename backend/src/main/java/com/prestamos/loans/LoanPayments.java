@@ -17,7 +17,7 @@ public interface LoanPayments {
     PayableLoan lock(long loanId);
 
     /**
-     * Como lock, pero bloquea antes al cliente. Lo necesita lo que puede reactivar un préstamo pagado, para que
+     * Como lock, pero bloquea antes al cliente. Lo usa quien puede reactivar un préstamo pagado, para que
      * no se elimine al cliente a la vez.
      */
     PayableLoan lockWithClient(long loanId);

@@ -33,14 +33,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
-/** Define las rutas públicas y los roles de las demás según el contrato, y deniega todo lo que no está aquí */
+/** Define las rutas públicas y los roles de las demás, y deniega todo lo que no está aquí */
 @Configuration
 @Import({SecurityProblemWriter.class, IdentityClient.class, SessionIntrospection.class, SigningKeys.class})
 public class SecurityConfig {
 
     private static final String API = "/api/v1";
 
-    // Aparte de la API: sin sesión, y sin leer un token aunque llegue.
+    // Va aparte de la API, sin sesión y sin leer un token aunque llegue.
     @Bean
     @Order(1)
     SecurityFilterChain publicPortal(HttpSecurity http) throws Exception {

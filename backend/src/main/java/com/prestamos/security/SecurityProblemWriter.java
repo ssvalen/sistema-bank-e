@@ -54,7 +54,7 @@ class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDeniedHan
 
     private void write(HttpServletRequest request, HttpServletResponse response, ErrorCode code, String user)
             throws IOException {
-        // Sin la consulta: puede llevar nombres o documentos.
+        // Sin la consulta, que puede llevar nombres o documentos.
         log.warn("Acceso rechazado: result={} user={} method={} path={}",
                 code, user, request.getMethod(), request.getRequestURI());
         response.setStatus(code.status().value());

@@ -41,7 +41,7 @@ public final class PaymentWindow {
                 .toList();
     }
 
-    // Cuenta aunque esté pagada: así los pagos sucesivos no adelantan cuotas.
+    // Cuenta aunque esté pagada para que los pagos sucesivos no adelanten cuotas.
     public Optional<PendingInstallment> current() {
         return installments.stream().filter(i -> !i.dueDate().isBefore(today)).findFirst();
     }

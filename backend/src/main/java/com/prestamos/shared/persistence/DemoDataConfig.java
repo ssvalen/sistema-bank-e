@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnBooleanProperty("app.demo-data")
 class DemoDataConfig {
 
-    // Historial propio: desactivar los datos de demostración no invalida las migraciones del esquema.
+    // Usa un historial propio para que desactivar los datos de demostración no invalide las migraciones del esquema.
     @Bean
     FlywayMigrationStrategy schemaThenDemoData() {
         return flyway -> {

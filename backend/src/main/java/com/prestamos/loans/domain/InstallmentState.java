@@ -3,7 +3,7 @@ package com.prestamos.loans.domain;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Cuota con lo programado, lo pagado y el interés condonado, que no es pagado ni pendiente */
+/** Cuota con lo programado, lo pagado y el interés condonado, que no cuenta como pagado ni como pendiente */
 public record InstallmentState(int number, LocalDate dueDate,
                                BigDecimal principalDue, BigDecimal interestDue,
                                BigDecimal principalPaid, BigDecimal interestPaid,

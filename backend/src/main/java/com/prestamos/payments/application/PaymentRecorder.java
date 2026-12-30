@@ -107,7 +107,7 @@ class PaymentRecorder {
         return new PaymentOutcome(views.of(payment, null, loan), false);
     }
 
-    // Antes de validar: el reintento del último pago encuentra el préstamo ya pagado.
+    // Se busca antes de validar porque el reintento del último pago encuentra el préstamo ya pagado.
     private Optional<PaymentOutcome> findOriginal(String idempotencyKey, String hash, PayableLoan loan) {
         Optional<Payment> original = payments.findByIdempotencyKey(idempotencyKey);
         if (original.isEmpty() ? reversals.existsByIdempotencyKey(idempotencyKey)

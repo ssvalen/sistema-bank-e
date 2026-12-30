@@ -25,7 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.hibernate.annotations.SQLRestriction;
 
-/** Préstamo con las condiciones aprobadas, queda pagado cuando todas sus cuotas lo están */
+/** Préstamo con las condiciones aprobadas, que queda pagado cuando lo están todas sus cuotas */
 @Entity
 public class Loan {
 
@@ -54,7 +54,7 @@ public class Loan {
 
     private int scheduleVersion;
 
-    // Solo las vigentes: las de versiones anteriores se conservan, pero no cuentan para ningún saldo.
+    // Solo las vigentes. Las de versiones anteriores se conservan, pero no cuentan para ningún saldo.
     @OneToMany(mappedBy = "loan", cascade = CascadeType.PERSIST)
     @SQLRestriction("version_to IS NULL")
     @OrderBy("number")
