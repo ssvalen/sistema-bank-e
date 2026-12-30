@@ -23,7 +23,7 @@ export function UnresolvedPayments() {
   return (
     <>
       {waiting.length > 0 && (
-        <Stack spacing={1.5} sx={{ mb: 3 }}>
+        <Stack spacing={1.5} >
           {waiting.map((attempt) =>
             attempt.sub === sub && canPay ? (
               <OwnPayment key={attempt.key} attempt={attempt} onRetry={() => setRetrying(attempt)} />

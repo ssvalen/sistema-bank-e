@@ -1,6 +1,7 @@
 import type { Installment, LoanDetail } from '../api/types';
 import { formatDate, formatMoney } from '../shared/format';
 import { INSTALLMENT_STATUS_LABEL } from '../shared/labels';
+import { Panel } from '../shared/Panel';
 import { ResponsiveTable, type Column } from '../shared/ResponsiveTable';
 import { isOverdue } from './overdue';
 
@@ -21,13 +22,15 @@ export function ScheduleTable({ loan }: { loan: LoanDetail }) {
     { header: 'Por pagar', numeric: true, render: ({ pendingAmount }) => formatMoney(pendingAmount) },
   ];
   return (
-    <ResponsiveTable
-      label="Cronograma de cuotas"
-      columns={columns}
-      rows={loan.schedule}
-      compact
-      rowKey={({ number }) => number}
-      highlighted={(installment) => isOverdue(installment, loan)}
-    />
+    <Panel>
+      <ResponsiveTable
+        label="Cronograma de cuotas"
+        columns={columns}
+        rows={loan.schedule}
+        compact
+        rowKey={({ number }) => number}
+        overdue={(installment) => isOverdue(installment, loan)}
+      />
+    </Panel>
   );
 }

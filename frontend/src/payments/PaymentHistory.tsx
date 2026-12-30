@@ -5,6 +5,7 @@ import { queries } from '../api/queries';
 import type { Payment } from '../api/types';
 import { Empty, LoadError, Loading } from '../shared/Feedback';
 import { formatInstant, formatMoney } from '../shared/format';
+import { Panel } from '../shared/Panel';
 import { ResponsiveTable, type Column } from '../shared/ResponsiveTable';
 import { ReceiptDialog } from './ReceiptDialog';
 
@@ -13,8 +14,20 @@ export function PaymentHistory({ loanId, clientName }: { loanId: number; clientN
   const { data, error, refetch } = useQuery(queries.payments(loanId));
 
   if (error) return <LoadError error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Loading label="Cargando pagos" rows={3} />;
-  if (data.length === 0) return <Empty title="Todavía no hay pagos registrados" />;
+  if (!data) {
+    return (
+      <Panel>
+        <Loading label="Cargando pagos" rows={3} />
+      </Panel>
+    );
+  }
+  if (data.length === 0) {
+    return (
+      <Panel>
+        <Empty title="Todavía no hay pagos registrados" />
+      </Panel>
+    );
+  }
 
   const columns: Column<Payment>[] = [
     { header: 'Recibo', render: ({ id }) => id },
@@ -38,7 +51,9 @@ export function PaymentHistory({ loanId, clientName }: { loanId: number; clientN
 
   return (
     <>
-      <ResponsiveTable label="Pagos" columns={columns} rows={data} rowKey={({ id }) => id} />
+      <Panel>
+        <ResponsiveTable label="Pagos" columns={columns} rows={data} rowKey={({ id }) => id} />
+      </Panel>
       {selected && <ReceiptDialog payment={selected} clientName={clientName} onClose={() => setSelected(null)} />}
     </>
   );

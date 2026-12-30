@@ -16,6 +16,7 @@ import { Facts } from '../shared/Facts';
 import { Empty, LoadError, Loading } from '../shared/Feedback';
 import { formatInstant, formatMoney, formatMonths } from '../shared/format';
 import { APPLICATION_STATUS_LABEL } from '../shared/labels';
+import { Panel } from '../shared/Panel';
 import { ApplicationStatusChip } from '../shared/StatusChip';
 import { ApplicationFormDialog } from './ApplicationFormDialog';
 import { DecisionDialog, type Decision } from './DecisionDialog';
@@ -70,11 +71,15 @@ function Applications({ clientId }: { clientId: number }) {
       {error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : !data ? (
-        <Loading label="Cargando solicitudes" />
+        <Panel>
+          <Loading label="Cargando solicitudes" />
+        </Panel>
       ) : data.length === 0 ? (
-        <Empty title={EMPTY_TITLE[filter]}>
-          {filter === 'ALL' ? undefined : 'Cambie el filtro de estado para ver las demás.'}
-        </Empty>
+        <Panel>
+          <Empty title={EMPTY_TITLE[filter]}>
+            {filter === 'ALL' ? undefined : 'Cambie el filtro de estado para ver las demás.'}
+          </Empty>
+        </Panel>
       ) : (
         <Stack component="ul" aria-label="Solicitudes" spacing={2} sx={{ listStyle: 'none', p: 0, m: 0 }}>
           {data.map((application) => (

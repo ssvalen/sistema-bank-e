@@ -22,7 +22,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (state === 'opening') return <FullPageLoading label="Abriendo el inicio de sesión" />;
   return (
     <FullPageMessage
-      severity="error"
+      kind="error"
       title={
         state === 'unavailable'
           ? 'El servicio de inicio de sesión no responde'

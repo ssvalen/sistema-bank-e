@@ -1,36 +1,76 @@
-import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useEffect, type ReactNode } from 'react';
+import { Trail, type Crumb } from './Trail';
 
 interface PageHeaderProps {
   title: string;
   documentTitle?: string;
+  parents?: Crumb[];
+  /** Nombre corto en la ruta; por defecto, el título. */
+  crumb?: string;
+  /** Datos que acompañan al título. */
   children?: ReactNode;
   actions?: ReactNode;
 }
 
-export function PageHeader({ title, documentTitle = title, children, actions }: PageHeaderProps) {
+/** Título de la página, su ruta y sus acciones. */
+export function PageHeader({
+  title,
+  documentTitle = title,
+  parents,
+  crumb = title,
+  children,
+  actions,
+}: PageHeaderProps) {
   useEffect(() => {
     document.title = `${documentTitle} - Gestión de préstamos`;
   }, [documentTitle]);
 
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      spacing={2}
-      sx={{ justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'flex-start' } }}
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
+        gap: '12px 24px',
+      }}
     >
-      <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+      <Trail parents={parents} current={crumb} />
+      <Box sx={{ minWidth: 0 }}>
         <Typography component="h1" variant="h1" sx={{ overflowWrap: 'anywhere' }}>
           {title}
         </Typography>
-        {children}
-      </Stack>
+        {children && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '6px 14px',
+              mt: 1,
+              color: 'text.secondary',
+              '& > b': { color: 'text.primary', fontWeight: 600 },
+            }}
+          >
+            {children}
+          </Box>
+        )}
+      </Box>
       {actions && (
-        <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            width: { xs: '100%', md: 'auto' },
+            '& > .MuiButton-root': { flex: { xs: 1, md: 'none' } },
+          }}
+        >
           {actions}
-        </Stack>
+        </Box>
       )}
-    </Stack>
+    </Box>
   );
 }

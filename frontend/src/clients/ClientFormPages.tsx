@@ -1,4 +1,3 @@
-import Stack from '@mui/material/Stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -8,13 +7,16 @@ import { queries } from '../api/queries';
 import type { Client } from '../api/types';
 import { useCurrentUser } from '../auth/user';
 import { NoPermission, NotFoundPage } from '../layout/MessagePages';
-import { BackLink } from '../shared/BackLink';
 import { LoadError, Loading } from '../shared/Feedback';
+import { DOCUMENT_LABEL } from '../shared/labels';
 import { useNotify } from '../shared/notifications';
 import { PageHeader } from '../shared/PageHeader';
+import { Panel } from '../shared/Panel';
 import { useRouteId } from '../shared/routeId';
 import { ClientForm } from './ClientForm';
 import { EMPTY_CLIENT, toFormValues } from './clientFields';
+
+const CLIENTS = { label: 'Clientes', to: '/clientes' };
 
 function useSaved(message: string) {
   const queryClient = useQueryClient();
@@ -31,11 +33,10 @@ function useSaved(message: string) {
 export function NewClientPage() {
   const { canManage } = useCurrentUser();
   const onSaved = useSaved('Cliente registrado.');
-  if (!canManage) return <NoPermission />;
+  if (!canManage) return <NoPermission page />;
   return (
-    <Stack spacing={2.5}>
-      <BackLink to="/clientes">Clientes</BackLink>
-      <PageHeader title="Nuevo cliente" />
+    <>
+      <PageHeader title="Nuevo cliente" parents={[CLIENTS]} />
       <ClientForm
         defaultValues={EMPTY_CLIENT}
         submitLabel="Registrar cliente"
@@ -43,7 +44,7 @@ export function NewClientPage() {
         save={api.createClient}
         onSaved={onSaved}
       />
-    </Stack>
+    </>
   );
 }
 
@@ -51,7 +52,7 @@ export function EditClientPage() {
   const { canManage } = useCurrentUser();
   const id = useRouteId();
   if (id === null) return <NotFoundPage />;
-  return canManage ? <EditClient key={id} id={id} /> : <NoPermission />;
+  return canManage ? <EditClient key={id} id={id} /> : <NoPermission page />;
 }
 
 function EditClient({ id }: { id: number }) {
@@ -59,18 +60,33 @@ function EditClient({ id }: { id: number }) {
   const onSaved = useSaved('Cambios guardados.');
 
   if (hasCode(error, 'NOT_FOUND')) return <NotFoundPage />;
+  const name = data && `${data.firstName} ${data.lastName}`;
   return (
-    <Stack spacing={2.5}>
-      <BackLink to={`/clientes/${id}`}>Ficha del cliente</BackLink>
-      <PageHeader title="Editar cliente" />
+    <>
+      <PageHeader
+        title="Editar cliente"
+        crumb="Editar"
+        parents={[CLIENTS, { label: name ?? 'Cliente', to: `/clientes/${id}` }]}
+      >
+        {data && (
+          <>
+            <b>{name}</b>
+            <span>
+              {DOCUMENT_LABEL[data.documentType]} {data.documentNumber}
+            </span>
+          </>
+        )}
+      </PageHeader>
       {data && isFetchedAfterMount ? (
         <EditForm initial={data} onSaved={onSaved} />
       ) : error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : (
-        <Loading label="Cargando cliente" rows={6} />
+        <Panel>
+          <Loading label="Cargando cliente" rows={6} />
+        </Panel>
       )}
-    </Stack>
+    </>
   );
 }
 

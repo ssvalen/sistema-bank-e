@@ -7,6 +7,7 @@ import 'dayjs/locale/es';
 import { useState } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { afterPress } from './afterPress';
+import { FieldMessage } from './FieldMessage';
 import type { rules as buildRules } from './forms';
 
 const ISO_DAY = 'YYYY-MM-DD';
@@ -52,7 +53,7 @@ export function DateInput<T extends FieldValues>({
             required: true,
             onBlur: () => afterPress(field.onBlur),
             error: Boolean(error),
-            helperText: error?.message ?? helperText,
+            helperText: error?.message ? <FieldMessage>{error.message}</FieldMessage> : helperText,
           },
         }}
       />
