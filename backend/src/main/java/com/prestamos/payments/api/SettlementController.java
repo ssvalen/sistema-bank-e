@@ -4,6 +4,7 @@ import com.prestamos.payments.application.PaymentQueries;
 import com.prestamos.payments.application.PaymentService;
 import com.prestamos.payments.application.PaymentView;
 import com.prestamos.payments.application.SettlementQuote;
+import com.prestamos.shared.web.IdempotencyKey;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

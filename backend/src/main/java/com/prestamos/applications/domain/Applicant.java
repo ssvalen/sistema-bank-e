@@ -10,12 +10,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /** Datos que declaró un visitante en el portal, que no se corrigen, y quién verificó su identidad */
-// loans_app solo tiene permiso para actualizar las columnas de verificación.
+// loans_app solo tiene permiso para actualizar el código y las columnas de verificación.
+// Solo se envía lo que cambia, para que un envío repetido y una verificación simultánea no se pisen.
 @Entity
+@DynamicUpdate
 @Table(name = "applicant")
 public class Applicant implements ClientData {
 
@@ -23,8 +26,18 @@ public class Applicant implements ClientData {
     private long applicationId;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(updatable = false)
     private String trackingHash;
+
+    @Column(updatable = false)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    private String submissionHash;
+
+    @Column(updatable = false)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    private String requestHash;
+
+    @Column(updatable = false)
+    private String privacyVersion;
 
     @Enumerated(EnumType.STRING)
     @Column(updatable = false)
@@ -60,9 +73,13 @@ public class Applicant implements ClientData {
 
     protected Applicant() {}
 
-    public Applicant(long applicationId, String trackingHash, ClientData declared) {
+    public Applicant(long applicationId, TrackingCode code, Submission submission) {
+        ClientData declared = submission.declared();
         this.applicationId = applicationId;
-        this.trackingHash = trackingHash;
+        trackingHash = code.hash();
+        submissionHash = submission.keyHash();
+        requestHash = submission.contentHash();
+        privacyVersion = submission.privacyVersion();
         documentType = declared.documentType();
         documentNumber = declared.documentNumber();
         firstName = declared.firstName();
@@ -72,6 +89,15 @@ public class Applicant implements ClientData {
         email = declared.email();
         phone = declared.phone();
         nit = declared.nit();
+    }
+
+    public boolean isRepeatedBy(Submission submission) {
+        return requestHash.equals(submission.contentHash());
+    }
+
+    /** El código anterior deja de servir. */
+    public void replaceCode(TrackingCode code) {
+        trackingHash = code.hash();
     }
 
     public void verify(long userId, Instant at) {

@@ -59,3 +59,9 @@ app:
     uri: ${JWT_INTROSPECTION_URI}
     client-secret: ${KC_API_CLIENT_SECRET}
   demo-data: ${DEMO_DATA:false}
+  portal:
+    entity-name: ${PORTAL_ENTITY_NAME:Gestión de préstamos}
+    contact-phone: ${PORTAL_CONTACT_PHONE:}
+    contact-email: ${PORTAL_CONTACT_EMAIL:}
+    # Solicitudes del portal sin verificar ni responsable a partir de las cuales deja de recibir.
+    max-pending: ${PORTAL_MAX_PENDING:500}
