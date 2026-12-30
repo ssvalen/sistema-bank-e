@@ -90,6 +90,7 @@ services:
     volumes:
       - ./infra/keycloak/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
       - ./infra/keycloak/loans-realm.json:/opt/keycloak/data/import/loans-realm.json:ro
+      - ./infra/keycloak/themes/prestamos:/opt/keycloak/themes/prestamos:ro
       - ./infra/keycloak/password-blacklists/common-passwords.txt:/opt/keycloak/data/password-blacklists/common-passwords.txt:ro
     depends_on:
       keycloak-db:

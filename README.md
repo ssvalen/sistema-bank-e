@@ -81,6 +81,8 @@ docker compose down -v    # borra las bases de datos y los usuarios
 
 Las contraseñas de `.env` y los cambios en `infra/keycloak` se aplican al crear los datos. Para cambiarlos después, reinicie los datos. También hay que hacerlo si los datos se crearon antes de existir `KC_API_CLIENT_SECRET`: sin ese cambio, la aplicación responde con error 503.
 
+Los entornos creados antes del tema de inicio de sesión siguen con el de Keycloak. Para activarlo sin perder datos, ejecute `docker compose up -d keycloak` y, en la consola, realm `loans`, elija `prestamos` en **Realm settings**, **Themes**, **Login theme**.
+
 ## Desarrollo local
 
 Necesita JDK 17, Node 24.15 o 26, pnpm 11.3.0 y el puerto 8080 libre. Con Docker Compose, el backend no publica ese puerto. Este proyecto no usa `npm`, `npx` ni `yarn`.

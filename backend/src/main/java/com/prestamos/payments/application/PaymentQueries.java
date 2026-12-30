@@ -41,6 +41,6 @@ public class PaymentQueries {
     public PaymentPreview preview(long loanId, BigDecimal amount) {
         PaymentPlan plan = planner.plan(loans.find(loanId), amount, LocalDate.now(clock));
         return new PaymentPreview(amount.setScale(Amounts.SCALE), plan.maxPayable(), plan.allocations(),
-                plan.principalBalanceAfter());
+                AllocationTotals.of(plan.allocations()), plan.principalBalanceAfter());
     }
 }

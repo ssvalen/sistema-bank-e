@@ -7,4 +7,5 @@ import java.util.List;
 
 /** Recibo de un pago, cuyo id es también el número de recibo */
 public record PaymentView(long id, long loanId, BigDecimal amount, Instant paidAt, String receivedBy,
-                          List<Allocation> allocations, BigDecimal principalBalanceAfter) {}
+                          List<Allocation> allocations, AllocationTotals allocationTotals,
+                          BigDecimal principalBalanceAfter) {}

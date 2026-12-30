@@ -12,4 +12,7 @@ public interface ClientLoans {
 
     /** Relaciona cada solicitud con su préstamo. Omite las que no tienen. */
     Map<Long, Long> findLoanIds(Collection<Long> applicationIds);
+
+    /** Como findLoanIds, pero con el monto y el plazo aprobados. */
+    Map<Long, ApprovedLoan> findApprovedLoans(Collection<Long> applicationIds);
 }

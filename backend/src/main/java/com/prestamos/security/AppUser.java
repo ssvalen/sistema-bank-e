@@ -21,6 +21,8 @@ class AppUser {
 
     private String displayName;
 
+    private boolean canDecide;
+
     protected AppUser() {}
 
     long id() {
@@ -29,5 +31,9 @@ class AppUser {
 
     String displayName() {
         return displayName;
+    }
+
+    boolean canDecide() {
+        return canDecide;
     }
 }
